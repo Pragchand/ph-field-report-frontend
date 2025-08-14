@@ -2,7 +2,6 @@ import { useState } from "react";
 import { useNavigate, Link as RouterLink } from "react-router-dom";
 import { Box, TextField, Typography, Paper, Button, Link } from "@mui/material";
 import axios from "axios";
-import { ADMIN_TOKEN_KEY } from "../../constants/storageKeys";
 
 const Login = () => {
   const [email, setEmail] = useState("");
@@ -25,20 +24,19 @@ const Login = () => {
 
       const { token, user } = response.data;
 
+      // console.log(response.data);
+      // console.log(user.role);
+
+      // console.log("Token:", token);
+      // console.log("User:", user);
+      // console.log("Role:", user.role);
+
       localStorage.setItem("token", token);
       localStorage.setItem("role", user.role);
       localStorage.setItem("userId", user.id);
-      if (user.role === "admin") {
-        navigate("/dashboard");
-      } else if (user.role === "employee") {
-        navigate("/dashboard");
-      } else if (user.role === "volunteer") {
-        navigate("/dashboard");
-      } else if (user.role === "finance") {
-        navigate("/dashboard");
-      } else {
-        navigate("/dashboard");
-      }
+
+
+      navigate("/dashboard");
     } catch (err) {
       if (err.response && err.response.data && err.response.data.detail) {
         setError(err.response.data.detail);
@@ -96,9 +94,17 @@ const Login = () => {
         <TextField
           fullWidth
           label="Email"
+          variant="outlined"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           margin="normal"
+          sx={{
+            "& input:-webkit-autofill": {
+              WebkitBoxShadow: "0 0 0 1000px white inset",
+              WebkitTextFillColor: "black",
+              caretColor: "black"
+            }
+          }}
         />
         <TextField
           fullWidth

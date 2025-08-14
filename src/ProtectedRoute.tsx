@@ -1,17 +1,13 @@
 import { PropsWithChildren } from "react";
 import { Navigate } from "react-router-dom";
 
-interface ProtectedRouteProps {
-  isLoggedIn: boolean;
-}
+const ProtectedRoute = ({ children }: PropsWithChildren) => {
+  const token = localStorage.getItem("token");
 
-const ProtectedRoute = ({
-  isLoggedIn,
-  children
-}: PropsWithChildren<ProtectedRouteProps>) => {
-  if (!isLoggedIn) {
+  if (!token) {
     return <Navigate to="/" replace />;
   }
+  
   return <>{children}</>;
 };
 
