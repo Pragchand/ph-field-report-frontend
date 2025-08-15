@@ -44,7 +44,7 @@ const CustomButton = styled(Button)(({ theme }) => ({
     },
 }));
 
-const Dashboard = () => {
+const NewUser = () => {
 
     const navigate = useNavigate();
     const [formData, setFormData] = useState<UserFormData>({
@@ -302,4 +302,4 @@ const Dashboard = () => {
     );
 };
 
-export default Dashboard;
+export default NewUser;
