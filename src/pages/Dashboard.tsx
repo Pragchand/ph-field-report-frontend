@@ -19,19 +19,18 @@ const COLORS = ["#0088FE", "#00C49F", "#FFBB28"];
 
 const Dashboard = () => {
   return (
-    <Box sx={{ minHeight: "100vh", bgcolor: "#f5f5f5", display: "flex" }}>
+    <Box sx={{  minHeight: "100vh", bgcolor: "#f5f5f5",}}>
       <Sidebar />
-
       <Box
         sx={{
-          position: "fixed",
-          top: "50%",
-          left: "57%",
-          transform: "translate(-50%, -50%)",
           bgcolor: "#f5f5f5",
-          width: "83%",
-          minHeight: "100vh",
           px: 2,
+          py: 2,
+          position: "absolute",
+          top: 0,
+          left: "240px",        
+          right: 0,              
+          minHeight: "100vh",  
         }}
       >
         <Paper elevation={3} sx={{ mt: 4, p: 3, mb: 4, borderRadius: 2 }}>
@@ -43,7 +42,6 @@ const Dashboard = () => {
           </Typography>
         </Paper>
 
-        {/* KPI Cards */}
         <Box
           sx={{
             display: "grid",
@@ -79,7 +77,6 @@ const Dashboard = () => {
           </Paper>
         </Box>
 
-        {/* Charts Section */}
         <Box
           sx={{
             display: "grid",
