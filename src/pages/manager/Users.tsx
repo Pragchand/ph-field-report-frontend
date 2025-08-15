@@ -92,19 +92,18 @@ const Users = () => {
     return (
         <Box sx={{ minHeight: "100vh", bgcolor: "#f5f5f5", display: "flex" }}>
             <Sidebar />
-
-            <Box
-                sx={{
-                    position: "fixed",
-                    top: "50%",
-                    left: "57%",
-                    transform: "translate(-50%, -50%)",
-                    bgcolor: "#f5f5f5",
-                    width: "83%",
-                    minHeight: "100vh",
-                    px: 2,
-                }}
-            >
+                <Box
+                    sx={{
+                        bgcolor: "#f5f5f5",
+                        px: 2,
+                        py: 2,
+                        position: "absolute",
+                        top: 0,
+                        left: "240px",        
+                        right: 0,              
+                        minHeight: "100vh",  
+                    }}
+                    >
                 <Box
                     display="flex"
                     justifyContent="space-between"
