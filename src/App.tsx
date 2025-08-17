@@ -1,7 +1,6 @@
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import Dashboard from "./pages/Dashboard";
 import Login from "./pages/auth/Login";
-import ProtectedRoute from "./ProtectedRoute";
 import AdminUsers from "./pages/admin/Users";
 import AdminAddUsers from "./pages/admin/NewUser";
 import ManagerUsers from "./pages/manager/Users";
@@ -58,6 +57,9 @@ import Individuals from "./pages/Individuals/Individuals";
 import NewIndividual from "./pages/Individuals/NewIndividual";
 import Teams from "./pages/teams/Teams";
 import NewTeam from "./pages/teams/NewTeam";
+import NotFound from "./pages/OtherPages/NotFound";
+import ProtectedRoute from "./components/common/ProtectedRoute";
+import PublicRoute from "./components/common/PublicRoute";
 
 export default function App() {
 	return (
@@ -65,7 +67,15 @@ export default function App() {
 			<Router>
 				<Routes>
 					{/* <Route index path="/dashboard" element={<Dashboard />} /> */}
-					<Route path="/" element={<Login />} />
+					<Route
+						path="/"
+						element={
+							<PublicRoute>
+								<Login />
+							</PublicRoute>
+						}
+					/>
+
 					<Route
 						path="/dashboard"
 						element={
@@ -328,7 +338,7 @@ export default function App() {
 					{/* Ramadan Section End */}
 
 					<Route
-						path="/sermons/"
+						path="/sermons"
 						element={
 							<ProtectedRoute>
 								<Sermons />
@@ -564,6 +574,10 @@ export default function App() {
 							</ProtectedRoute>
 						}
 					/>
+
+					{/* Fallback Route */}
+					{/* 404 Not Found Route */}
+					<Route path="*" element={<NotFound />} />
 				</Routes>
 			</Router>
 		</>
