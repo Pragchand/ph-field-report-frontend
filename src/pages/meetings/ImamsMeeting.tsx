@@ -11,42 +11,41 @@ import {
 import Sidebar from "../../layout/Sidebar";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
 import SearchIcon from "@mui/icons-material/Search";
-import PeopleIcon from "@mui/icons-material/People";
+import GroupsIcon from "@mui/icons-material/Groups";
+import EditIcon from "@mui/icons-material/Edit";
 
-interface User {
+interface Imam {
 	id: number;
 	name: string;
+	masjid: string;
+	phone: string;
 	email: string;
-	role: string;
-	phone_number: string;
-	region: string;
 	city: string;
-	created_at: string;
+	region: string;
+	meetingDate: string;
+	notes: string;
 }
 
-const ImamsMeeting = () => {
+const Imams = () => {
 	const [search, setSearch] = useState("");
-	const [rows, setRows] = useState<User[]>([]);
-	const [filteredRows, setFilteredRows] = useState<User[]>([]);
+	const [rows, setRows] = useState<Imam[]>([]);
+	const [filteredRows, setFilteredRows] = useState<Imam[]>([]);
 
 	useEffect(() => {
-		const fetchUsers = async () => {
+		const fetchImams = async () => {
 			try {
 				const response = await fetch(
-					`${import.meta.env.VITE_API_URL}/api/users/`
+					`${import.meta.env.VITE_API_URL}api/meetings/imams`
 				);
-				const data: User[] = await response.json();
-				const filteredData = data.filter(
-					(user) => user.role === "volunteer"
-				);
-				setRows(filteredData);
-				setFilteredRows(filteredData);
+				const data: Imam[] = await response.json();
+				setRows(data);
+				setFilteredRows(data);
 			} catch (error) {
-				console.error("Failed to fetch users:", error);
+				console.error("Failed to fetch imams:", error);
 			}
 		};
 
-		fetchUsers();
+		fetchImams();
 	}, []);
 
 	const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -54,14 +53,11 @@ const ImamsMeeting = () => {
 		setSearch(value);
 		const filtered = rows.filter(
 			(row) =>
-				row.role === "volunteer" &&
-				(row.name.toLowerCase().includes(value) ||
-					row.email.toLowerCase().includes(value) ||
-					row.role.toLowerCase().includes(value) ||
-					row.phone_number?.toLowerCase().includes(value) ||
-					row.region?.toLowerCase().includes(value) ||
-					row.city?.toLowerCase().includes(value))
-		);
+				row.name.toLowerCase().includes(value) ||
+				row.masjid.toLowerCase().includes(value) ||
+				row.city.toLowerCase().includes(value) ||
+				row.region.toLowerCase().includes(value)
+    );
 		setFilteredRows(filtered);
 	};
 
@@ -74,11 +70,13 @@ const ImamsMeeting = () => {
 				params.api.getAllRowIds().indexOf(params.id) + 1,
 		},
 		{ field: "name", headerName: "Name", flex: 1 },
-		{ field: "email", headerName: "Email", flex: 1.5 },
-		{ field: "role", headerName: "Role", flex: 1 },
-		{ field: "phone_number", headerName: "Phone", flex: 1 },
-		{ field: "region", headerName: "Region", flex: 1 },
+		{ field: "masjid", headerName: "Masjid", flex: 1 },
+		{ field: "phone", headerName: "Phone", flex: 1 },
+		{ field: "email", headerName: "Email", flex: 1 },
 		{ field: "city", headerName: "City", flex: 1 },
+		{ field: "region", headerName: "Region", flex: 1 },
+		{ field: "meetingDate", headerName: "Meeting Date", flex: 1 },
+		{ field: "notes", headerName: "Notes", flex: 1 },
 		{
 			field: "actions",
 			headerName: "Actions",
@@ -86,14 +84,8 @@ const ImamsMeeting = () => {
 			sortable: false,
 			renderCell: (params) => (
 				<Box>
-					<IconButton
-						size="small"
-						color="primary"
-						onClick={() =>
-							(window.location.href = `/admin/users/${params.row.id}`)
-						}
-					>
-						<span className="material-symbols-outlined">edit</span>
+					<IconButton size="small" color="primary">
+						<EditIcon />
 					</IconButton>
 				</Box>
 			),
@@ -130,13 +122,13 @@ const ImamsMeeting = () => {
 						gap={1}
 						mb={{ xs: 2, sm: 0 }}
 					>
-						<PeopleIcon color="primary" />
+						<GroupsIcon color="primary" />
 						<Typography
 							variant="h5"
 							fontWeight="bold"
 							color="black"
 						>
-							Users List
+							Imams Meetings
 						</Typography>
 					</Box>
 
@@ -148,7 +140,7 @@ const ImamsMeeting = () => {
 					>
 						<Box width={{ xs: "100%", sm: "280px", md: "320px" }}>
 							<TextField
-								placeholder="Search by name, email, role, phone, country or city"
+								placeholder="Search by name, masjid, city, or region"
 								value={search}
 								onChange={handleSearch}
 								fullWidth
@@ -163,21 +155,6 @@ const ImamsMeeting = () => {
 								}}
 							/>
 						</Box>
-
-						<Button
-							variant="contained"
-							color="primary"
-							onClick={() =>
-								(window.location.href = "/admin/add-user")
-							}
-							sx={{
-								textTransform: "none",
-								height: 40,
-								borderRadius: 2,
-							}}
-						>
-							+ Add User
-						</Button>
 					</Box>
 				</Box>
 				<Paper elevation={1} sx={{ height: 530, borderRadius: 2 }}>
@@ -209,4 +186,4 @@ const ImamsMeeting = () => {
 	);
 };
 
-export default ImamsMeeting;
+export default Imams;
