@@ -14,6 +14,7 @@
 }
 
 @import "tailwindcss";
+@import 'material-symbols';
 
 a {
 	font-weight: 500;

@@ -10,43 +10,37 @@ import {
 } from "@mui/material";
 import Sidebar from "../../layout/Sidebar";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
-import SearchIcon from "@mui/icons-material/Search";
-import PeopleIcon from "@mui/icons-material/People";
 
-interface User {
-	id: number;
-	name: string;
-	email: string;
-	role: string;
+interface PartnerReachouts {
+	partner_name: string;
+	email_address: string;
 	phone_number: string;
-	region: string;
-	city: string;
-	created_at: string;
 }
 
 const PartnersReachout = () => {
 	const [search, setSearch] = useState("");
-	const [rows, setRows] = useState<User[]>([]);
-	const [filteredRows, setFilteredRows] = useState<User[]>([]);
+	const [rows, setRows] = useState<PartnerReachouts[]>([]);
+	const [filteredRows, setFilteredRows] = useState<PartnerReachouts[]>([]);
 
 	useEffect(() => {
-		const fetchUsers = async () => {
+		const fetchPartnerReachouts = async () => {
 			try {
 				const response = await fetch(
-					`${import.meta.env.VITE_API_URL}/api/users/`
+					`${import.meta.env.VITE_API_URL}/api/reachouts/partners`
 				);
-				const data: User[] = await response.json();
-				const filteredData = data.filter(
-					(user) => user.role === "volunteer"
-				);
-				setRows(filteredData);
-				setFilteredRows(filteredData);
+				const data: PartnerReachouts[] = await response.json();
+
+				setRows(data);
+				setFilteredRows(data);
 			} catch (error) {
-				console.error("Failed to fetch users:", error);
+				console.error(
+					"Failed to fetch partner reachouts list:",
+					error
+				);
 			}
 		};
 
-		fetchUsers();
+		fetchPartnerReachouts();
 	}, []);
 
 	const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -54,13 +48,9 @@ const PartnersReachout = () => {
 		setSearch(value);
 		const filtered = rows.filter(
 			(row) =>
-				row.role === "volunteer" &&
-				(row.name.toLowerCase().includes(value) ||
-					row.email.toLowerCase().includes(value) ||
-					row.role.toLowerCase().includes(value) ||
-					row.phone_number?.toLowerCase().includes(value) ||
-					row.region?.toLowerCase().includes(value) ||
-					row.city?.toLowerCase().includes(value))
+				row.partner_name.toLowerCase().includes(value) ||
+				row.phone_number.toLowerCase().includes(value) ||
+				row.email_address.toLowerCase().includes(value)
 		);
 		setFilteredRows(filtered);
 	};
@@ -73,12 +63,9 @@ const PartnersReachout = () => {
 			renderCell: (params) =>
 				params.api.getAllRowIds().indexOf(params.id) + 1,
 		},
-		{ field: "name", headerName: "Name", flex: 1 },
-		{ field: "email", headerName: "Email", flex: 1.5 },
-		{ field: "role", headerName: "Role", flex: 1 },
-		{ field: "phone_number", headerName: "Phone", flex: 1 },
-		{ field: "region", headerName: "Region", flex: 1 },
-		{ field: "city", headerName: "City", flex: 1 },
+		{ field: "parnter_name", headerName: "Partner Name", flex: 1 },
+		{ field: "email_address", headerName: "Email Address", flex: 1.5 },
+		{ field: "phone_number", headerName: "Phone Number", flex: 1.5 },
 		{
 			field: "actions",
 			headerName: "Actions",
@@ -90,7 +77,7 @@ const PartnersReachout = () => {
 						size="small"
 						color="primary"
 						onClick={() =>
-							(window.location.href = `/admin/users/${params.row.id}`)
+							(window.location.href = `/reachouts/partners/${params.row.id}`)
 						}
 					>
 						<span className="material-symbols-outlined">edit</span>
@@ -130,13 +117,15 @@ const PartnersReachout = () => {
 						gap={1}
 						mb={{ xs: 2, sm: 0 }}
 					>
-						<PeopleIcon color="primary" />
+						<Box className="material-symbols-outlined">
+							group
+						</Box>
 						<Typography
 							variant="h5"
 							fontWeight="bold"
 							color="black"
 						>
-							Users List
+							Parnter Reachout List
 						</Typography>
 					</Box>
 
@@ -148,35 +137,50 @@ const PartnersReachout = () => {
 					>
 						<Box width={{ xs: "100%", sm: "280px", md: "320px" }}>
 							<TextField
-								placeholder="Search by name, email, role, phone, country or city"
+								placeholder="Search ..."
 								value={search}
 								onChange={handleSearch}
 								fullWidth
 								size="small"
 								variant="outlined"
-								InputProps={{
-									startAdornment: (
-										<InputAdornment position="start">
-											<SearchIcon />
-										</InputAdornment>
-									),
+								slotProps={{
+									input: {
+										startAdornment: (
+											<InputAdornment position="start">
+												<Box className="material-symbols-outlined">
+													search
+												</Box>
+											</InputAdornment>
+										),
+									},
 								}}
 							/>
 						</Box>
 
 						<Button
 							variant="contained"
-							color="primary"
 							onClick={() =>
-								(window.location.href = "/admin/add-user")
+								(window.location.href =
+									"/reachouts/partners/new")
 							}
 							sx={{
+								backgroundColor: "#003f8a",
+								fontWeight: 600,
+								paddingY: 1,
+								paddingX: 3,
 								textTransform: "none",
-								height: 40,
-								borderRadius: 2,
+								borderRadius: 5,
+								"&:hover": {
+									backgroundColor: "#002e6b",
+								},
 							}}
 						>
-							+ Add User
+							<Box className="inline-flex items-center justify-center gap-2">
+								<Box className="material-symbols-outlined">
+									add
+								</Box>
+								<Box>New Partner Reachout</Box>
+							</Box>
 						</Button>
 					</Box>
 				</Box>

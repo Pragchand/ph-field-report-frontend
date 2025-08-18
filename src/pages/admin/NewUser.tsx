@@ -7,7 +7,6 @@ import {
 	Paper,
 	MenuItem,
 	Button,
-	styled,
 	Typography,
 } from "@mui/material";
 import Sidebar from "../../layout/Sidebar";
@@ -29,20 +28,6 @@ interface UserFormData {
 	area: string;
 	avatar_url: string;
 }
-
-const CustomButton = styled(Button)(({ theme }) => ({
-	fontWeight: 600,
-	width: "100%",
-	color: "#fff",
-	backgroundColor: "#007bff",
-	"&:hover": {
-		backgroundColor: "#0056b3",
-	},
-	"&.Mui-disabled": {
-		backgroundColor: "#adb5bd",
-		color: "#6c757d",
-	},
-}));
 
 const NewUser = () => {
 	const navigate = useNavigate();
@@ -154,7 +139,13 @@ const NewUser = () => {
 				</Typography>
 				<Paper
 					elevation={4}
-					sx={{ p: 4, borderRadius: 4, width: "100%", maxWidth: 800, mx: "auto" }}
+					sx={{
+						p: 4,
+						borderRadius: 4,
+						width: "100%",
+						maxWidth: 800,
+						mx: "auto",
+					}}
 				>
 					<form onSubmit={handleSubmit}>
 						<Grid container spacing={3}>
@@ -314,14 +305,39 @@ const NewUser = () => {
 						>
 							<Button
 								variant="contained"
-								color="grey"
 								onClick={() => navigate(-1)}
+								sx={{
+									backgroundColor: "#e9ecef",
+									color: "#003f8a",
+									fontWeight: 600,
+									paddingY: 1,
+									paddingX: 3,
+									textTransform: "none",
+									borderRadius: 5,
+									"&:hover": {
+										backgroundColor: "#ced4da",
+									},
+								}}
 							>
 								Cancel
 							</Button>
-							<CustomButton type="submit" sx={{ width: "auto" }}>
+							<Button
+								variant="contained"
+								type="submit"
+								sx={{
+									backgroundColor: "#003f8a",
+									fontWeight: 600,
+									paddingY: 1,
+									paddingX: 3,
+									textTransform: "none",
+									borderRadius: 5,
+									"&:hover": {
+										backgroundColor: "#002e6b",
+									},
+								}}
+							>
 								Add User
-							</CustomButton>
+							</Button>
 						</Grid>
 					</form>
 				</Paper>

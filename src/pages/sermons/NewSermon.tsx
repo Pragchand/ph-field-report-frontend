@@ -7,7 +7,6 @@ import {
 	Paper,
 	MenuItem,
 	Button,
-	styled,
 	Typography,
 } from "@mui/material";
 import Sidebar from "../../layout/Sidebar";
@@ -18,7 +17,6 @@ import { LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import { TimePicker } from "@mui/x-date-pickers/TimePicker";
-
 
 interface SermonFormData {
 	title: string;
@@ -31,20 +29,6 @@ interface SermonFormData {
 	description: string;
 	attachment: string;
 }
-
-const CustomButton = styled(Button)(({ theme }) => ({
-	fontWeight: 600,
-	width: "100%",
-	color: "#fff",
-	backgroundColor: "#007bff",
-	"&:hover": {
-		backgroundColor: "#0056b3",
-	},
-	"&.Mui-disabled": {
-		backgroundColor: "#adb5bd",
-		color: "#6c757d",
-	},
-}));
 
 const Sermons = () => {
 	const navigate = useNavigate();
@@ -149,138 +133,195 @@ const Sermons = () => {
 				</Typography>
 				<Paper
 					elevation={4}
-					sx={{ p: 4, borderRadius: 4, width: "100%", maxWidth: 800, mx: "auto" }}
+					sx={{
+						p: 4,
+						borderRadius: 4,
+						width: "100%",
+						maxWidth: 800,
+						mx: "auto",
+					}}
 				>
-						<LocalizationProvider dateAdapter={AdapterDateFns}>
-					<form onSubmit={handleSubmit}>
-						<Grid container spacing={3}>
-							<Grid size={{ xs: 12, sm: 6 }}>
-								<TextField
-									fullWidth
-									label="Sermon Title"
-									name="title"
-									value={formData.title}
-									onChange={handleChange}
-									required
-								/>
-							</Grid>
+					<LocalizationProvider dateAdapter={AdapterDateFns}>
+						<form onSubmit={handleSubmit}>
+							<Grid container spacing={3}>
+								<Grid size={{ xs: 12, sm: 6 }}>
+									<TextField
+										fullWidth
+										label="Sermon Title"
+										name="title"
+										value={formData.title}
+										onChange={handleChange}
+										required
+									/>
+								</Grid>
 
-							<Grid size={{ xs: 12, sm: 6 }}>
-								<TextField
-									fullWidth
-									label="Speaker Name"
-									name="speaker"
-									value={formData.speaker}
-									onChange={handleChange}
-									required
-								/>
-							</Grid>
+								<Grid size={{ xs: 12, sm: 6 }}>
+									<TextField
+										fullWidth
+										label="Speaker Name"
+										name="speaker"
+										value={formData.speaker}
+										onChange={handleChange}
+										required
+									/>
+								</Grid>
 
-							<Grid size={{ xs: 12, sm: 6 }}>
-								<DatePicker
-									label="Start Date"
-									value={formData.date ? new Date(formData.date) : null}
-									onChange={(newValue) =>
-										setFormData((prev) => ({
-											...prev,
-											start_date: newValue ? newValue.toISOString().split('T')[0] : '',
-										}))
-									}
-									slotProps={{ textField: { fullWidth: true } }}
-								/>
-							</Grid>
-							<Grid size={{ xs: 12, sm: 6 }}>
-								<TimePicker
-									label="Sermon Time"
-									value={formData.time ? new Date(`1970-01-01T${formData.time}`) : null}
-									onChange={(newValue) =>
-									setFormData((prev) => ({
-										...prev,
-										time: newValue ? newValue.toISOString().split("T")[1].substring(0, 5) : "",
-									}))
-									}
-									slotProps={{ textField: { fullWidth: true, required: true } }}
-								/>
-							</Grid>
+								<Grid size={{ xs: 12, sm: 6 }}>
+									<DatePicker
+										label="Start Date"
+										value={
+											formData.date
+												? new Date(formData.date)
+												: null
+										}
+										onChange={(newValue) =>
+											setFormData((prev) => ({
+												...prev,
+												start_date: newValue
+													? newValue
+															.toISOString()
+															.split("T")[0]
+													: "",
+											}))
+										}
+										slotProps={{
+											textField: { fullWidth: true },
+										}}
+									/>
+								</Grid>
+								<Grid size={{ xs: 12, sm: 6 }}>
+									<TimePicker
+										label="Sermon Time"
+										value={
+											formData.time
+												? new Date(
+														`1970-01-01T${formData.time}`
+												  )
+												: null
+										}
+										onChange={(newValue) =>
+											setFormData((prev) => ({
+												...prev,
+												time: newValue
+													? newValue
+															.toISOString()
+															.split("T")[1]
+															.substring(0, 5)
+													: "",
+											}))
+										}
+										slotProps={{
+											textField: {
+												fullWidth: true,
+												required: true,
+											},
+										}}
+									/>
+								</Grid>
 
-							<Grid size={{ xs: 12, sm: 6 }}>
-								<TextField
-									select
-									fullWidth
-									label="Region"
-									name="region"
-									value={formData.region}
-									onChange={handleChange}
-									required
-								>
-									<MenuItem value="north">North</MenuItem>
-									<MenuItem value="south">South</MenuItem>
-									<MenuItem value="east">East</MenuItem>
-									<MenuItem value="west">West</MenuItem>
-								</TextField>
-							</Grid>
+								<Grid size={{ xs: 12, sm: 6 }}>
+									<TextField
+										select
+										fullWidth
+										label="Region"
+										name="region"
+										value={formData.region}
+										onChange={handleChange}
+										required
+									>
+										<MenuItem value="north">North</MenuItem>
+										<MenuItem value="south">South</MenuItem>
+										<MenuItem value="east">East</MenuItem>
+										<MenuItem value="west">West</MenuItem>
+									</TextField>
+								</Grid>
 
-							<Grid size={{ xs: 12, sm: 6 }}>
-								<TextField
-									fullWidth
-									label="City"
-									name="city"
-									value={formData.city}
-									onChange={handleChange}
-									required
-								/>
+								<Grid size={{ xs: 12, sm: 6 }}>
+									<TextField
+										fullWidth
+										label="City"
+										name="city"
+										value={formData.city}
+										onChange={handleChange}
+										required
+									/>
+								</Grid>
+								<Grid size={{ xs: 12, sm: 6 }}>
+									<TextField
+										fullWidth
+										label="Venue / Masjid Name"
+										name="venue"
+										value={formData.venue}
+										onChange={handleChange}
+										required
+									/>
+								</Grid>
+								<Grid size={{ xs: 12, sm: 6 }}>
+									<TextField
+										fullWidth
+										label="Description"
+										name="description"
+										multiline
+										rows={3}
+										value={formData.description}
+										onChange={handleChange}
+									/>
+								</Grid>
+								<Grid size={{ xs: 12, sm: 6 }}>
+									<TextField
+										fullWidth
+										name="attachment"
+										type="file"
+										onChange={handleFileChange}
+									/>
+								</Grid>
 							</Grid>
-							<Grid size={{ xs: 12, sm: 6 }}>
-								<TextField
-									fullWidth
-									label="Venue / Masjid Name"
-									name="venue"
-									value={formData.venue}
-									onChange={handleChange}
-									required
-								/>
-							</Grid>
-							<Grid size={{ xs: 12, sm: 6 }}>
-								<TextField
-									fullWidth
-									label="Description"
-									name="description"
-									multiline
-									rows={3}
-									value={formData.description}
-									onChange={handleChange}
-								/>
-							</Grid>
-							<Grid size={{ xs: 12, sm: 6 }}>
-								<TextField
-									fullWidth
-									name="attachment"
-									type="file"
-									onChange={handleFileChange}
-								/>
-							</Grid>
-						</Grid>
-						<Grid
-							size={{ xs: 12, sm: 12 }}
-							sx={{
-								display: "flex",
-								justifyContent: "flex-end",
-								gap: 2,
-								mt: 2,
-							}}
-						>
-							<Button
-								variant="contained"
-								color="grey"
-								onClick={() => navigate(-1)}
+							<Grid
+								size={{ xs: 12, sm: 12 }}
+								sx={{
+									display: "flex",
+									justifyContent: "flex-end",
+									gap: 2,
+									mt: 2,
+								}}
 							>
-								Cancel
-							</Button>
-							<CustomButton type="submit" sx={{ width: "auto" }}>
-								Add Sermon
-							</CustomButton>
-						</Grid>
-					</form>
+								<Button
+									variant="contained"
+									onClick={() => navigate(-1)}
+									sx={{
+										backgroundColor: "#e9ecef",
+										color: "#003f8a",
+										fontWeight: 600,
+										paddingY: 1,
+										paddingX: 3,
+										textTransform: "none",
+										borderRadius: 5,
+										"&:hover": {
+											backgroundColor: "#ced4da",
+										},
+									}}
+								>
+									Cancel
+								</Button>
+								<Button
+									variant="contained"
+									type="submit"
+									sx={{
+										backgroundColor: "#003f8a",
+										fontWeight: 600,
+										paddingY: 1,
+										paddingX: 3,
+										textTransform: "none",
+										borderRadius: 5,
+										"&:hover": {
+											backgroundColor: "#002e6b",
+										},
+									}}
+								>
+									Add Sermon
+								</Button>
+							</Grid>
+						</form>
 					</LocalizationProvider>
 				</Paper>
 			</Box>
