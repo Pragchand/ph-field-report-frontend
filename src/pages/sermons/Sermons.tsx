@@ -11,42 +11,38 @@ import {
 import Sidebar from "../../layout/Sidebar";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
 import SearchIcon from "@mui/icons-material/Search";
-import PeopleIcon from "@mui/icons-material/People";
+import MenuBookIcon from "@mui/icons-material/MenuBook";
+import EditIcon from "@mui/icons-material/Edit";
 
-interface User {
-	id: number;
-	name: string;
-	email: string;
-	role: string;
-	phone_number: string;
-	region: string;
-	city: string;
-	created_at: string;
+interface Sermon {
+  id: number;
+  title: string;
+  speaker: string;
+  date: string;
+  location: string;
+  description: string;
 }
 
-const Sermons = () => {
+const Sermon = () => {
 	const [search, setSearch] = useState("");
-	const [rows, setRows] = useState<User[]>([]);
-	const [filteredRows, setFilteredRows] = useState<User[]>([]);
+	const [rows, setRows] = useState<Sermon[]>([]);
+	const [filteredRows, setFilteredRows] = useState<Sermon[]>([]);
 
 	useEffect(() => {
-		const fetchUsers = async () => {
+		const fetchSermons = async () => {
 			try {
 				const response = await fetch(
-					`${import.meta.env.VITE_API_URL}/api/users/`
+					`${import.meta.env.VITE_API_URL}/api/sermons`
 				);
-				const data: User[] = await response.json();
-				const filteredData = data.filter(
-					(user) => user.role === "volunteer"
-				);
-				setRows(filteredData);
-				setFilteredRows(filteredData);
+				const data: Sermon[] = await response.json();
+				setRows(data);
+				setFilteredRows(data);
 			} catch (error) {
-				console.error("Failed to fetch users:", error);
+				console.error("Failed to fetch sermons:", error);
 			}
 		};
 
-		fetchUsers();
+		fetchSermons();
 	}, []);
 
 	const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -54,14 +50,10 @@ const Sermons = () => {
 		setSearch(value);
 		const filtered = rows.filter(
 			(row) =>
-				row.role === "volunteer" &&
-				(row.name.toLowerCase().includes(value) ||
-					row.email.toLowerCase().includes(value) ||
-					row.role.toLowerCase().includes(value) ||
-					row.phone_number?.toLowerCase().includes(value) ||
-					row.region?.toLowerCase().includes(value) ||
-					row.city?.toLowerCase().includes(value))
-		);
+				row.title.toLowerCase().includes(value) ||
+				row.speaker.toLowerCase().includes(value) ||
+				row.location.toLowerCase().includes(value)
+    );
 		setFilteredRows(filtered);
 	};
 
@@ -73,12 +65,11 @@ const Sermons = () => {
 			renderCell: (params) =>
 				params.api.getAllRowIds().indexOf(params.id) + 1,
 		},
-		{ field: "name", headerName: "Name", flex: 1 },
-		{ field: "email", headerName: "Email", flex: 1.5 },
-		{ field: "role", headerName: "Role", flex: 1 },
-		{ field: "phone_number", headerName: "Phone", flex: 1 },
-		{ field: "region", headerName: "Region", flex: 1 },
-		{ field: "city", headerName: "City", flex: 1 },
+		{ field: "title", headerName: "Title", flex: 1 },
+		{ field: "speaker", headerName: "Speaker", flex: 1 },
+		{ field: "date", headerName: "Date", flex: 1 },
+		{ field: "location", headerName: "Location", flex: 1 },
+		{ field: "description", headerName: "Description", flex: 2 },
 		{
 			field: "actions",
 			headerName: "Actions",
@@ -86,14 +77,8 @@ const Sermons = () => {
 			sortable: false,
 			renderCell: (params) => (
 				<Box>
-					<IconButton
-						size="small"
-						color="primary"
-						onClick={() =>
-							(window.location.href = `/admin/users/${params.row.id}`)
-						}
-					>
-						<span className="material-symbols-outlined">edit</span>
+					<IconButton size="small" color="primary">
+						<EditIcon />
 					</IconButton>
 				</Box>
 			),
@@ -130,13 +115,13 @@ const Sermons = () => {
 						gap={1}
 						mb={{ xs: 2, sm: 0 }}
 					>
-						<PeopleIcon color="primary" />
+						<MenuBookIcon color="primary" />
 						<Typography
 							variant="h5"
 							fontWeight="bold"
 							color="black"
 						>
-							Users List
+							Sermons
 						</Typography>
 					</Box>
 
@@ -148,7 +133,7 @@ const Sermons = () => {
 					>
 						<Box width={{ xs: "100%", sm: "280px", md: "320px" }}>
 							<TextField
-								placeholder="Search by name, email, role, phone, country or city"
+								placeholder="Search by title, speaker, or location"
 								value={search}
 								onChange={handleSearch}
 								fullWidth
@@ -163,12 +148,11 @@ const Sermons = () => {
 								}}
 							/>
 						</Box>
-
 						<Button
 							variant="contained"
 							color="primary"
 							onClick={() =>
-								(window.location.href = "/admin/add-user")
+								(window.location.href = "/sermons/new")
 							}
 							sx={{
 								textTransform: "none",
@@ -176,7 +160,7 @@ const Sermons = () => {
 								borderRadius: 2,
 							}}
 						>
-							+ Add User
+							+ New Sermons
 						</Button>
 					</Box>
 				</Box>
@@ -209,4 +193,4 @@ const Sermons = () => {
 	);
 };
 
-export default Sermons;
+export default Sermon;

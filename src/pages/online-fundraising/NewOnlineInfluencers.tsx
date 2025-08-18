@@ -1,108 +1,128 @@
-import React, { useEffect, useState } from "react";
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
 	Box,
-	Typography,
-	Paper,
-	IconButton,
-	InputAdornment,
-	Button,
 	TextField,
+	Grid,
+	Paper,
+	MenuItem,
+	Button,
+	styled,
+	Typography,
 } from "@mui/material";
 import Sidebar from "../../layout/Sidebar";
-import { DataGrid, type GridColDef } from "@mui/x-data-grid";
-import SearchIcon from "@mui/icons-material/Search";
-import PeopleIcon from "@mui/icons-material/People";
+import toast from "react-hot-toast";
+import axios from "axios";
+import { AUTH_TOKEN_KEY } from "../../constants/storageKeys";
+import { LocalizationProvider } from "@mui/x-date-pickers";
+import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
+import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 
-interface User {
-	id: number;
-	name: string;
-	email: string;
-	role: string;
-	phone_number: string;
-	region: string;
-	city: string;
-	created_at: string;
+
+interface InfluencerFormData {
+  name: string;
+  platform: string;
+  followers: string;
+  region: string;
+  city: string;
+  collaborationDate: string;
+  niche: string;
+  notes: string;
+  attachment: string;
 }
 
+const CustomButton = styled(Button)(({ theme }) => ({
+	fontWeight: 600,
+	width: "100%",
+	color: "#fff",
+	backgroundColor: "#007bff",
+	"&:hover": {
+		backgroundColor: "#0056b3",
+	},
+	"&.Mui-disabled": {
+		backgroundColor: "#adb5bd",
+		color: "#6c757d",
+	},
+}));
+
 const NewOnlineInfluencers = () => {
-	const [search, setSearch] = useState("");
-	const [rows, setRows] = useState<User[]>([]);
-	const [filteredRows, setFilteredRows] = useState<User[]>([]);
+	const navigate = useNavigate();
+	const [formData, setFormData] = useState<InfluencerFormData>({
+		name: "",
+		platform: "",
+		followers: "",
+		region: "",
+		city: "",
+		collaborationDate: "",
+		niche: "",
+		notes: "",
+		attachment: "",
+	});
 
-	useEffect(() => {
-		const fetchUsers = async () => {
-			try {
-				const response = await fetch(
-					`${import.meta.env.VITE_API_URL}/api/users/`
-				);
-				const data: User[] = await response.json();
-				const filteredData = data.filter(
-					(user) => user.role === "volunteer"
-				);
-				setRows(filteredData);
-				setFilteredRows(filteredData);
-			} catch (error) {
-				console.error("Failed to fetch users:", error);
-			}
-		};
-
-		fetchUsers();
-	}, []);
-
-	const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
-		const value = e.target.value.toLowerCase();
-		setSearch(value);
-		const filtered = rows.filter(
-			(row) =>
-				row.role === "volunteer" &&
-				(row.name.toLowerCase().includes(value) ||
-					row.email.toLowerCase().includes(value) ||
-					row.role.toLowerCase().includes(value) ||
-					row.phone_number?.toLowerCase().includes(value) ||
-					row.region?.toLowerCase().includes(value) ||
-					row.city?.toLowerCase().includes(value))
-		);
-		setFilteredRows(filtered);
+	const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+		const { name, value } = e.target;
+		setFormData((prev) => ({ ...prev, [name]: value }));
 	};
 
-	const columns: GridColDef[] = [
-		{
-			field: "counter",
-			headerName: "#",
-			width: 60,
-			renderCell: (params) =>
-				params.api.getAllRowIds().indexOf(params.id) + 1,
-		},
-		{ field: "name", headerName: "Name", flex: 1 },
-		{ field: "email", headerName: "Email", flex: 1.5 },
-		{ field: "role", headerName: "Role", flex: 1 },
-		{ field: "phone_number", headerName: "Phone", flex: 1 },
-		{ field: "region", headerName: "Region", flex: 1 },
-		{ field: "city", headerName: "City", flex: 1 },
-		{
-			field: "actions",
-			headerName: "Actions",
-			width: 120,
-			sortable: false,
-			renderCell: (params) => (
-				<Box>
-					<IconButton
-						size="small"
-						color="primary"
-						onClick={() =>
-							(window.location.href = `/admin/users/${params.row.id}`)
-						}
-					>
-						<span className="material-symbols-outlined">edit</span>
-					</IconButton>
-				</Box>
-			),
-		},
-	];
+	const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+		if (e.target.files && e.target.files[0]) {
+		setFormData((prev) => ({
+			...prev,
+			attachment: e.target.files![0].name,
+		}));
+		}
+	};
+
+	const handleSubmit = async (e: React.FormEvent) => {
+		e.preventDefault();
+
+		try {
+			const token = localStorage.getItem(AUTH_TOKEN_KEY);
+			if (!token) {
+				toast.error("Token not found.");
+				return;
+			}
+
+			const form = new FormData();
+			form.append("name", formData.name);
+			form.append("platform", formData.platform);
+			form.append("followers", formData.followers);
+			form.append("region", formData.region);
+			form.append("city", formData.city);
+			form.append("collaborationDate", formData.collaborationDate);
+			form.append("niche", formData.niche);
+			form.append("notes", formData.notes);
+
+			const fileInput = document.querySelector<HTMLInputElement>(
+				'input[name="attachment"]'
+			);
+			if (fileInput?.files?.[0]) {
+				form.append("attachment", fileInput.files[0]);
+			}
+
+			await axios.post(`${import.meta.env.VITE_API_URL}/api/influencers`, form, {
+				headers: {
+				Authorization: `Bearer ${token}`,
+				"Content-Type": "multipart/form-data",
+				},
+			});
+
+			toast.success("Influencer added successfully!");
+			navigate("/influencers");
+		} catch (error: any) {
+			console.error(error);
+			if (error.response?.data) {
+				toast.error(`Failed: ${JSON.stringify(error.response.data)}`);
+			} else {
+				toast.error("Failed to add influencer.");
+			}
+		}
+	};
 
 	return (
 		<Box sx={{ minHeight: "100vh", bgcolor: "#f5f5f5", display: "flex" }}>
 			<Sidebar />
+
 			<Box
 				sx={{
 					bgcolor: "#f5f5f5",
@@ -115,94 +135,154 @@ const NewOnlineInfluencers = () => {
 					minHeight: "100vh",
 				}}
 			>
-				<Box
-					display="flex"
-					justifyContent="space-between"
-					alignItems="center"
-					flexWrap="wrap"
-					rowGap={2}
-					mb={3}
-					mt={4}
+				<Typography
+					variant="h4"
+					gutterBottom
+					sx={{ mb: 1, mt: 4, ml: 22, color: "black" }}
 				>
-					<Box
-						display="flex"
-						alignItems="center"
-						gap={1}
-						mb={{ xs: 2, sm: 0 }}
-					>
-						<PeopleIcon color="primary" />
-						<Typography
-							variant="h5"
-							fontWeight="bold"
-							color="black"
-						>
-							Users List
-						</Typography>
-					</Box>
+					New Online Influencer
+				</Typography>
+				<Paper
+					elevation={4}
+					sx={{ p: 4, borderRadius: 4, width: "100%", maxWidth: 800, mx: "auto" }}
+				>
+						<LocalizationProvider dateAdapter={AdapterDateFns}>
+					<form onSubmit={handleSubmit}>
+						<Grid container spacing={3}>
+							<Grid size={{ xs: 12, sm: 6 }}>
+								<TextField
+									fullWidth
+									label="Influencer Name"
+									name="name"
+									value={formData.name}
+									onChange={handleChange}
+									required
+								/>
+							</Grid>
 
-					<Box
-						display="flex"
-						alignItems="center"
-						gap={2}
-						flexWrap="wrap"
-					>
-						<Box width={{ xs: "100%", sm: "280px", md: "320px" }}>
-							<TextField
-								placeholder="Search by name, email, role, phone, country or city"
-								value={search}
-								onChange={handleSearch}
-								fullWidth
-								size="small"
-								variant="outlined"
-								InputProps={{
-									startAdornment: (
-										<InputAdornment position="start">
-											<SearchIcon />
-										</InputAdornment>
-									),
-								}}
-							/>
-						</Box>
+							<Grid size={{ xs: 12, sm: 6 }}>
+								<TextField
+									select
+									fullWidth
+									label="Platform"
+									name="platform"
+									value={formData.platform}
+									onChange={handleChange}
+									required
+								>
+									<MenuItem value="instagram">Instagram</MenuItem>
+									<MenuItem value="youtube">YouTube</MenuItem>
+									<MenuItem value="tiktok">TikTok</MenuItem>
+									<MenuItem value="twitter">Twitter / X</MenuItem>
+									<MenuItem value="facebook">Facebook</MenuItem>
+								</TextField>
+							</Grid>
 
-						<Button
-							variant="contained"
-							color="primary"
-							onClick={() =>
-								(window.location.href = "/admin/add-user")
-							}
+							<Grid size={{ xs: 12, sm: 6 }}>
+								<TextField
+									fullWidth
+									label="Followers"
+									name="followers"
+									type="number"
+									value={formData.followers}
+									onChange={handleChange}
+									required
+								/>
+							</Grid>
+							<Grid size={{ xs: 12, sm: 6 }}>
+								<DatePicker
+									label="Collaboration Date"
+									value={formData.collaborationDate ? new Date(formData.collaborationDate) : null}
+									onChange={(newValue) =>
+									setFormData((prev) => ({
+										...prev,
+										collaborationDate: newValue
+										? newValue.toISOString().split("T")[0]
+										: "",
+									}))
+									}
+									slotProps={{ textField: { fullWidth: true, required: true } }}
+								/>
+							</Grid>
+
+							<Grid size={{ xs: 12, sm: 6 }}>
+								<TextField
+									select
+									fullWidth
+									label="Region"
+									name="region"
+									value={formData.region}
+									onChange={handleChange}
+									required
+								>
+									<MenuItem value="north">North</MenuItem>
+									<MenuItem value="south">South</MenuItem>
+									<MenuItem value="east">East</MenuItem>
+									<MenuItem value="west">West</MenuItem>
+								</TextField>
+							</Grid>
+
+							<Grid size={{ xs: 12, sm: 6 }}>
+								<TextField
+									fullWidth
+									label="City"
+									name="city"
+									value={formData.city}
+									onChange={handleChange}
+									required
+								/>
+							</Grid>
+							<Grid size={{ xs: 12, sm: 6 }}>
+								<TextField
+									fullWidth
+									label="Niche (e.g., Food, Lifestyle, Islamic)"
+									name="niche"
+									value={formData.niche}
+									onChange={handleChange}
+								/>
+							</Grid>
+							<Grid size={{ xs: 12, sm: 6 }}>
+								<TextField
+									fullWidth
+									label="Notes"
+									name="notes"
+									multiline
+									rows={3}
+									value={formData.notes}
+									onChange={handleChange}
+								/>
+							</Grid>
+							<Grid size={{ xs: 12, sm: 6 }}>
+								<TextField
+									fullWidth
+									name="attachment"
+									type="file"
+									onChange={handleFileChange}
+								/>
+							</Grid>
+						</Grid>
+						<Grid
+							size={{ xs: 12, sm: 12 }}
 							sx={{
-								textTransform: "none",
-								height: 40,
-								borderRadius: 2,
+								display: "flex",
+								justifyContent: "flex-end",
+								gap: 2,
+								mt: 2,
 							}}
 						>
-							+ Add User
-						</Button>
-					</Box>
-				</Box>
-				<Paper elevation={1} sx={{ height: 530, borderRadius: 2 }}>
-					<DataGrid
-						rows={filteredRows}
-						columns={columns}
-						pageSize={10}
-						rowsPerPageOptions={[]}
-						getRowId={(row) => row.id}
-						disableRowSelectionOnClick
-						sx={{
-							border: "none",
-							fontSize: "0.9rem",
-							"& .MuiDataGrid-columnHeaders": {
-								backgroundColor: "#eef2fb",
-								fontWeight: "bold",
-							},
-							"& .MuiDataGrid-row:hover": {
-								backgroundColor: "#f9f9f9",
-							},
-							"& .MuiDataGrid-cell:focus": {
-								outline: "none",
-							},
-						}}
-					/>
+							<Button
+								variant="contained"
+								color="grey"
+								onClick={() => navigate(-1)}
+							>
+								Cancel
+							</Button>
+							<CustomButton type="submit" sx={{ width: "auto" }}>
+								Add Donation
+							</CustomButton>
+						</Grid>
+					</form>
+					</LocalizationProvider>
 				</Paper>
 			</Box>
 		</Box>
