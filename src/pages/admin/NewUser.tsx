@@ -135,14 +135,14 @@ const NewUser = () => {
 
 			<Box
 				sx={{
-					position: "fixed",
-					top: "50%",
-					left: "57%",
-					transform: "translate(-50%, -50%)",
 					bgcolor: "#f5f5f5",
-					width: "83%",
-					minHeight: "100vh",
 					px: 2,
+					py: 2,
+					position: "absolute",
+					top: 0,
+					left: "240px",
+					right: 0,
+					minHeight: "100vh",
 				}}
 			>
 				<Typography
@@ -154,7 +154,7 @@ const NewUser = () => {
 				</Typography>
 				<Paper
 					elevation={4}
-					sx={{ p: 4, borderRadius: 4, width: 800, margin: "auto" }}
+					sx={{ p: 4, borderRadius: 4, width: "100%", maxWidth: 800, mx: "auto" }}
 				>
 					<form onSubmit={handleSubmit}>
 						<Grid container spacing={3}>

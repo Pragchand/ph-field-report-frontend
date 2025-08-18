@@ -11,42 +11,40 @@ import {
 import Sidebar from "../../layout/Sidebar";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
 import SearchIcon from "@mui/icons-material/Search";
-import PeopleIcon from "@mui/icons-material/People";
+import FastfoodIcon from "@mui/icons-material/Fastfood";
+import EditIcon from "@mui/icons-material/Edit";
 
-interface User {
-	id: number;
-	name: string;
-	email: string;
-	role: string;
-	phone_number: string;
-	region: string;
-	city: string;
-	created_at: string;
+interface RamadanEvent {
+  id: number;
+  date: string;
+  venue: string;
+  sponsor: string;
+  participants: number;
+  target_amount: number;
+  raised_amount: number;
+  notes: string;
 }
 
 const IftarFundraising = () => {
 	const [search, setSearch] = useState("");
-	const [rows, setRows] = useState<User[]>([]);
-	const [filteredRows, setFilteredRows] = useState<User[]>([]);
+	const [rows, setRows] = useState<RamadanEvent[]>([]);
+	const [filteredRows, setFilteredRows] = useState<RamadanEvent[]>([]);
 
 	useEffect(() => {
-		const fetchUsers = async () => {
+		const fetchEvents = async () => {
 			try {
 				const response = await fetch(
-					`${import.meta.env.VITE_API_URL}/api/users/`
+					`${import.meta.env.VITE_API_URL}/api/ramadan/iftar`
 				);
-				const data: User[] = await response.json();
-				const filteredData = data.filter(
-					(user) => user.role === "volunteer"
-				);
-				setRows(filteredData);
-				setFilteredRows(filteredData);
+				const data: RamadanEvent[] = await response.json();
+				setRows(data);
+				setFilteredRows(data);
 			} catch (error) {
-				console.error("Failed to fetch users:", error);
+				console.error("Failed to fetch Iftari Fundraising events:", error);
 			}
 		};
 
-		fetchUsers();
+		fetchEvents();
 	}, []);
 
 	const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -54,13 +52,9 @@ const IftarFundraising = () => {
 		setSearch(value);
 		const filtered = rows.filter(
 			(row) =>
-				row.role === "volunteer" &&
-				(row.name.toLowerCase().includes(value) ||
-					row.email.toLowerCase().includes(value) ||
-					row.role.toLowerCase().includes(value) ||
-					row.phone_number?.toLowerCase().includes(value) ||
-					row.region?.toLowerCase().includes(value) ||
-					row.city?.toLowerCase().includes(value))
+				row.venue.toLowerCase().includes(value) ||
+				row.sponsor.toLowerCase().includes(value) ||
+				row.notes?.toLowerCase().includes(value)
 		);
 		setFilteredRows(filtered);
 	};
@@ -73,12 +67,13 @@ const IftarFundraising = () => {
 			renderCell: (params) =>
 				params.api.getAllRowIds().indexOf(params.id) + 1,
 		},
-		{ field: "name", headerName: "Name", flex: 1 },
-		{ field: "email", headerName: "Email", flex: 1.5 },
-		{ field: "role", headerName: "Role", flex: 1 },
-		{ field: "phone_number", headerName: "Phone", flex: 1 },
-		{ field: "region", headerName: "Region", flex: 1 },
-		{ field: "city", headerName: "City", flex: 1 },
+		{ field: "date", headerName: "Date", flex: 1 },
+		{ field: "venue", headerName: "Venue", flex: 1 },
+		{ field: "sponsor", headerName: "Sponsor", flex: 1 },
+		{ field: "participants", headerName: "Participants", flex: 1 },
+		{ field: "target_amount", headerName: "Target", flex: 1 },
+		{ field: "raised_amount", headerName: "Raised", flex: 1 },
+		{ field: "notes", headerName: "Notes", flex: 1 },
 		{
 			field: "actions",
 			headerName: "Actions",
@@ -86,14 +81,8 @@ const IftarFundraising = () => {
 			sortable: false,
 			renderCell: (params) => (
 				<Box>
-					<IconButton
-						size="small"
-						color="primary"
-						onClick={() =>
-							(window.location.href = `/admin/users/${params.row.id}`)
-						}
-					>
-						<span className="material-symbols-outlined">edit</span>
+					<IconButton size="small" color="primary">
+						<EditIcon />
 					</IconButton>
 				</Box>
 			),
@@ -130,13 +119,13 @@ const IftarFundraising = () => {
 						gap={1}
 						mb={{ xs: 2, sm: 0 }}
 					>
-						<PeopleIcon color="primary" />
+						<FastfoodIcon color="primary" />
 						<Typography
 							variant="h5"
 							fontWeight="bold"
 							color="black"
 						>
-							Users List
+							Iftari Fundraising
 						</Typography>
 					</Box>
 
@@ -148,7 +137,7 @@ const IftarFundraising = () => {
 					>
 						<Box width={{ xs: "100%", sm: "280px", md: "320px" }}>
 							<TextField
-								placeholder="Search by name, email, role, phone, country or city"
+								placeholder="Search by venue, sponsor or notes"
 								value={search}
 								onChange={handleSearch}
 								fullWidth
@@ -163,21 +152,6 @@ const IftarFundraising = () => {
 								}}
 							/>
 						</Box>
-
-						<Button
-							variant="contained"
-							color="primary"
-							onClick={() =>
-								(window.location.href = "/admin/add-user")
-							}
-							sx={{
-								textTransform: "none",
-								height: 40,
-								borderRadius: 2,
-							}}
-						>
-							+ Add User
-						</Button>
 					</Box>
 				</Box>
 				<Paper elevation={1} sx={{ height: 530, borderRadius: 2 }}>

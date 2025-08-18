@@ -12,41 +12,36 @@ import Sidebar from "../../layout/Sidebar";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
 import SearchIcon from "@mui/icons-material/Search";
 import PeopleIcon from "@mui/icons-material/People";
+import EditIcon from "@mui/icons-material/Edit";
 
-interface User {
+interface Influencer {
 	id: number;
 	name: string;
-	email: string;
-	role: string;
-	phone_number: string;
-	region: string;
-	city: string;
-	created_at: string;
+	platform: string;
+	followers: number;
+	contact: string;
+	campaign: string;
 }
 
 const OnlineInfluencers = () => {
 	const [search, setSearch] = useState("");
-	const [rows, setRows] = useState<User[]>([]);
-	const [filteredRows, setFilteredRows] = useState<User[]>([]);
+	const [rows, setRows] = useState<Influencer[]>([]);
+	const [filteredRows, setFilteredRows] = useState<Influencer[]>([]);
 
 	useEffect(() => {
-		const fetchUsers = async () => {
+		const fetchInfluencers = async () => {
 			try {
 				const response = await fetch(
-					`${import.meta.env.VITE_API_URL}/api/users/`
+					`${import.meta.env.VITE_API_URL}/api/influencers/`
 				);
-				const data: User[] = await response.json();
-				const filteredData = data.filter(
-					(user) => user.role === "volunteer"
-				);
-				setRows(filteredData);
-				setFilteredRows(filteredData);
+				const data: Influencer[] = await response.json();setRows(data);
+				setFilteredRows(data);
 			} catch (error) {
 				console.error("Failed to fetch users:", error);
 			}
 		};
 
-		fetchUsers();
+		fetchInfluencers();
 	}, []);
 
 	const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -54,13 +49,10 @@ const OnlineInfluencers = () => {
 		setSearch(value);
 		const filtered = rows.filter(
 			(row) =>
-				row.role === "volunteer" &&
-				(row.name.toLowerCase().includes(value) ||
-					row.email.toLowerCase().includes(value) ||
-					row.role.toLowerCase().includes(value) ||
-					row.phone_number?.toLowerCase().includes(value) ||
-					row.region?.toLowerCase().includes(value) ||
-					row.city?.toLowerCase().includes(value))
+				row.name.toLowerCase().includes(value) ||
+				row.platform.toLowerCase().includes(value) ||
+				row.contact.toLowerCase().includes(value) ||
+				row.campaign.toLowerCase().includes(value)
 		);
 		setFilteredRows(filtered);
 	};
@@ -74,11 +66,10 @@ const OnlineInfluencers = () => {
 				params.api.getAllRowIds().indexOf(params.id) + 1,
 		},
 		{ field: "name", headerName: "Name", flex: 1 },
-		{ field: "email", headerName: "Email", flex: 1.5 },
-		{ field: "role", headerName: "Role", flex: 1 },
-		{ field: "phone_number", headerName: "Phone", flex: 1 },
-		{ field: "region", headerName: "Region", flex: 1 },
-		{ field: "city", headerName: "City", flex: 1 },
+		{ field: "platform", headerName: "Platform", flex: 1 },
+		{ field: "followers", headerName: "Followers", flex: 1 },
+		{ field: "contact", headerName: "Contact", flex: 1 },
+		{ field: "campaign", headerName: "Campaign", flex: 1 },
 		{
 			field: "actions",
 			headerName: "Actions",
@@ -86,14 +77,8 @@ const OnlineInfluencers = () => {
 			sortable: false,
 			renderCell: (params) => (
 				<Box>
-					<IconButton
-						size="small"
-						color="primary"
-						onClick={() =>
-							(window.location.href = `/admin/users/${params.row.id}`)
-						}
-					>
-						<span className="material-symbols-outlined">edit</span>
+					<IconButton size="small" color="primary">
+						<EditIcon />
 					</IconButton>
 				</Box>
 			),
@@ -136,7 +121,7 @@ const OnlineInfluencers = () => {
 							fontWeight="bold"
 							color="black"
 						>
-							Users List
+							Influencers
 						</Typography>
 					</Box>
 
@@ -148,7 +133,7 @@ const OnlineInfluencers = () => {
 					>
 						<Box width={{ xs: "100%", sm: "280px", md: "320px" }}>
 							<TextField
-								placeholder="Search by name, email, role, phone, country or city"
+								placeholder="Search influencers..."
 								value={search}
 								onChange={handleSearch}
 								fullWidth
@@ -168,7 +153,7 @@ const OnlineInfluencers = () => {
 							variant="contained"
 							color="primary"
 							onClick={() =>
-								(window.location.href = "/admin/add-user")
+								(window.location.href = "/fundraising/online/influencers/new")
 							}
 							sx={{
 								textTransform: "none",
@@ -176,7 +161,7 @@ const OnlineInfluencers = () => {
 								borderRadius: 2,
 							}}
 						>
-							+ Add User
+							+ Add Influencer
 						</Button>
 					</Box>
 				</Box>

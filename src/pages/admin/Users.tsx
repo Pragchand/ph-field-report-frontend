@@ -4,6 +4,7 @@ import Sidebar from "../../layout/Sidebar";
 import { DataGrid, type GridColDef } from '@mui/x-data-grid';
 import SearchIcon from '@mui/icons-material/Search';
 import PeopleIcon from '@mui/icons-material/People';
+import EditIcon from "@mui/icons-material/Edit";
 
 interface User {
     id: number;
@@ -72,13 +73,9 @@ const Users = () => {
             sortable: false,
             renderCell: (params) => (
                 <Box>
-                    <IconButton
-                        size="small"
-                        color="primary"
-                        onClick={() => window.location.href = `/admin/users/${params.row.id}`}
-                    >
-                        <span className="material-symbols-outlined">edit</span>
-                    </IconButton>
+                    <IconButton size="small" color="primary">
+						<EditIcon />
+					</IconButton>
                 </Box>
 
             ),
