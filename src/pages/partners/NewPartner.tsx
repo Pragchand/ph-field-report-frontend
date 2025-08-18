@@ -7,14 +7,12 @@ import {
 	Paper,
 	MenuItem,
 	Button,
-	styled,
 	Typography,
 } from "@mui/material";
 import Sidebar from "../../layout/Sidebar";
 import toast from "react-hot-toast";
 import axios from "axios";
 import { AUTH_TOKEN_KEY } from "../../constants/storageKeys";
-
 
 interface PartnerFormData {
 	name: string;
@@ -25,20 +23,6 @@ interface PartnerFormData {
 	city: string;
 	country: string;
 }
-
-const CustomButton = styled(Button)(({ theme }) => ({
-	fontWeight: 600,
-	width: "100%",
-	color: "#fff",
-	backgroundColor: "#007bff",
-	"&:hover": {
-		backgroundColor: "#0056b3",
-	},
-	"&.Mui-disabled": {
-		backgroundColor: "#adb5bd",
-		color: "#6c757d",
-	},
-}));
 
 const Partner = () => {
 	const navigate = useNavigate();
@@ -139,7 +123,13 @@ const Partner = () => {
 				</Typography>
 				<Paper
 					elevation={4}
-					sx={{ p: 4, borderRadius: 4, width: "100%", maxWidth: 800, mx: "auto" }}
+					sx={{
+						p: 4,
+						borderRadius: 4,
+						width: "100%",
+						maxWidth: 800,
+						mx: "auto",
+					}}
 				>
 					<form onSubmit={handleSubmit}>
 						<Grid container spacing={3}>
@@ -204,7 +194,7 @@ const Partner = () => {
 							</Grid>
 							<Grid size={{ xs: 12, sm: 6 }}>
 								<TextField
-                                    select
+									select
 									fullWidth
 									label="City"
 									name="city"
@@ -212,13 +202,16 @@ const Partner = () => {
 									onChange={handleChange}
 									required
 								>
-
-                                    <MenuItem value="new-york">New York</MenuItem>
-                                    <MenuItem value="Los Angeles">Los Angeles</MenuItem>
-                                    <MenuItem value="Chicago">Chicago</MenuItem>
-                                    <MenuItem value="Houston">Houston</MenuItem>
-                                    <MenuItem value="Other">Other</MenuItem>
-                                </TextField>
+									<MenuItem value="new-york">
+										New York
+									</MenuItem>
+									<MenuItem value="Los Angeles">
+										Los Angeles
+									</MenuItem>
+									<MenuItem value="Chicago">Chicago</MenuItem>
+									<MenuItem value="Houston">Houston</MenuItem>
+									<MenuItem value="Other">Other</MenuItem>
+								</TextField>
 							</Grid>
 						</Grid>
 						<Grid
@@ -232,14 +225,39 @@ const Partner = () => {
 						>
 							<Button
 								variant="contained"
-								color="grey"
 								onClick={() => navigate(-1)}
+								sx={{
+									backgroundColor: "#e9ecef",
+									color: "#003f8a",
+									fontWeight: 600,
+									paddingY: 1,
+									paddingX: 3,
+									textTransform: "none",
+									borderRadius: 5,
+									"&:hover": {
+										backgroundColor: "#ced4da",
+									},
+								}}
 							>
 								Cancel
 							</Button>
-							<CustomButton type="submit" sx={{ width: "auto" }}>
-								Add partner
-							</CustomButton>
+							<Button
+								variant="contained"
+								type="submit"
+								sx={{
+									backgroundColor: "#003f8a",
+									fontWeight: 600,
+									paddingY: 1,
+									paddingX: 3,
+									textTransform: "none",
+									borderRadius: 5,
+									"&:hover": {
+										backgroundColor: "#002e6b",
+									},
+								}}
+							>
+								Add Partner
+							</Button>
 						</Grid>
 					</form>
 				</Paper>

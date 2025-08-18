@@ -7,7 +7,6 @@ import {
 	Paper,
 	MenuItem,
 	Button,
-	styled,
 	Typography,
 } from "@mui/material";
 import Sidebar from "../../layout/Sidebar";
@@ -16,7 +15,6 @@ import axios from "axios";
 import { AUTH_TOKEN_KEY } from "../../constants/storageKeys";
 import { LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
-
 
 interface DonorFormData {
 	name: string;
@@ -30,20 +28,6 @@ interface DonorFormData {
 	avatar_url?: string;
 	bio: string;
 }
-
-const CustomButton = styled(Button)(({ theme }) => ({
-	fontWeight: 600,
-	width: "100%",
-	color: "#fff",
-	backgroundColor: "#007bff",
-	"&:hover": {
-		backgroundColor: "#0056b3",
-	},
-	"&.Mui-disabled": {
-		backgroundColor: "#adb5bd",
-		color: "#6c757d",
-	},
-}));
 
 const Donors = () => {
 	const navigate = useNavigate();
@@ -131,150 +115,197 @@ const Donors = () => {
 				</Typography>
 				<Paper
 					elevation={4}
-					sx={{ p: 4, borderRadius: 4, width: "100%", maxWidth: 800, mx: "auto" }}
+					sx={{
+						p: 4,
+						borderRadius: 4,
+						width: "100%",
+						maxWidth: 800,
+						mx: "auto",
+					}}
 				>
-						<LocalizationProvider dateAdapter={AdapterDateFns}>
-					<form onSubmit={handleSubmit}>
-						<Grid container spacing={3}>
-							<Grid size={{ xs: 12, sm: 6 }}>
-								<TextField
-									fullWidth
-									label="Full Name"
-									name="name"
-									value={formData.name}
-									onChange={handleChange}
-									required
-								/>
-							</Grid>
+					<LocalizationProvider dateAdapter={AdapterDateFns}>
+						<form onSubmit={handleSubmit}>
+							<Grid container spacing={3}>
+								<Grid size={{ xs: 12, sm: 6 }}>
+									<TextField
+										fullWidth
+										label="Full Name"
+										name="name"
+										value={formData.name}
+										onChange={handleChange}
+										required
+									/>
+								</Grid>
 
-							<Grid size={{ xs: 12, sm: 6 }}>
-								<TextField
-									fullWidth
-									label="Email"
-									name="email"
-									type="email"
-									value={formData.email}
-									onChange={handleChange}
-								/>
+								<Grid size={{ xs: 12, sm: 6 }}>
+									<TextField
+										fullWidth
+										label="Email"
+										name="email"
+										type="email"
+										value={formData.email}
+										onChange={handleChange}
+									/>
+								</Grid>
+								<Grid size={{ xs: 12, sm: 6 }}>
+									<TextField
+										multiline
+										rows={3}
+										fullWidth
+										label="Bio"
+										name="bio"
+										value={formData.bio}
+										onChange={handleChange}
+									/>
+								</Grid>
+								<Grid size={{ xs: 12, sm: 6 }}>
+									<TextField
+										multiline
+										rows={3}
+										fullWidth
+										label="Address"
+										name="address"
+										value={formData.address}
+										onChange={handleChange}
+										required
+									/>
+								</Grid>
+								<Grid size={{ xs: 12, sm: 6 }}>
+									<TextField
+										fullWidth
+										label="Phone Number"
+										name="phone"
+										value={formData.phone}
+										onChange={handleChange}
+										required
+									/>
+								</Grid>
+								<Grid size={{ xs: 12, sm: 6 }}>
+									<TextField
+										select
+										fullWidth
+										label="Region"
+										name="region"
+										value={formData.region}
+										onChange={handleChange}
+									>
+										<MenuItem value="north">North</MenuItem>
+										<MenuItem value="south">South</MenuItem>
+										<MenuItem value="east">East</MenuItem>
+										<MenuItem value="west">West</MenuItem>
+									</TextField>
+								</Grid>
+								<Grid size={{ xs: 12, sm: 6 }}>
+									<TextField
+										select
+										fullWidth
+										label="State"
+										name="state"
+										value={formData.state}
+										onChange={handleChange}
+									>
+										<MenuItem value="state1">
+											State 1
+										</MenuItem>
+										<MenuItem value="state2">
+											State 2
+										</MenuItem>
+										<MenuItem value="state3">
+											State 3
+										</MenuItem>
+										<MenuItem value="state4">
+											State 4
+										</MenuItem>
+									</TextField>
+								</Grid>
+								<Grid size={{ xs: 12, sm: 6 }}>
+									<TextField
+										select
+										fullWidth
+										label="City"
+										name="city"
+										value={formData.city}
+										onChange={handleChange}
+									>
+										<MenuItem value="city1">
+											City 1
+										</MenuItem>
+										<MenuItem value="city2">
+											City 2
+										</MenuItem>
+										<MenuItem value="city3">
+											City 3
+										</MenuItem>
+										<MenuItem value="city4">
+											City 4
+										</MenuItem>
+									</TextField>
+								</Grid>
+								<Grid size={{ xs: 12, sm: 6 }}>
+									<TextField
+										fullWidth
+										name="avatar_url"
+										type="file"
+										onChange={handleFileChange}
+									/>
+								</Grid>
+								<Grid size={{ xs: 12, sm: 6 }}>
+									<TextField
+										fullWidth
+										label="Passowrd"
+										name="password"
+										type="password"
+										value={formData.password}
+										onChange={handleChange}
+									/>
+								</Grid>
 							</Grid>
-							<Grid size={{ xs: 12, sm: 6 }}>
-								<TextField
-									multiline
-									rows={3}
-									fullWidth
-									label="Bio"
-									name="bio"
-									value={formData.bio}
-									onChange={handleChange}
-								/>
-							</Grid>
-							<Grid size={{ xs: 12, sm: 6 }}>
-								<TextField
-									multiline
-									rows={3}
-									fullWidth
-									label="Address"
-									name="address"
-									value={formData.address}
-									onChange={handleChange}
-									required
-								/>
-							</Grid>
-							<Grid size={{ xs: 12, sm: 6 }}>
-								<TextField
-									fullWidth
-									label="Phone Number"
-									name="phone"
-									value={formData.phone}
-									onChange={handleChange}
-									required
-								/>
-							</Grid>
-							<Grid size={{ xs: 12, sm: 6 }}>
-								<TextField
-									select
-									fullWidth
-									label="Region"
-									name="region"
-									value={formData.region}
-									onChange={handleChange}
-								>
-									<MenuItem value="north">North</MenuItem>
-									<MenuItem value="south">South</MenuItem>
-									<MenuItem value="east">East</MenuItem>
-									<MenuItem value="west">West</MenuItem>
-								</TextField>
-							</Grid>
-							<Grid size={{ xs: 12, sm: 6 }}>
-								<TextField
-									select
-									fullWidth
-									label="State"
-									name="state"
-									value={formData.state}
-									onChange={handleChange}
-								>
-									<MenuItem value="state1">State 1</MenuItem>
-									<MenuItem value="state2">State 2</MenuItem>
-									<MenuItem value="state3">State 3</MenuItem>
-									<MenuItem value="state4">State 4</MenuItem>
-								</TextField>
-							</Grid>
-							<Grid size={{ xs: 12, sm: 6 }}>
-								<TextField
-									select
-									fullWidth
-									label="City"
-									name="city"
-									value={formData.city}
-									onChange={handleChange}
-								>
-									<MenuItem value="city1">City 1</MenuItem>
-									<MenuItem value="city2">City 2</MenuItem>
-									<MenuItem value="city3">City 3</MenuItem>
-									<MenuItem value="city4">City 4</MenuItem>
-								</TextField>
-							</Grid>
-							<Grid size={{ xs: 12, sm: 6 }}>
-								<TextField
-									fullWidth
-									name="avatar_url"
-									type="file"
-									onChange={handleFileChange}
-								/>
-							</Grid>
-							<Grid size={{ xs: 12, sm: 6 }}>
-								<TextField
-									fullWidth
-									label="Passowrd"
-									name="password"
-									type="password"
-									value={formData.password}
-									onChange={handleChange}
-								/>
-							</Grid>
-						</Grid>
-						<Grid
-							size={{ xs: 12, sm: 12 }}
-							sx={{
-								display: "flex",
-								justifyContent: "flex-end",
-								gap: 2,
-								mt: 2,
-							}}
-						>
-							<Button
-								variant="contained"
-								color="grey"
-								onClick={() => navigate(-1)}
+							<Grid
+								size={{ xs: 12, sm: 12 }}
+								sx={{
+									display: "flex",
+									justifyContent: "flex-end",
+									gap: 2,
+									mt: 2,
+								}}
 							>
-								Cancel
-							</Button>
-							<CustomButton type="submit" sx={{ width: "auto" }}>
-								Add Donor
-							</CustomButton>
-						</Grid>
-					</form>
+								<Button
+									variant="contained"
+									onClick={() => navigate(-1)}
+									sx={{
+										backgroundColor: "#e9ecef",
+										color: "#003f8a",
+										fontWeight: 600,
+										paddingY: 1,
+										paddingX: 3,
+										textTransform: "none",
+										borderRadius: 5,
+										"&:hover": {
+											backgroundColor: "#ced4da",
+										},
+									}}
+								>
+									Cancel
+								</Button>
+								<Button
+									variant="contained"
+									type="submit"
+									sx={{
+										backgroundColor: "#003f8a",
+										fontWeight: 600,
+										paddingY: 1,
+										paddingX: 3,
+										textTransform: "none",
+										borderRadius: 5,
+										"&:hover": {
+											backgroundColor: "#002e6b",
+										},
+									}}
+								>
+									Add Donor
+								</Button>
+							</Grid>
+						</form>
 					</LocalizationProvider>
 				</Paper>
 			</Box>

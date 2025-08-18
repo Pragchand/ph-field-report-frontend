@@ -1,13 +1,13 @@
-// Sidebar.tsx
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
 	Box,
 	List,
-	ListItemButton,
 	ListItemText,
 	Typography,
+	ListItemButton,
 	Divider,
+	useTheme,
 	Button,
 } from "@mui/material";
 import { AUTH_TOKEN_KEY, AUTH_USER_KEY } from "../constants/storageKeys";
@@ -18,7 +18,7 @@ const adminOnlySections = [
 		items: [
 			{ label: "Dinners", path: "/fundraising/dinners" },
 			{ label: "Emergency", path: "/fundraising/emergency" },
-			{ label: "Sisters", path: "/fundraising/sisters" },
+			{ label: "Sisters Fundraising", path: "/fundraising/sisters" },
 			{
 				label: "Small Gatherings",
 				path: "/fundraising/gatherings/small",
@@ -30,7 +30,7 @@ const adminOnlySections = [
 			{ label: "Donation Boxes", path: "/fundraising/donations/boxes" },
 			{ label: "Orphanage", path: "/fundraising/orphanage" },
 			{ label: "Partners", path: "/fundraising/partners" },
-			{ label: "Solicit", path: "/fundraising/solicit" },
+			{ label: "Solicit Sponsorship", path: "/fundraising/solicit" },
 		],
 	},
 	{
@@ -100,6 +100,9 @@ const baseSections = [
 const Sidebar = () => {
 	const [panelTitle, setPanelTitle] = useState("Dashboard");
 	const [menuItems, setMenuItems] = useState(baseSections);
+	const theme = useTheme();
+
+	const isActive = (path: string) => location.pathname === path;
 	const navigate = useNavigate();
 
 	useEffect(() => {
@@ -173,12 +176,20 @@ const Sidebar = () => {
 								sx={{
 									borderRadius: 1,
 									ml: 2,
+									bgcolor: isActive(menuItem.path)
+										? theme.palette.action.selected
+										: "transparent",
 									"&:hover": { bgcolor: "#dddbdbff" },
 								}}
+								selected={isActive(menuItem.path)}
 							>
 								<ListItemText
 									primary={menuItem.label}
-									primaryTypographyProps={{ fontSize: 14 }}
+									slotProps={{
+										primary: {
+											fontSize: 14
+										}
+									}}
 								/>
 							</ListItemButton>
 						))}

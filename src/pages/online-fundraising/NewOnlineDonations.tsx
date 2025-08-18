@@ -7,7 +7,6 @@ import {
 	Paper,
 	MenuItem,
 	Button,
-	styled,
 	Typography,
 } from "@mui/material";
 import Sidebar from "../../layout/Sidebar";
@@ -18,31 +17,16 @@ import { LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 
-
 interface DonationFormData {
-  donorName: string;
-  amount: string;
-  donationDate: string;
-  paymentMethod: string;
-  region: string;
-  city: string;
-  notes: string;
-  attachment: string;
+	donorName: string;
+	amount: string;
+	donationDate: string;
+	paymentMethod: string;
+	region: string;
+	city: string;
+	notes: string;
+	attachment: string;
 }
-
-const CustomButton = styled(Button)(({ theme }) => ({
-	fontWeight: 600,
-	width: "100%",
-	color: "#fff",
-	backgroundColor: "#007bff",
-	"&:hover": {
-		backgroundColor: "#0056b3",
-	},
-	"&.Mui-disabled": {
-		backgroundColor: "#adb5bd",
-		color: "#6c757d",
-	},
-}));
 
 const NewOnlineDonations = () => {
 	const navigate = useNavigate();
@@ -64,10 +48,10 @@ const NewOnlineDonations = () => {
 
 	const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
 		if (e.target.files && e.target.files[0]) {
-		setFormData((prev) => ({
-			...prev,
-			attachment: e.target.files![0].name,
-		}));
+			setFormData((prev) => ({
+				...prev,
+				attachment: e.target.files![0].name,
+			}));
 		}
 	};
 
@@ -97,12 +81,16 @@ const NewOnlineDonations = () => {
 				form.append("attachment", fileInput.files[0]);
 			}
 
-			await axios.post(`${import.meta.env.VITE_API_URL}/api/donations`, form, {
-				headers: {
-				Authorization: `Bearer ${token}`,
-				"Content-Type": "multipart/form-data",
-				},
-			});
+			await axios.post(
+				`${import.meta.env.VITE_API_URL}/api/donations`,
+				form,
+				{
+					headers: {
+						Authorization: `Bearer ${token}`,
+						"Content-Type": "multipart/form-data",
+					},
+				}
+			);
 
 			toast.success("Donation added successfully!");
 			navigate("/donations");
@@ -141,132 +129,184 @@ const NewOnlineDonations = () => {
 				</Typography>
 				<Paper
 					elevation={4}
-					sx={{ p: 4, borderRadius: 4, width: "100%", maxWidth: 800, mx: "auto" }}
+					sx={{
+						p: 4,
+						borderRadius: 4,
+						width: "100%",
+						maxWidth: 800,
+						mx: "auto",
+					}}
 				>
-						<LocalizationProvider dateAdapter={AdapterDateFns}>
-					<form onSubmit={handleSubmit}>
-						<Grid container spacing={3}>
-							<Grid size={{ xs: 12, sm: 6 }}>
-								<TextField
-									fullWidth
-									label="Donor Name"
-									name="donorName"
-									value={formData.donorName}
-									onChange={handleChange}
-									required
-								/>
-							</Grid>
+					<LocalizationProvider dateAdapter={AdapterDateFns}>
+						<form onSubmit={handleSubmit}>
+							<Grid container spacing={3}>
+								<Grid size={{ xs: 12, sm: 6 }}>
+									<TextField
+										fullWidth
+										label="Donor Name"
+										name="donorName"
+										value={formData.donorName}
+										onChange={handleChange}
+										required
+									/>
+								</Grid>
 
-							<Grid size={{ xs: 12, sm: 6 }}>
-								<TextField
-									fullWidth
-									label="Amount"
-									name="amount"
-									type="number"
-									value={formData.amount}
-									onChange={handleChange}
-									required
-								/>
-							</Grid>
+								<Grid size={{ xs: 12, sm: 6 }}>
+									<TextField
+										fullWidth
+										label="Amount"
+										name="amount"
+										type="number"
+										value={formData.amount}
+										onChange={handleChange}
+										required
+									/>
+								</Grid>
 
-							<Grid size={{ xs: 12, sm: 6 }}>
-								<DatePicker
-									label="Donation Date"
-									value={formData.donationDate ? new Date(formData.donationDate) : null}
-									onChange={(newValue) =>
-									setFormData((prev) => ({
-										...prev,
-										donationDate: newValue ? newValue.toISOString().split("T")[0] : "",
-									}))
-									}
-									slotProps={{ textField: { fullWidth: true, required: true } }}
-								/>
-							</Grid>
-							<Grid size={{ xs: 12, sm: 6 }}>
-								<TextField
-									select
-									fullWidth
-									label="Payment Method"
-									name="paymentMethod"
-									value={formData.paymentMethod}
-									onChange={handleChange}
-									required
-								>
-									<MenuItem value="cash">Cash</MenuItem>
-									<MenuItem value="card">Credit/Debit Card</MenuItem>
-									<MenuItem value="bank">Bank Transfer</MenuItem>
-									<MenuItem value="online">Online Payment</MenuItem>
-								</TextField>
-							</Grid>
+								<Grid size={{ xs: 12, sm: 6 }}>
+									<DatePicker
+										label="Donation Date"
+										value={
+											formData.donationDate
+												? new Date(
+														formData.donationDate
+												  )
+												: null
+										}
+										onChange={(newValue) =>
+											setFormData((prev) => ({
+												...prev,
+												donationDate: newValue
+													? newValue
+															.toISOString()
+															.split("T")[0]
+													: "",
+											}))
+										}
+										slotProps={{
+											textField: {
+												fullWidth: true,
+												required: true,
+											},
+										}}
+									/>
+								</Grid>
+								<Grid size={{ xs: 12, sm: 6 }}>
+									<TextField
+										select
+										fullWidth
+										label="Payment Method"
+										name="paymentMethod"
+										value={formData.paymentMethod}
+										onChange={handleChange}
+										required
+									>
+										<MenuItem value="cash">Cash</MenuItem>
+										<MenuItem value="card">
+											Credit/Debit Card
+										</MenuItem>
+										<MenuItem value="bank">
+											Bank Transfer
+										</MenuItem>
+										<MenuItem value="online">
+											Online Payment
+										</MenuItem>
+									</TextField>
+								</Grid>
 
-							<Grid size={{ xs: 12, sm: 6 }}>
-								<TextField
-									select
-									fullWidth
-									label="Region"
-									name="region"
-									value={formData.region}
-									onChange={handleChange}
-									required
-								>
-									<MenuItem value="north">North</MenuItem>
-									<MenuItem value="south">South</MenuItem>
-									<MenuItem value="east">East</MenuItem>
-									<MenuItem value="west">West</MenuItem>
-								</TextField>
-							</Grid>
+								<Grid size={{ xs: 12, sm: 6 }}>
+									<TextField
+										select
+										fullWidth
+										label="Region"
+										name="region"
+										value={formData.region}
+										onChange={handleChange}
+										required
+									>
+										<MenuItem value="north">North</MenuItem>
+										<MenuItem value="south">South</MenuItem>
+										<MenuItem value="east">East</MenuItem>
+										<MenuItem value="west">West</MenuItem>
+									</TextField>
+								</Grid>
 
-							<Grid size={{ xs: 12, sm: 6 }}>
-								<TextField
-									fullWidth
-									label="City"
-									name="city"
-									value={formData.city}
-									onChange={handleChange}
-									required
-								/>
+								<Grid size={{ xs: 12, sm: 6 }}>
+									<TextField
+										fullWidth
+										label="City"
+										name="city"
+										value={formData.city}
+										onChange={handleChange}
+										required
+									/>
+								</Grid>
+								<Grid size={{ xs: 12, sm: 6 }}>
+									<TextField
+										fullWidth
+										label="Notes"
+										name="notes"
+										multiline
+										rows={3}
+										value={formData.notes}
+										onChange={handleChange}
+									/>
+								</Grid>
+								<Grid size={{ xs: 12, sm: 6 }}>
+									<TextField
+										fullWidth
+										name="attachment"
+										type="file"
+										onChange={handleFileChange}
+									/>
+								</Grid>
 							</Grid>
-							<Grid size={{ xs: 12, sm: 6 }}>
-								<TextField
-									fullWidth
-									label="Notes"
-									name="notes"
-									multiline
-									rows={3}
-									value={formData.notes}
-									onChange={handleChange}
-								/>
-							</Grid>
-							<Grid size={{ xs: 12, sm: 6 }}>
-								<TextField
-									fullWidth
-									name="attachment"
-									type="file"
-									onChange={handleFileChange}
-								/>
-							</Grid>
-						</Grid>
-						<Grid
-							size={{ xs: 12, sm: 12 }}
-							sx={{
-								display: "flex",
-								justifyContent: "flex-end",
-								gap: 2,
-								mt: 2,
-							}}
-						>
-							<Button
-								variant="contained"
-								color="grey"
-								onClick={() => navigate(-1)}
+							<Grid
+								size={{ xs: 12, sm: 12 }}
+								sx={{
+									display: "flex",
+									justifyContent: "flex-end",
+									gap: 2,
+									mt: 2,
+								}}
 							>
-								Cancel
-							</Button>
-							<CustomButton type="submit" sx={{ width: "auto" }}>
-								Add Donation
-							</CustomButton>
-						</Grid>
-					</form>
+								<Button
+									variant="contained"
+									onClick={() => navigate(-1)}
+									sx={{
+										backgroundColor: "#e9ecef",
+										color: "#003f8a",
+										fontWeight: 600,
+										paddingY: 1,
+										paddingX: 3,
+										textTransform: "none",
+										borderRadius: 5,
+										"&:hover": {
+											backgroundColor: "#ced4da",
+										},
+									}}
+								>
+									Cancel
+								</Button>
+								<Button
+									variant="contained"
+									type="submit"
+									sx={{
+										backgroundColor: "#003f8a",
+										fontWeight: 600,
+										paddingY: 1,
+										paddingX: 3,
+										textTransform: "none",
+										borderRadius: 5,
+										"&:hover": {
+											backgroundColor: "#002e6b",
+										},
+									}}
+								>
+									Add Donation
+								</Button>
+							</Grid>
+						</form>
 					</LocalizationProvider>
 				</Paper>
 			</Box>
