@@ -5,48 +5,44 @@ import {
 	Paper,
 	IconButton,
 	InputAdornment,
-	Button,
 	TextField,
 } from "@mui/material";
 import Sidebar from "../../layout/Sidebar";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
 import SearchIcon from "@mui/icons-material/Search";
-import PeopleIcon from "@mui/icons-material/People";
+import GroupsIcon from "@mui/icons-material/Groups";
+import EditIcon from "@mui/icons-material/Edit";
 
-interface User {
+interface GroupMeeting {
 	id: number;
-	name: string;
-	email: string;
-	role: string;
-	phone_number: string;
-	region: string;
-	city: string;
-	created_at: string;
+	groupName: string;
+	membersCount: number;
+	groupLeader: string;
+	meetingDate: string;
+	purpose: string;
+	remarks: string;
 }
 
-const GroupsMeeting = () => {
+const Groups = () => {
 	const [search, setSearch] = useState("");
-	const [rows, setRows] = useState<User[]>([]);
-	const [filteredRows, setFilteredRows] = useState<User[]>([]);
+	const [rows, setRows] = useState<GroupMeeting[]>([]);
+	const [filteredRows, setFilteredRows] = useState<GroupMeeting[]>([]);
 
 	useEffect(() => {
-		const fetchUsers = async () => {
+		const fetchGroups = async () => {
 			try {
 				const response = await fetch(
-					`${import.meta.env.VITE_API_URL}/api/users/`
+					`${import.meta.env.VITE_API_URL}api/meetings/groups`
 				);
-				const data: User[] = await response.json();
-				const filteredData = data.filter(
-					(user) => user.role === "volunteer"
-				);
-				setRows(filteredData);
-				setFilteredRows(filteredData);
+				const data: GroupMeeting[] = await response.json();
+				setRows(data);
+				setFilteredRows(data);
 			} catch (error) {
-				console.error("Failed to fetch users:", error);
+				console.error("Failed to fetch groups:", error);
 			}
 		};
 
-		fetchUsers();
+		fetchGroups();
 	}, []);
 
 	const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -54,14 +50,11 @@ const GroupsMeeting = () => {
 		setSearch(value);
 		const filtered = rows.filter(
 			(row) =>
-				row.role === "volunteer" &&
-				(row.name.toLowerCase().includes(value) ||
-					row.email.toLowerCase().includes(value) ||
-					row.role.toLowerCase().includes(value) ||
-					row.phone_number?.toLowerCase().includes(value) ||
-					row.region?.toLowerCase().includes(value) ||
-					row.city?.toLowerCase().includes(value))
-		);
+				row.groupName.toLowerCase().includes(value) ||
+				row.groupLeader.toLowerCase().includes(value) ||
+				row.purpose.toLowerCase().includes(value) ||
+				row.remarks.toLowerCase().includes(value)
+    );
 		setFilteredRows(filtered);
 	};
 
@@ -73,12 +66,12 @@ const GroupsMeeting = () => {
 			renderCell: (params) =>
 				params.api.getAllRowIds().indexOf(params.id) + 1,
 		},
-		{ field: "name", headerName: "Name", flex: 1 },
-		{ field: "email", headerName: "Email", flex: 1.5 },
-		{ field: "role", headerName: "Role", flex: 1 },
-		{ field: "phone_number", headerName: "Phone", flex: 1 },
-		{ field: "region", headerName: "Region", flex: 1 },
-		{ field: "city", headerName: "City", flex: 1 },
+		{ field: "groupName", headerName: "Group Name", flex: 1 },
+		{ field: "membersCount", headerName: "Members Count", flex: 1 },
+		{ field: "groupLeader", headerName: "Group Leader", flex: 1 },
+		{ field: "meetingDate", headerName: "Meeting Date", flex: 1 },
+		{ field: "purpose", headerName: "Purpose/Agenda", flex: 1 },
+		{ field: "remarks", headerName: "Remarks", flex: 1 },
 		{
 			field: "actions",
 			headerName: "Actions",
@@ -86,14 +79,8 @@ const GroupsMeeting = () => {
 			sortable: false,
 			renderCell: (params) => (
 				<Box>
-					<IconButton
-						size="small"
-						color="primary"
-						onClick={() =>
-							(window.location.href = `/admin/users/${params.row.id}`)
-						}
-					>
-						<span className="material-symbols-outlined">edit</span>
+					<IconButton size="small" color="primary">
+						<EditIcon />
 					</IconButton>
 				</Box>
 			),
@@ -130,13 +117,13 @@ const GroupsMeeting = () => {
 						gap={1}
 						mb={{ xs: 2, sm: 0 }}
 					>
-						<PeopleIcon color="primary" />
+						<GroupsIcon color="primary" />
 						<Typography
 							variant="h5"
 							fontWeight="bold"
 							color="black"
 						>
-							Users List
+							Group Meetings
 						</Typography>
 					</Box>
 
@@ -148,7 +135,7 @@ const GroupsMeeting = () => {
 					>
 						<Box width={{ xs: "100%", sm: "280px", md: "320px" }}>
 							<TextField
-								placeholder="Search by name, email, role, phone, country or city"
+								placeholder="Search by group name, leader, or agenda"
 								value={search}
 								onChange={handleSearch}
 								fullWidth
@@ -163,21 +150,6 @@ const GroupsMeeting = () => {
 								}}
 							/>
 						</Box>
-
-						<Button
-							variant="contained"
-							color="primary"
-							onClick={() =>
-								(window.location.href = "/admin/add-user")
-							}
-							sx={{
-								textTransform: "none",
-								height: 40,
-								borderRadius: 2,
-							}}
-						>
-							+ Add User
-						</Button>
 					</Box>
 				</Box>
 				<Paper elevation={1} sx={{ height: 530, borderRadius: 2 }}>
@@ -209,4 +181,4 @@ const GroupsMeeting = () => {
 	);
 };
 
-export default GroupsMeeting;
+export default Groups;
