@@ -95,7 +95,7 @@ const NewRegion = () => {
                     py: 2,
                     position: "absolute",
                     top: 0,
-                    left: "240px",        
+                    left: "260px",        
                     right: 0,              
                     minHeight: "100vh",  
                 }}

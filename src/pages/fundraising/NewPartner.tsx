@@ -1,20 +1,15 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import {
-	Box,
-	TextField,
-	Grid,
-	Paper,
-	Button,
-	Typography,
-} from "@mui/material";
+import { Box, TextField, Grid, Paper, Button, Typography, MenuItem } from "@mui/material";
 import Sidebar from "../../layout/Sidebar";
 import toast from "react-hot-toast";
 import axios from "axios";
 import { AUTH_TOKEN_KEY } from "../../constants/storageKeys";
+import { DatePicker } from "@mui/x-date-pickers/DatePicker";
+import { format } from "date-fns";
 
 interface PartnerData {
-	org_name: string;
+	partner_name: string;
 	project_type: string;
 	amount: string;
 	paid: string; // Boolean better
@@ -25,7 +20,7 @@ const NewPartner = () => {
 	const navigate = useNavigate();
 
 	const [formData, setFormData] = useState<PartnerData>({
-		org_name: "",
+		partner_name: "",
 		project_type: "",
 		amount: "",
 		paid: "",
@@ -49,17 +44,18 @@ const NewPartner = () => {
 
 			const form = new FormData();
 
-			form.append("org_name", formData.org_name);
+			form.append("partner_name", formData.partner_name);
 			form.append("project_type", formData.project_type);
 			form.append("amount", formData.amount);
 			form.append("paid", formData.paid);
 			form.append("date", formData.date);
 
 			await axios.post(
-				`${import.meta.env.VITE_API_URL}/api/fundraising/partners`,
+				`${import.meta.env.VITE_API_URL}/api/partners`,
 				form,
 				{
 					headers: {
+						"Content-Type": "application/json",
 						Authorization: `Bearer ${token}`,
 					},
 				}
@@ -72,7 +68,7 @@ const NewPartner = () => {
 			if (error.response?.data) {
 				toast.error(`Failed: ${JSON.stringify(error.response.data)}`);
 			} else {
-				toast.error("Failed to create partner record.");
+				toast.error("Failed to create partner.");
 			}
 		}
 	};
@@ -83,35 +79,30 @@ const NewPartner = () => {
 
 			<Box
 				sx={{
-					position: "fixed",
-					top: "50%",
-					left: "57%",
-					transform: "translate(-50%, -50%)",
 					bgcolor: "#f5f5f5",
-					width: "83%",
+					position: "absolute",
+					top: 0,
+					right: 0,
+					left: "260px",
 					minHeight: "100vh",
-					px: 2,
+					p: 2,
 				}}
 			>
-				<Typography
-					variant="h4"
-					gutterBottom
-					sx={{ mb: 1, mt: 4, ml: 22, color: "black" }}
-				>
-					New Partner Record
+				<Typography variant="h4" gutterBottom sx={{ mb: 2, mt: 4 }}>
+					New Partner
 				</Typography>
 				<Paper
 					elevation={4}
-					sx={{ p: 4, borderRadius: 4, width: 800, margin: "auto" }}
+					sx={{ p: 4, borderRadius: 4, width: 800, m: 4 }}
 				>
 					<form onSubmit={handleSubmit}>
 						<Grid container spacing={4}>
 							<Grid size={{ xs: 12, sm: 6 }}>
 								<TextField
 									fullWidth
-									label="Organization Name"
-									name="org_name"
-									value={formData.org_name}
+									label="Partner Name"
+									name="partner_name"
+									value={formData.partner_name}
 									onChange={handleChange}
 									required
 								/>
@@ -119,13 +110,18 @@ const NewPartner = () => {
 
 							<Grid size={{ xs: 12, sm: 6 }}>
 								<TextField
+									select
 									fullWidth
 									label="Project Type"
 									name="project_type"
 									value={formData.project_type}
 									onChange={handleChange}
 									required
-								/>
+								>
+									<MenuItem value={1}>Project Type 1</MenuItem>
+									<MenuItem value={2}>Project Type 2</MenuItem>
+									<MenuItem value={3}>Project Type 3</MenuItem>
+								</TextField>
 							</Grid>
 
 							<Grid size={{ xs: 12, sm: 6 }}>
@@ -149,12 +145,27 @@ const NewPartner = () => {
 							</Grid>
 
 							<Grid size={{ xs: 12, sm: 6 }}>
-								<TextField
-									fullWidth
+								<DatePicker
 									label="Date"
-									name="date"
-									value={formData.date}
-									onChange={handleChange}
+									value={
+										formData.date
+											? new Date(formData.date)
+											: null
+									}
+									onChange={(newValue) =>
+										setFormData((prev) => ({
+											...prev,
+											date: newValue
+												? format(newValue, "yyyy-MM-dd")
+												: "",
+										}))
+									}
+									slotProps={{
+										textField: {
+											fullWidth: true,
+											required: true,
+										},
+									}}
 								/>
 							</Grid>
 						</Grid>

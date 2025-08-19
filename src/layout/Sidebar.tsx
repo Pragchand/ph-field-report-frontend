@@ -34,13 +34,13 @@ const adminOnlySections = [
 		],
 	},
 	{
-		title: "Reachouts",
+		title: "Reach Out",
 		items: [
 			{ label: "Imams", path: "/reachouts/imams" },
 			{ label: "Partners", path: "/reachouts/partners" },
 			{ label: "Volunteers", path: "/reachouts/volunteers" },
 			{ label: "Groups", path: "/reachouts/groups" },
-			{ label: "Individual", path: "/reachouts/individuals" },
+			{ label: "Individuals", path: "/reachouts/individuals" },
 			{ label: "Sisters", path: "/reachouts/sisters" },
 		],
 	},
@@ -69,10 +69,6 @@ const baseSections = [
 		],
 	},
 	{
-		title: "Sermons",
-		items: [{ label: "Sermons", path: "/sermons" }],
-	},
-	{
 		title: "Online Fundraising",
 		items: [
 			{ label: "Donations", path: "/fundraising/online/donations" },
@@ -80,19 +76,23 @@ const baseSections = [
 		],
 	},
 	{
-		title: "Reports",
+		// title: "Sermons",
+		items: [{ label: "Sermons", path: "/sermons" }],
+	},
+	{
+		// title: "Reports",
 		items: [{ label: "Reports", path: "/reports" }],
 	},
 	{
-		title: "Users",
+		// title: "Users",
 		items: [{ label: "Users", path: "/users" }],
 	},
 	{
-		title: "Donors",
+		// title: "Donors",
 		items: [{ label: "Donors", path: "/donors" }],
 	},
 	{
-		title: "Partners",
+		// title: "Partners",
 		items: [{ label: "Partners", path: "/partners" }],
 	},
 ];
@@ -134,23 +134,36 @@ const Sidebar = () => {
 
 	return (
 		<Box
+			className={`fixed top-0 left-0 h-screen border-r bg-gray-100 px-2 transition-all duration-300 z-50 font-arial w-[260px]`}
 			sx={{
-				width: 240,
 				bgcolor: "#ebeaeaff",
-				color: "black",
+				borderRight: `1px solid ${theme.palette.divider}`,
+				height: "100vh",
 				display: "flex",
 				flexDirection: "column",
-				height: "100vh",
-				position: "fixed",
-				left: 0,
-				top: 0,
-				overflow: "hidden",
+				// overflow: "hidden",
 			}}
 		>
-			<Typography variant="h6" fontWeight="bold" mb={2} padding={2}>
-				{panelTitle}
-			</Typography>
-			<Divider sx={{ bgcolor: "rgba(255,255,255,0.3)", mb: 2 }} />
+			<Box display="flex" flexDirection="column" gap={0.5} mb={3}>
+				<Box
+					display="flex"
+					alignItems="center"
+					gap={1}
+					sx={{ textDecoration: "none" }}
+				>
+					<Typography
+						variant="body1"
+						fontWeight="bold"
+						color="primary"
+					>
+						PH Field Reporting
+					</Typography>
+				</Box>
+				<Typography variant="subtitle2" noWrap sx={{ mt: 2 }}>
+					{panelTitle}
+				</Typography>
+			</Box>
+			<Divider />
 			<List
 				sx={{
 					flexGrow: 1,
@@ -187,8 +200,8 @@ const Sidebar = () => {
 									primary={menuItem.label}
 									slotProps={{
 										primary: {
-											fontSize: 14
-										}
+											fontSize: 14,
+										},
 									}}
 								/>
 							</ListItemButton>
