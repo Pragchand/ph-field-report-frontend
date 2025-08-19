@@ -131,18 +131,30 @@ const Users = () => {
                                 }}
                             />
                         </Box>
-
                         <Button
                             variant="contained"
-                            color="primary"
-                            onClick={() => window.location.href = '/admin/add-user'}
+                            onClick={() =>
+                                (window.location.href =
+                                    "/users/new")
+                            }
                             sx={{
-                                textTransform: 'none',
-                                height: 40,
-                                borderRadius: 2,
+                                backgroundColor: "#003f8a",
+                                fontWeight: 600,
+                                paddingY: 1,
+                                paddingX: 3,
+                                textTransform: "none",
+                                borderRadius: 5,
+                                "&:hover": {
+                                    backgroundColor: "#002e6b",
+                                },
                             }}
                         >
-                            + Add User
+                            <Box className="inline-flex items-center justify-center gap-2">
+                                <Box className="material-symbols-outlined">
+                                    add
+                                </Box>
+                                <Box>New User</Box>
+                            </Box>
                         </Button>
                     </Box>
                 </Box>

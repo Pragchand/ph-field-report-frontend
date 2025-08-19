@@ -33,7 +33,7 @@ const PartnersMeeting = () => {
 		const fetchUsers = async () => {
 			try {
 				const response = await fetch(
-					`${import.meta.env.VITE_API_URL}/api/users/`
+					`${import.meta.env.VITE_API_URL}/api/partners/`
 				);
 				const data: User[] = await response.json();
 				const filteredData = data.filter(
@@ -136,7 +136,7 @@ const PartnersMeeting = () => {
 							fontWeight="bold"
 							color="black"
 						>
-							Users List
+							Partners List
 						</Typography>
 					</Box>
 
@@ -163,20 +163,30 @@ const PartnersMeeting = () => {
 								}}
 							/>
 						</Box>
-
 						<Button
 							variant="contained"
-							color="primary"
 							onClick={() =>
-								(window.location.href = "/admin/add-user")
+								(window.location.href =
+									"#")
 							}
 							sx={{
+								backgroundColor: "#003f8a",
+								fontWeight: 600,
+								paddingY: 1,
+								paddingX: 3,
 								textTransform: "none",
-								height: 40,
-								borderRadius: 2,
+								borderRadius: 5,
+								"&:hover": {
+									backgroundColor: "#002e6b",
+								},
 							}}
 						>
-							+ Add User
+							<Box className="inline-flex items-center justify-center gap-2">
+								<Box className="material-symbols-outlined">
+									add
+								</Box>
+								<Box>New Partner</Box>
+							</Box>
 						</Button>
 					</Box>
 				</Box>

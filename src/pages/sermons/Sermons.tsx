@@ -150,17 +150,28 @@ const Sermon = () => {
 						</Box>
 						<Button
 							variant="contained"
-							color="primary"
 							onClick={() =>
-								(window.location.href = "/sermons/new")
+								(window.location.href =
+									"/sermons/new")
 							}
 							sx={{
+								backgroundColor: "#003f8a",
+								fontWeight: 600,
+								paddingY: 1,
+								paddingX: 3,
 								textTransform: "none",
-								height: 40,
-								borderRadius: 2,
+								borderRadius: 5,
+								"&:hover": {
+									backgroundColor: "#002e6b",
+								},
 							}}
 						>
-							+ New Sermons
+							<Box className="inline-flex items-center justify-center gap-2">
+								<Box className="material-symbols-outlined">
+									add
+								</Box>
+								<Box>New Sermons</Box>
+							</Box>
 						</Button>
 					</Box>
 				</Box>
