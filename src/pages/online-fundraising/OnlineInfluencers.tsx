@@ -148,20 +148,30 @@ const OnlineInfluencers = () => {
 								}}
 							/>
 						</Box>
-
 						<Button
 							variant="contained"
-							color="primary"
 							onClick={() =>
-								(window.location.href = "/fundraising/online/influencers/new")
+								(window.location.href =
+									"/fundraising/online/influencers/new")
 							}
 							sx={{
+								backgroundColor: "#003f8a",
+								fontWeight: 600,
+								paddingY: 1,
+								paddingX: 3,
 								textTransform: "none",
-								height: 40,
-								borderRadius: 2,
+								borderRadius: 5,
+								"&:hover": {
+									backgroundColor: "#002e6b",
+								},
 							}}
 						>
-							+ Add Influencer
+							<Box className="inline-flex items-center justify-center gap-2">
+								<Box className="material-symbols-outlined">
+									add
+								</Box>
+								<Box>New Influencer</Box>
+							</Box>
 						</Button>
 					</Box>
 				</Box>

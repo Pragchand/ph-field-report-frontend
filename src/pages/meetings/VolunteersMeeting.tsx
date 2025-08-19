@@ -12,6 +12,7 @@ import Sidebar from "../../layout/Sidebar";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
 import SearchIcon from "@mui/icons-material/Search";
 import PeopleIcon from "@mui/icons-material/People";
+import EditIcon from "@mui/icons-material/Edit";
 
 interface User {
 	id: number;
@@ -86,14 +87,8 @@ const VolunteersMeeting = () => {
 			sortable: false,
 			renderCell: (params) => (
 				<Box>
-					<IconButton
-						size="small"
-						color="primary"
-						onClick={() =>
-							(window.location.href = `/admin/users/${params.row.id}`)
-						}
-					>
-						<span className="material-symbols-outlined">edit</span>
+					<IconButton size="small" color="primary">
+						<EditIcon />
 					</IconButton>
 				</Box>
 			),
@@ -136,7 +131,7 @@ const VolunteersMeeting = () => {
 							fontWeight="bold"
 							color="black"
 						>
-							Users List
+							Volunteers List
 						</Typography>
 					</Box>
 
@@ -163,20 +158,30 @@ const VolunteersMeeting = () => {
 								}}
 							/>
 						</Box>
-
 						<Button
 							variant="contained"
-							color="primary"
 							onClick={() =>
-								(window.location.href = "/admin/add-user")
+								(window.location.href =
+									"/admin/add-user")
 							}
 							sx={{
+								backgroundColor: "#003f8a",
+								fontWeight: 600,
+								paddingY: 1,
+								paddingX: 3,
 								textTransform: "none",
-								height: 40,
-								borderRadius: 2,
+								borderRadius: 5,
+								"&:hover": {
+									backgroundColor: "#002e6b",
+								},
 							}}
 						>
-							+ Add User
+							<Box className="inline-flex items-center justify-center gap-2">
+								<Box className="material-symbols-outlined">
+									add
+								</Box>
+								<Box>New Volunteer</Box>
+							</Box>
 						</Button>
 					</Box>
 				</Box>

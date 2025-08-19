@@ -10,7 +10,7 @@ import {
 import Sidebar from "../../layout/Sidebar";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
 import SearchIcon from "@mui/icons-material/Search";
-import GroupsIcon from "@mui/icons-material/Groups";
+import EventIcon from "@mui/icons-material/Event";
 import EditIcon from "@mui/icons-material/Edit";
 
 interface Workshop {
@@ -117,13 +117,13 @@ const Workshops = () => {
 						gap={1}
 						mb={{ xs: 2, sm: 0 }}
 					>
-						<GroupsIcon color="primary" />
+						<EventIcon color="primary" />
 						<Typography
 							variant="h5"
 							fontWeight="bold"
 							color="black"
 						>
-							Group Meetings
+							Workshops
 						</Typography>
 					</Box>
 
