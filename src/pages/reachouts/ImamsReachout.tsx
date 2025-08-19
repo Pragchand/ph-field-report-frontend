@@ -7,40 +7,61 @@ import {
 	InputAdornment,
 	Button,
 	TextField,
+	Grid,
+	MenuItem,
 } from "@mui/material";
 import Sidebar from "../../layout/Sidebar";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
+import { AUTH_TOKEN_KEY } from "../../constants/storageKeys";
 
-interface ImamReachouts {
+interface Imam {
+	id: number;
 	imam_name: string;
-	email_address: string;
-	phone_number: string;
+	email_address?: string | null;
+	phone_number?: string | null;
+	region_id?: number | null;
+	status?: boolean;
+	created_at?: string;
 }
 
 const ImamsReachout = () => {
 	const [search, setSearch] = useState("");
-	const [rows, setRows] = useState<ImamReachouts[]>([]);
-	const [filteredRows, setFilteredRows] = useState<ImamReachouts[]>([]);
+	const [rows, setRows] = useState<Imam[]>([]);
+	const [filteredRows, setFilteredRows] = useState<Imam[]>([]);
 
 	useEffect(() => {
-		const fetchImamReachouts = async () => {
+		const fetchImams = async () => {
 			try {
-				const response = await fetch(
-					`${import.meta.env.VITE_API_URL}/api/reachouts/imams`
-				);
-				const data: ImamReachouts[] = await response.json();
+				const token = localStorage.getItem(AUTH_TOKEN_KEY);
+				if (!token) {
+					localStorage.clear();
+					window.location.href = "/";
+					return;
+				}
 
+				const response = await fetch(
+					`${import.meta.env.VITE_API_URL}/api/imams`,
+					{
+						headers: {
+							"Content-Type": "application/json",
+							Authorization: `Bearer ${token}`,
+						},
+					}
+				);
+
+				if (!response.ok) {
+					throw new Error(`HTTP error! status: ${response.status}`);
+				}
+
+				const data: Imam[] = await response.json();
 				setRows(data);
 				setFilteredRows(data);
 			} catch (error) {
-				console.error(
-					"Failed to fetch imam reachouts list:",
-					error
-				);
+				console.error("Failed to fetch imam list:", error);
 			}
 		};
 
-		fetchImamReachouts();
+		fetchImams();
 	}, []);
 
 	const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -49,8 +70,8 @@ const ImamsReachout = () => {
 		const filtered = rows.filter(
 			(row) =>
 				row.imam_name.toLowerCase().includes(value) ||
-				row.phone_number.toLowerCase().includes(value) ||
-				row.email_address.toLowerCase().includes(value)
+				(row.phone_number ?? "").toLowerCase().includes(value) ||
+				(row.email_address ?? "").toLowerCase().includes(value)
 		);
 		setFilteredRows(filtered);
 	};
@@ -65,7 +86,22 @@ const ImamsReachout = () => {
 		},
 		{ field: "imam_name", headerName: "Imam Name", flex: 1 },
 		{ field: "email_address", headerName: "Email Address", flex: 1.5 },
-		{ field: "phone_number", headerName: "Phone Number", flex: 1.5 },
+		{ field: "phone_number", headerName: "Phone Number", flex: 1.2 },
+		{
+			field: "status",
+			headerName: "Status",
+			flex: 0.8,
+			renderCell: (params) => (
+				<span
+					style={{
+						color: params.value ? "green" : "red",
+						fontWeight: 600,
+					}}
+				>
+					{params.value ? "Active" : "Inactive"}
+				</span>
+			),
+		},
 		{
 			field: "actions",
 			headerName: "Actions",
@@ -93,12 +129,11 @@ const ImamsReachout = () => {
 			<Box
 				sx={{
 					bgcolor: "#f5f5f5",
-					px: 2,
-					py: 2,
+					p: 2,
 					position: "absolute",
 					top: 0,
-					left: "240px",
 					right: 0,
+					left: "260px",
 					minHeight: "100vh",
 				}}
 			>
@@ -107,83 +142,72 @@ const ImamsReachout = () => {
 					justifyContent="space-between"
 					alignItems="center"
 					flexWrap="wrap"
-					rowGap={2}
-					mb={3}
-					mt={4}
+					my={3}
 				>
-					<Box
-						display="flex"
-						alignItems="center"
-						gap={1}
-						mb={{ xs: 2, sm: 0 }}
-					>
-						<Box className="material-symbols-outlined">
-							mosque
-						</Box>
-						<Typography
-							variant="h5"
-							fontWeight="bold"
-							color="black"
-						>
-							Imam Reachout List
-						</Typography>
-					</Box>
+					<Typography variant="h5" fontWeight="bold" color="black">
+						Imams List
+					</Typography>
 
-					<Box
-						display="flex"
-						alignItems="center"
-						gap={2}
-						flexWrap="wrap"
+					<Button
+						variant="contained"
+						onClick={() =>
+							(window.location.href = "/reachouts/imams/new")
+						}
+						sx={{
+							backgroundColor: "#003f8a",
+							fontWeight: 600,
+							px: 3,
+							py: 1,
+							textTransform: "none",
+							borderRadius: 5,
+							"&:hover": {
+								backgroundColor: "#002e6b",
+							},
+						}}
 					>
-						<Box width={{ xs: "100%", sm: "280px", md: "320px" }}>
-							<TextField
-								placeholder="Search ..."
-								value={search}
-								onChange={handleSearch}
-								fullWidth
-								size="small"
-								variant="outlined"
-								slotProps={{
-									input: {
-										startAdornment: (
-											<InputAdornment position="start">
-												<Box className="material-symbols-outlined">
-													search
-												</Box>
-											</InputAdornment>
-										),
-									},
-								}}
-							/>
+						<Box className="inline-flex items-center justify-center gap-2">
+							<Box className="material-symbols-outlined">add</Box>
+							<Box>New Imam</Box>
 						</Box>
+					</Button>
+				</Box>
 
-						<Button
-							variant="contained"
-							onClick={() =>
-								(window.location.href =
-									"/reachouts/imams/new")
-							}
-							sx={{
-								backgroundColor: "#003f8a",
-								fontWeight: 600,
-								paddingY: 1,
-								paddingX: 3,
-								textTransform: "none",
-								borderRadius: 5,
-								"&:hover": {
-									backgroundColor: "#002e6b",
+				<Grid container spacing={2} mb={4}>
+					<Grid size={8}>
+						<TextField
+							placeholder="Search ..."
+							value={search}
+							onChange={handleSearch}
+							fullWidth
+							size="small"
+							slotProps={{
+								input: {
+									startAdornment: (
+										<InputAdornment position="start">
+											<Box className="material-symbols-outlined">
+												search
+											</Box>
+										</InputAdornment>
+									),
 								},
 							}}
+						/>
+					</Grid>
+					<Grid size={2}>
+						<TextField
+							select
+							id="status"
+							label="Filter by Status"
+							placeholder="Select Status"
+							fullWidth
+							size="small"
 						>
-							<Box className="inline-flex items-center justify-center gap-2">
-								<Box className="material-symbols-outlined">
-									add
-								</Box>
-								<Box>New Imam Reachout</Box>
-							</Box>
-						</Button>
-					</Box>
-				</Box>
+							<MenuItem value="active">Active</MenuItem>
+							<MenuItem value="inactive">Inactive</MenuItem>
+						</TextField>
+					</Grid>
+				</Grid>
+
 				<Paper elevation={1} sx={{ height: 530, borderRadius: 2 }}>
 					<DataGrid
 						rows={filteredRows}

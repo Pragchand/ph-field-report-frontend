@@ -1,181 +1,245 @@
-import React, { useEffect, useState } from 'react';
-import { Box, Typography, Paper, IconButton, InputAdornment, Button, TextField } from "@mui/material";
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import {
+	Box,
+	TextField,
+	Grid,
+	Paper,
+	Button,
+	Typography,
+	MenuItem,
+} from "@mui/material";
 import Sidebar from "../../layout/Sidebar";
-import { DataGrid, type GridColDef } from '@mui/x-data-grid';
-import SearchIcon from '@mui/icons-material/Search';
-import PeopleIcon from '@mui/icons-material/People';
+import toast from "react-hot-toast";
+import axios from "axios";
+import { AUTH_TOKEN_KEY } from "../../constants/storageKeys";
 
-interface User {
-    id: number;
-    name: string;
-    email: string;
-    role: string;
-    phone_number: string;
-    region: string;
-    city: string;
-    created_at: string;
+interface ImamData {
+	imam_name: string;
+	email_address: string;
+	phone_number: string;
+	region_id: string;
+}
+
+interface Region {
+	id: number;
+	region_name: string;
 }
 
 const NewImam = () => {
-    const [search, setSearch] = useState('');
-    const [rows, setRows] = useState<User[]>([]);
-    const [filteredRows, setFilteredRows] = useState<User[]>([]);
+	const navigate = useNavigate();
 
-    useEffect(() => {
-        const fetchUsers = async () => {
-            try {
-                const response = await fetch(`${import.meta.env.VITE_API_URL}/api/users/`);
-                const data: User[] = await response.json();
-                setRows(data);
-                setFilteredRows(data);
-            } catch (error) {
-                console.error('Failed to fetch users:', error);
-            }
-        };
+	const [regions, setRegions] = useState<Region[]>([]);
+	const [formData, setFormData] = useState<ImamData>({
+		imam_name: "",
+		email_address: "",
+		phone_number: "",
+		region_id: "",
+	});
 
-        fetchUsers();
-    }, []);
+	useEffect(() => {
+		(async () => {
+			try {
+				const token = localStorage.getItem(AUTH_TOKEN_KEY);
+				if (!token) {
+					localStorage.clear();
+					window.location.href = "/";
+					return;
+				}
+				const res = await fetch(
+					`${import.meta.env.VITE_API_URL}/api/regions`,
+					{
+						headers: {
+							"Content-Type": "application/json",
+							Authorization: `Bearer ${token}`,
+						},
+					}
+				);
+				const data: Region[] = await res.json();
+				setRegions(data);
+			} catch (e) {
+				console.error("Failed to load regions", e);
+			}
+		})();
+	}, []);
 
-    const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const value = e.target.value.toLowerCase();
-        setSearch(value);
-        const filtered = rows.filter(
-            (row) =>
-                row.name.toLowerCase().includes(value) ||
-                row.email.toLowerCase().includes(value) ||
-                row.role.toLowerCase().includes(value) ||
-                row.phone_number?.toLowerCase().includes(value) ||
-                row.region?.toLowerCase().includes(value) ||
-                row.city?.toLowerCase().includes(value)
-        );
-        setFilteredRows(filtered);
-    };
+	const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+		const { name, value } = e.target;
+		setFormData((prev) => ({
+			...prev,
+			[name]: value,
+		}));
+	};
 
-    const columns: GridColDef[] = [
-        {
-            field: 'counter',
-            headerName: '#',
-            width: 60,
-            renderCell: (params) =>
-                params.api.getAllRowIds().indexOf(params.id) + 1,
-        },
-        { field: 'name', headerName: 'Name', flex: 1 },
-        { field: 'email', headerName: 'Email', flex: 1.5 },
-        { field: 'role', headerName: 'Role', flex: 1 },
-        { field: 'phone_number', headerName: 'Phone', flex: 1 },
-        { field: 'region', headerName: 'Region', flex: 1 },
-        { field: 'city', headerName: 'City', flex: 1 },
-        {
-            field: 'actions',
-            headerName: 'Actions',
-            width: 120,
-            sortable: false,
-            renderCell: (params) => (
-                <Box>
-                    <IconButton
-                        size="small"
-                        color="primary"
-                        onClick={() => window.location.href = `/admin/users/${params.row.id}`}
-                    >
-                        <span className="material-symbols-outlined">edit</span>
-                    </IconButton>
-                </Box>
+	const handleSubmit = async (e: React.FormEvent) => {
+		e.preventDefault();
 
-            ),
-        }
-    ];
+		try {
+			const token = localStorage.getItem(AUTH_TOKEN_KEY);
+			if (!token) {
+				localStorage.clear();
+				window.location.href = "/";
+				return;
+			}
 
-    return (
-        <Box sx={{ minHeight: "100vh", bgcolor: "#f5f5f5", display: "flex" }}>
-            <Sidebar />
-            <Box
-                sx={{
-                    bgcolor: "#f5f5f5",
-                    px: 2,
-                    py: 2,
-                    position: "absolute",
-                    top: 0,
-                    left: "240px",        
-                    right: 0,              
-                    minHeight: "100vh",  
-                }}
-                >
-                <Box
-                    display="flex"
-                    justifyContent="space-between"
-                    alignItems="center"
-                    flexWrap="wrap"
-                    rowGap={2}
-                    mb={3}
-                    mt={4}
-                >
-                    <Box display="flex" alignItems="center" gap={1} mb={{ xs: 2, sm: 0 }}>
-                        <PeopleIcon color="primary" />
-                        <Typography variant="h5" fontWeight="bold" color='black'>
-                            Users List
-                        </Typography>
-                    </Box>
+			const payload = {
+				...formData,
+				region_id: formData.region_id
+					? Number(formData.region_id)
+					: null,
+			};
 
-                    <Box display="flex" alignItems="center" gap={2} flexWrap="wrap">
-                        <Box width={{ xs: '100%', sm: '280px', md: '320px' }}>
-                            <TextField
-                                placeholder="Search by name, email, role, phone, country or city"
-                                value={search}
-                                onChange={handleSearch}
-                                fullWidth
-                                size="small"
-                                variant="outlined"
-                                InputProps={{
-                                    startAdornment: (
-                                        <InputAdornment position="start">
-                                            <SearchIcon />
-                                        </InputAdornment>
-                                    ),
-                                }}
-                            />
-                        </Box>
+			await axios.post(
+				`${import.meta.env.VITE_API_URL}/api/imams`,
+				payload,
+				{
+					headers: {
+						"Content-Type": "application/json",
+						Authorization: `Bearer ${token}`,
+					},
+				}
+			);
 
-                        <Button
-                            variant="contained"
-                            color="primary"
-                            onClick={() => window.location.href = '/admin/add-user'}
-                            sx={{
-                                textTransform: 'none',
-                                height: 40,
-                                borderRadius: 2,
-                            }}
-                        >
-                            + Add User
-                        </Button>
-                    </Box>
-                </Box>
-                <Paper elevation={1} sx={{ height: 530, borderRadius: 2 }}>
-                    <DataGrid
-                        rows={filteredRows}
-                        columns={columns}
-                        pageSize={10}
-                        rowsPerPageOptions={[]}
-                        getRowId={(row) => row.id}
-                        disableRowSelectionOnClick
-                        sx={{
-                            border: 'none',
-                            fontSize: '0.9rem',
-                            '& .MuiDataGrid-columnHeaders': {
-                                backgroundColor: '#eef2fb',
-                                fontWeight: 'bold',
-                            },
-                            '& .MuiDataGrid-row:hover': {
-                                backgroundColor: '#f9f9f9',
-                            },
-                            '& .MuiDataGrid-cell:focus': {
-                                outline: 'none',
-                            },
-                        }}
-                    />
-                </Paper>
-            </Box>
-        </Box>
-    );
+			toast.success("Imam created successfully!");
+			navigate("/reachouts/imams");
+		} catch (error: any) {
+			console.error(error);
+			if (error.response?.data) {
+				toast.error(`Failed: ${JSON.stringify(error.response.data)}`);
+			} else {
+				toast.error("Failed to create imam record.");
+			}
+		}
+	};
+
+	return (
+		<Box sx={{ display: "flex", bgcolor: "#f5f5f5", minHeight: "100vh" }}>
+			<Sidebar />
+
+			<Box
+				sx={{
+					bgcolor: "#f5f5f5",
+					position: "absolute",
+					top: 0,
+					right: 0,
+					left: "260px",
+					minHeight: "100vh",
+					p: 2,
+				}}
+			>
+				<Typography variant="h4" gutterBottom sx={{ mb: 2, mt: 4 }}>
+					New Imam
+				</Typography>
+				<Paper
+					elevation={4}
+					sx={{ p: 4, borderRadius: 4, width: 800, m: 4 }}
+				>
+					<form onSubmit={handleSubmit}>
+						<Grid container spacing={4}>
+							<Grid size={{ xs: 12, sm: 6 }}>
+								<TextField
+									fullWidth
+									label="Imam Name"
+									name="imam_name"
+									value={formData.imam_name}
+									onChange={handleChange}
+									required
+								/>
+							</Grid>
+
+							<Grid size={{ xs: 12, sm: 6 }}>
+								<TextField
+									fullWidth
+									label="Email Address"
+									name="email_address"
+									value={formData.email_address}
+									onChange={handleChange}
+									required
+								/>
+							</Grid>
+
+							<Grid size={{ xs: 12, sm: 6 }}>
+								<TextField
+									fullWidth
+									label="Phone Number"
+									name="phone_number"
+									value={formData.phone_number}
+									onChange={handleChange}
+									required
+								/>
+							</Grid>
+
+							<Grid size={{ xs: 12, sm: 6 }}>
+								<TextField
+									select
+									fullWidth
+									label="Region"
+									name="region_id"
+									value={formData.region_id}
+									onChange={handleChange}
+									required
+								>
+									<MenuItem value="">
+										Select a region
+									</MenuItem>
+									{regions.map((r) => (
+										<MenuItem key={r.id} value={r.id}>
+											{r.region_name}
+										</MenuItem>
+									))}
+								</TextField>
+							</Grid>
+						</Grid>
+						<Grid
+							size={12}
+							sx={{
+								display: "flex",
+								justifyContent: "flex-end",
+								gap: 2,
+								mt: 4,
+							}}
+						>
+							<Button
+								variant="contained"
+								onClick={() => navigate(-1)}
+								sx={{
+									backgroundColor: "#e9ecef",
+									color: "#003f8a",
+									fontWeight: 600,
+									paddingY: 1,
+									paddingX: 3,
+									textTransform: "none",
+									borderRadius: 5,
+									"&:hover": {
+										backgroundColor: "#ced4da",
+									},
+								}}
+							>
+								Cancel
+							</Button>
+							<Button
+								variant="contained"
+								type="submit"
+								sx={{
+									backgroundColor: "#003f8a",
+									fontWeight: 600,
+									paddingY: 1,
+									paddingX: 3,
+									textTransform: "none",
+									borderRadius: 5,
+									"&:hover": {
+										backgroundColor: "#002e6b",
+									},
+								}}
+							>
+								Create Imam
+							</Button>
+						</Grid>
+					</form>
+				</Paper>
+			</Box>
+		</Box>
+	);
 };
 
 export default NewImam;

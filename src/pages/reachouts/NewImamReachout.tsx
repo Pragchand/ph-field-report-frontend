@@ -1,13 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import {
-	Box,
-	TextField,
-	Grid,
-	Paper,
-	Button,
-	Typography,
-} from "@mui/material";
+import { Box, TextField, Grid, Paper, Button, Typography } from "@mui/material";
 import Sidebar from "../../layout/Sidebar";
 import toast from "react-hot-toast";
 import axios from "axios";
@@ -77,14 +70,13 @@ const NewImamReachout = () => {
 
 			<Box
 				sx={{
-					position: "fixed",
-					top: "50%",
-					left: "57%",
-					transform: "translate(-50%, -50%)",
 					bgcolor: "#f5f5f5",
-					width: "83%",
+					p: 2,
+					position: "absolute",
+					top: 0,
+					left: "260px",
+					right: 0,
 					minHeight: "100vh",
-					px: 2,
 				}}
 			>
 				<Typography

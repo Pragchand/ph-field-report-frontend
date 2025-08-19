@@ -36,7 +36,7 @@ const NewUser = () => {
 		email: "",
 		role: "",
 		phone: "",
-		password: "",
+		password: "123456",
 		description: "",
 		address: "",
 		region: "",
@@ -121,20 +121,15 @@ const NewUser = () => {
 			<Box
 				sx={{
 					bgcolor: "#f5f5f5",
-					px: 2,
-					py: 2,
 					position: "absolute",
 					top: 0,
-					left: "240px",
 					right: 0,
+					left: "260px",
 					minHeight: "100vh",
+					p: 2,
 				}}
 			>
-				<Typography
-					variant="h4"
-					gutterBottom
-					sx={{ mb: 1, mt: 4, ml: 22, color: "black" }}
-				>
+				<Typography variant="h4" gutterBottom sx={{ mb: 2, mt: 4 }}>
 					New User
 				</Typography>
 				<Paper
@@ -142,13 +137,12 @@ const NewUser = () => {
 					sx={{
 						p: 4,
 						borderRadius: 4,
-						width: "100%",
 						maxWidth: 800,
-						mx: "auto",
+						m: 4,
 					}}
 				>
 					<form onSubmit={handleSubmit}>
-						<Grid container spacing={3}>
+						<Grid container spacing={4}>
 							<Grid size={{ xs: 12, sm: 6 }}>
 								<TextField
 									fullWidth
@@ -203,7 +197,7 @@ const NewUser = () => {
 								/>
 							</Grid>
 
-							<Grid size={{ xs: 12, sm: 6 }}>
+							<Grid size={12}>
 								<TextField
 									fullWidth
 									label="Description"
@@ -215,7 +209,7 @@ const NewUser = () => {
 									required
 								/>
 							</Grid>
-							<Grid size={{ xs: 12, sm: 6 }}>
+							<Grid size={12}>
 								<TextField
 									fullWidth
 									label="Address"
@@ -283,6 +277,7 @@ const NewUser = () => {
 									value={formData.password}
 									onChange={handleChange}
 									required
+									helperText="For now, default password is: 123456"
 								/>
 							</Grid>
 							<Grid size={{ xs: 12, sm: 6 }}>

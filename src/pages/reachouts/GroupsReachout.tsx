@@ -7,11 +7,14 @@ import {
 	InputAdornment,
 	Button,
 	TextField,
+	Grid,
+	MenuItem,
 } from "@mui/material";
 import Sidebar from "../../layout/Sidebar";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
+import { AUTH_TOKEN_KEY } from "../../constants/storageKeys";
 
-interface GroupReachouts {
+interface Groups {
 	group_name: string;
 	email_address: string;
 	phone_number: string;
@@ -19,25 +22,41 @@ interface GroupReachouts {
 
 const GroupsReachout = () => {
 	const [search, setSearch] = useState("");
-	const [rows, setRows] = useState<GroupReachouts[]>([]);
-	const [filteredRows, setFilteredRows] = useState<GroupReachouts[]>([]);
+	const [rows, setRows] = useState<Groups[]>([]);
+	const [filteredRows, setFilteredRows] = useState<Groups[]>([]);
 
 	useEffect(() => {
-		const fetchGroupReachouts = async () => {
+		const fetchGroups = async () => {
 			try {
-				const response = await fetch(
-					`${import.meta.env.VITE_API_URL}/api/reachouts/groups`
-				);
-				const data: GroupReachouts[] = await response.json();
+				const token = localStorage.getItem(AUTH_TOKEN_KEY);
+				if (!token) {
+					localStorage.clear();
+					window.location.href = "/";
+				}
 
+				const response = await fetch(
+					`${import.meta.env.VITE_API_URL}/api/groups`,
+					{
+						headers: {
+							"Content-Type": "application/json",
+							Authorization: `Bearer ${token}`,
+						},
+					}
+				);
+
+				if (!response.ok) {
+					throw new Error(`HTTP error! status: ${response.status}`);
+				}
+
+				const data: Groups[] = await response.json();
 				setRows(data);
 				setFilteredRows(data);
 			} catch (error) {
-				console.error("Failed to fetch group reachouts list:", error);
+				console.error("Failed to fetch groups list:", error);
 			}
 		};
 
-		fetchGroupReachouts();
+		fetchGroups();
 	}, []);
 
 	const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -90,13 +109,12 @@ const GroupsReachout = () => {
 			<Box
 				sx={{
 					bgcolor: "#f5f5f5",
-					px: 2,
-					py: 2,
 					position: "absolute",
 					top: 0,
-					left: "240px",
 					right: 0,
+					left: "260px",
 					minHeight: "100vh",
+					p: 2,
 				}}
 			>
 				<Box
@@ -104,9 +122,7 @@ const GroupsReachout = () => {
 					justifyContent="space-between"
 					alignItems="center"
 					flexWrap="wrap"
-					rowGap={2}
-					mb={3}
-					mt={4}
+					my={3}
 				>
 					<Box
 						display="flex"
@@ -114,46 +130,16 @@ const GroupsReachout = () => {
 						gap={1}
 						mb={{ xs: 2, sm: 0 }}
 					>
-						<Box className="material-symbols-outlined">
-							diversity_1
-						</Box>
 						<Typography
 							variant="h5"
 							fontWeight="bold"
 							color="black"
 						>
-							Group Reachout List
+							Groups List
 						</Typography>
 					</Box>
 
-					<Box
-						display="flex"
-						alignItems="center"
-						gap={2}
-						flexWrap="wrap"
-					>
-						<Box width={{ xs: "100%", sm: "280px", md: "320px" }}>
-							<TextField
-								placeholder="Search ..."
-								value={search}
-								onChange={handleSearch}
-								fullWidth
-								size="small"
-								variant="outlined"
-								slotProps={{
-									input: {
-										startAdornment: (
-											<InputAdornment position="start">
-												<Box className="material-symbols-outlined">
-													search
-												</Box>
-											</InputAdornment>
-										),
-									},
-								}}
-							/>
-						</Box>
-
+					<Box>
 						<Button
 							variant="contained"
 							onClick={() =>
@@ -175,11 +161,73 @@ const GroupsReachout = () => {
 								<Box className="material-symbols-outlined">
 									add
 								</Box>
-								<Box>New Group Reachout</Box>
+								<Box>New Group</Box>
 							</Box>
 						</Button>
 					</Box>
 				</Box>
+				<Grid container spacing={2} mb={4}>
+					<Grid size={8}>
+						<TextField
+							placeholder="Search ..."
+							value={search}
+							onChange={handleSearch}
+							fullWidth
+							size="small"
+							slotProps={{
+								input: {
+									startAdornment: (
+										<InputAdornment position="start">
+											<Box className="material-symbols-outlined">
+												search
+											</Box>
+										</InputAdornment>
+									),
+								},
+							}}
+						/>
+					</Grid>
+					<Grid size={2}>
+						<TextField
+							select
+							id="filter"
+							label="Filter by Age"
+							placeholder="Select Age"
+							fullWidth
+							size="small"
+						>
+							<MenuItem key={1} value={1}>
+								25 ~ 35
+							</MenuItem>
+							<MenuItem key={2} value={2}>
+								35 ~ 45
+							</MenuItem>
+							<MenuItem key={3} value={3}>
+								45 ~ 55
+							</MenuItem>
+						</TextField>
+					</Grid>
+					<Grid size={2}>
+						<TextField
+							select
+							id="status"
+							label="Filter by Status"
+							placeholder="Select Status"
+							fullWidth
+							size="small"
+						>
+							<MenuItem key={1} value={1}>
+								Active
+							</MenuItem>
+							<MenuItem key={2} value={2}>
+								Disabled
+							</MenuItem>
+							<MenuItem key={3} value={3}>
+								Retired
+							</MenuItem>
+						</TextField>
+					</Grid>
+				</Grid>
 				<Paper elevation={1} sx={{ height: 530, borderRadius: 2 }}>
 					<DataGrid
 						rows={filteredRows}
