@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
 	Box,
 	Typography,
@@ -9,6 +10,8 @@ import {
 	TextField,
 	Grid,
 	MenuItem,
+	Chip,
+	Menu,
 } from "@mui/material";
 import Sidebar from "../../layout/Sidebar";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
@@ -25,9 +28,28 @@ interface Imam {
 }
 
 const ImamsReachout = () => {
+	const navigate = useNavigate();
+
 	const [search, setSearch] = useState("");
 	const [rows, setRows] = useState<Imam[]>([]);
 	const [filteredRows, setFilteredRows] = useState<Imam[]>([]);
+	const [statusFilter, setStatusFilter] = useState("");
+
+	const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+	const [selectedImamId, setSelectedImamId] = useState<number | null>(null);
+
+	const handleMenuClick = (
+		event: React.MouseEvent<HTMLElement>,
+		id: number
+	) => {
+		setAnchorEl(event.currentTarget);
+		setSelectedImamId(id);
+	};
+
+	const handleMenuClose = () => {
+		setAnchorEl(null);
+		setSelectedImamId(null);
+	};
 
 	useEffect(() => {
 		const fetchImams = async () => {
@@ -76,6 +98,32 @@ const ImamsReachout = () => {
 		setFilteredRows(filtered);
 	};
 
+	const handleStatusChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+		const value = event.target.value;
+		setStatusFilter(value);
+
+		const filtered = rows.filter((row) => {
+			const isMatch =
+				row.imam_name.toLowerCase().includes(search.toLowerCase()) ||
+				(row.phone_number ?? "")
+					.toLowerCase()
+					.includes(search.toLowerCase()) ||
+				(row.email_address ?? "")
+					.toLowerCase()
+					.includes(search.toLowerCase());
+
+			if (value === "active") {
+				return isMatch && row.status;
+			}
+			if (value === "inactive") {
+				return isMatch && !row.status;
+			}
+			return isMatch;
+		});
+
+		setFilteredRows(filtered);
+	};
+
 	const columns: GridColDef[] = [
 		{
 			field: "counter",
@@ -91,16 +139,20 @@ const ImamsReachout = () => {
 			field: "status",
 			headerName: "Status",
 			flex: 0.8,
-			renderCell: (params) => (
-				<span
-					style={{
-						color: params.value ? "green" : "red",
-						fontWeight: 600,
-					}}
-				>
-					{params.value ? "Active" : "Inactive"}
-				</span>
-			),
+			renderCell: (params) => {
+				const status = params.value;
+				const color = status ? "success" : "error";
+				const label = status ? "Active" : "Inactive";
+
+				return (
+					<Chip
+						label={label}
+						color={color}
+						size="small"
+						sx={{ fontWeight: 600 }}
+					/>
+				);
+			},
 		},
 		{
 			field: "actions",
@@ -110,14 +162,27 @@ const ImamsReachout = () => {
 			renderCell: (params) => (
 				<Box>
 					<IconButton
-						size="small"
-						color="primary"
-						onClick={() =>
-							(window.location.href = `/reachouts/imams/${params.row.id}`)
-						}
+						aria-label="more"
+						onClick={(e) => handleMenuClick(e, params.row.id)}
 					>
-						<span className="material-symbols-outlined">edit</span>
+						<span className="material-symbols-outlined">more_vert</span>
 					</IconButton>
+					<Menu
+						anchorEl={anchorEl}
+						open={
+							Boolean(anchorEl) &&
+							selectedImamId === params.row.id
+						}
+						onClose={handleMenuClose}
+					>
+						<MenuItem
+							onClick={() => {
+								handleMenuClose();
+							}}
+						>
+							New Reach Out
+						</MenuItem>
+					</Menu>
 				</Box>
 			),
 		},
@@ -150,9 +215,7 @@ const ImamsReachout = () => {
 
 					<Button
 						variant="contained"
-						onClick={() =>
-							(window.location.href = "/reachouts/imams/new")
-						}
+						onClick={() => navigate("/imams/new")}
 						sx={{
 							backgroundColor: "#003f8a",
 							fontWeight: 600,
@@ -201,7 +264,10 @@ const ImamsReachout = () => {
 							placeholder="Select Status"
 							fullWidth
 							size="small"
+							value={statusFilter}
+							onChange={handleStatusChange}
 						>
+							<MenuItem value="">All</MenuItem>
 							<MenuItem value="active">Active</MenuItem>
 							<MenuItem value="inactive">Inactive</MenuItem>
 						</TextField>

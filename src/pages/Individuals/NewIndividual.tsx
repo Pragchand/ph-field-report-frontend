@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
 	Box,
@@ -14,26 +14,64 @@ import toast from "react-hot-toast";
 import axios from "axios";
 import { AUTH_TOKEN_KEY } from "../../constants/storageKeys";
 
-interface GroupData {
+interface IndividualData {
 	individual_name: string;
 	email_address: string;
 	phone_number: string;
-	region: string;
+	region_id: number | null; // Changed to match the backend model
+}
+
+interface Region {
+	region_id: number;
+	region_name: string;
 }
 
 const NewIndividual = () => {
 	const navigate = useNavigate();
 
-	const [formData, setFormData] = useState<GroupData>({
+	const [regions, setRegions] = useState<Region[]>([]);
+	const [formData, setFormData] = useState<IndividualData>({
 		individual_name: "",
 		email_address: "",
 		phone_number: "",
-		region: "",
+		region_id: null,
 	});
+
+	useEffect(() => {
+		const fetchRegions = async () => {
+			try {
+				const token = localStorage.getItem(AUTH_TOKEN_KEY);
+				if (!token) {
+					localStorage.clear();
+					window.location.href = "/";
+					return;
+				}
+				const response = await fetch(
+					`${import.meta.env.VITE_API_URL}/api/regions`,
+					{
+						headers: {
+							"Content-Type": "application/json",
+							Authorization: `Bearer ${token}`,
+						},
+					}
+				);
+				const data: Region[] = await response.json();
+				setRegions(data);
+			} catch (error) {
+				console.error("Failed to fetch regions:", error);
+				toast.error("Failed to load regions.");
+			}
+		};
+
+		fetchRegions();
+	}, []);
 
 	const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
 		const { name, value } = e.target;
-		setFormData((prev) => ({ ...prev, [name]: value }));
+		setFormData((prev) => ({
+			...prev,
+			[name]: name === "region_id" ? Number(value) : value,
+		}));
 	};
 
 	const handleSubmit = async (e: React.FormEvent) => {
@@ -44,18 +82,13 @@ const NewIndividual = () => {
 			if (!token) {
 				localStorage.clear();
 				window.location.href = "/";
+				return;
 			}
 
-			const form = new FormData();
-
-			form.append("individual_name", formData.individual_name);
-			form.append("email_address", formData.email_address);
-			form.append("phone_number", formData.phone_number);
-			form.append("region", formData.region);
-
+			// Correctly send data as a JSON object, not FormData
 			await axios.post(
 				`${import.meta.env.VITE_API_URL}/api/individuals`,
-				form,
+				formData,
 				{
 					headers: {
 						"Content-Type": "application/json",
@@ -65,7 +98,7 @@ const NewIndividual = () => {
 			);
 
 			toast.success("Individual created successfully!");
-			navigate("/reachouts/individuals");
+			navigate("/individuals");
 		} catch (error: any) {
 			console.error(error);
 			if (error.response?.data) {
@@ -137,14 +170,22 @@ const NewIndividual = () => {
 									select
 									fullWidth
 									label="Region"
-									name="region"
-									value={formData.region}
+									name="region_id"
+									value={formData.region_id || ""}
 									onChange={handleChange}
 									required
 								>
-									<MenuItem value={1}>Region 1</MenuItem>
-									<MenuItem value={2}>Region 2</MenuItem>
-									<MenuItem value={3}>Region 3</MenuItem>
+									<MenuItem value="">
+										Select a region
+									</MenuItem>
+									{regions.map((r) => (
+										<MenuItem
+											key={r.region_id}
+											value={r.region_id}
+										>
+											{r.region_name}
+										</MenuItem>
+									))}
 								</TextField>
 							</Grid>
 						</Grid>

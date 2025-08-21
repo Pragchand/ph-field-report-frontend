@@ -18,11 +18,11 @@ interface ImamData {
 	imam_name: string;
 	email_address: string;
 	phone_number: string;
-	region_id: string;
+	region_id: number | null;
 }
 
 interface Region {
-	id: number;
+	region_id: number;
 	region_name: string;
 }
 
@@ -34,7 +34,7 @@ const NewImam = () => {
 		imam_name: "",
 		email_address: "",
 		phone_number: "",
-		region_id: "",
+		region_id: null,
 	});
 
 	useEffect(() => {
@@ -65,9 +65,15 @@ const NewImam = () => {
 
 	const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
 		const { name, value } = e.target;
+
 		setFormData((prev) => ({
 			...prev,
-			[name]: value,
+			[name]:
+				name === "region_id"
+					? value === ""
+						? null
+						: Number(value)
+					: value,
 		}));
 	};
 
@@ -82,16 +88,9 @@ const NewImam = () => {
 				return;
 			}
 
-			const payload = {
-				...formData,
-				region_id: formData.region_id
-					? Number(formData.region_id)
-					: null,
-			};
-
 			await axios.post(
 				`${import.meta.env.VITE_API_URL}/api/imams`,
-				payload,
+				formData,
 				{
 					headers: {
 						"Content-Type": "application/json",
@@ -175,7 +174,7 @@ const NewImam = () => {
 									fullWidth
 									label="Region"
 									name="region_id"
-									value={formData.region_id}
+									value={formData.region_id || ""}
 									onChange={handleChange}
 									required
 								>
@@ -183,7 +182,7 @@ const NewImam = () => {
 										Select a region
 									</MenuItem>
 									{regions.map((r) => (
-										<MenuItem key={r.id} value={r.id}>
+										<MenuItem key={r.region_id} value={r.region_id}>
 											{r.region_name}
 										</MenuItem>
 									))}

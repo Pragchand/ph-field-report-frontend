@@ -1,45 +1,86 @@
 import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
 	Box,
 	Typography,
 	Paper,
-	IconButton,
 	InputAdornment,
 	Button,
 	TextField,
+	Grid,
+	Chip,
+	IconButton,
+	Menu,
+	MenuItem,
 } from "@mui/material";
 import Sidebar from "../../layout/Sidebar";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
-import SearchIcon from "@mui/icons-material/Search";
-import GroupsIcon from "@mui/icons-material/Groups";
-import EditIcon from "@mui/icons-material/Edit";
+import { AUTH_TOKEN_KEY } from "../../constants/storageKeys";
 
 interface Partner {
 	id: number;
-	name: string;
+	partner_name: string;
+	project_type: string;
+	contact: string;
 	email: string;
-	phone: string;
-	organization: string;
-	region: string;
-	city: string;
+	region_id?: number | null;
+	status: boolean;
+	created_at: string;
+	updated_at: string;
 }
 
 const Partners = () => {
+	const navigate = useNavigate();
 	const [search, setSearch] = useState("");
 	const [rows, setRows] = useState<Partner[]>([]);
 	const [filteredRows, setFilteredRows] = useState<Partner[]>([]);
 
+	const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+	const [selectedPartnerId, setSelectedPartnerId] = useState<number | null>(
+		null
+	);
+
+	const handleMenuClick = (
+		event: React.MouseEvent<HTMLElement>,
+		id: number
+	) => {
+		setAnchorEl(event.currentTarget);
+		setSelectedPartnerId(id);
+	};
+
+	const handleMenuClose = () => {
+		setAnchorEl(null);
+		setSelectedPartnerId(null);
+	};
+
 	useEffect(() => {
 		const fetchPartners = async () => {
 			try {
+				const token = localStorage.getItem(AUTH_TOKEN_KEY);
+				if (!token) {
+					localStorage.clear();
+					window.location.href = "/";
+					return;
+				}
 				const response = await fetch(
-					`${import.meta.env.VITE_API_URL}/api/partners`
+					`${import.meta.env.VITE_API_URL}/api/partners`,
+					{
+						headers: {
+							"Content-Type": "application/json",
+							Authorization: `Bearer ${token}`,
+						},
+					}
 				);
+
+				if (!response.ok) {
+					throw new Error(`HTTP error! status: ${response.status}`);
+				}
+
 				const data: Partner[] = await response.json();
 				setRows(data);
 				setFilteredRows(data);
 			} catch (error) {
-				console.error("Failed to fetch partners:", error);
+				console.error("Failed to fetch partner list:", error);
 			}
 		};
 
@@ -51,12 +92,11 @@ const Partners = () => {
 		setSearch(value);
 		const filtered = rows.filter(
 			(row) =>
-				row.name.toLowerCase().includes(value) ||
-				row.email.toLowerCase().includes(value) ||
-				row.organization.toLowerCase().includes(value) ||
-				row.region.toLowerCase().includes(value) ||
-				row.city.toLowerCase().includes(value)
-    );
+				row.partner_name.toLowerCase().includes(value) ||
+				row.project_type.toLowerCase().includes(value) ||
+				row.contact.toLowerCase().includes(value) ||
+				row.email.toLowerCase().includes(value)
+		);
 		setFilteredRows(filtered);
 	};
 
@@ -68,12 +108,26 @@ const Partners = () => {
 			renderCell: (params) =>
 				params.api.getAllRowIds().indexOf(params.id) + 1,
 		},
-		{ field: "name", headerName: "Name", flex: 1 },
-		{ field: "email", headerName: "Email", flex: 1 },
-		{ field: "phone", headerName: "Phone", flex: 1 },
-		{ field: "organization", headerName: "Organization", flex: 1 },
-		{ field: "region", headerName: "Region", flex: 1 },
-		{ field: "city", headerName: "City", flex: 1 },
+		{ field: "partner_name", headerName: "Partner Name", flex: 1.5 },
+		{ field: "project_type", headerName: "Project Type", flex: 1.5 },
+		{ field: "email", headerName: "Email", flex: 1.5 },
+		{ field: "contact", headerName: "Contact", flex: 1.2 },
+		{
+			field: "status",
+			headerName: "Status",
+			flex: 1,
+			renderCell: (params) => {
+				const isActive = params.value;
+				return (
+					<Chip
+						label={isActive ? "Active" : "Inactive"}
+						color={isActive ? "success" : "error"}
+						size="small"
+						sx={{ fontWeight: 600 }}
+					/>
+				);
+			},
+		},
 		{
 			field: "actions",
 			headerName: "Actions",
@@ -81,9 +135,54 @@ const Partners = () => {
 			sortable: false,
 			renderCell: (params) => (
 				<Box>
-					<IconButton size="small" color="primary">
-						<EditIcon />
+					<IconButton
+						aria-label="more"
+						onClick={(e) => handleMenuClick(e, params.row.id)}
+					>
+						<Box className="material-symbols-outlined">
+							more_vert
+						</Box>
 					</IconButton>
+					<Menu
+						anchorEl={anchorEl}
+						open={
+							Boolean(anchorEl) &&
+							selectedPartnerId === params.row.id
+						}
+						onClose={handleMenuClose}
+					>
+						<MenuItem
+							onClick={() => {
+								navigate(
+									`/fundraising/partners/${params.row.id}`
+								);
+								handleMenuClose();
+							}}
+						>
+							Edit
+						</MenuItem>
+						<MenuItem
+							onClick={() => {
+								handleMenuClose();
+							}}
+						>
+							Reach Outs
+						</MenuItem>
+						<MenuItem
+							onClick={() => {
+								handleMenuClose();
+							}}
+						>
+							Meetings
+						</MenuItem>
+						<MenuItem
+							onClick={() => {
+								handleMenuClose();
+							}}
+						>
+							Payments
+						</MenuItem>
+					</Menu>
 				</Box>
 			),
 		},
@@ -95,8 +194,7 @@ const Partners = () => {
 			<Box
 				sx={{
 					bgcolor: "#f5f5f5",
-					px: 2,
-					py: 2,
+					p: 2,
 					position: "absolute",
 					top: 0,
 					left: "260px",
@@ -109,9 +207,8 @@ const Partners = () => {
 					justifyContent="space-between"
 					alignItems="center"
 					flexWrap="wrap"
-					rowGap={2}
 					mb={3}
-					mt={4}
+					mt={3}
 				>
 					<Box
 						display="flex"
@@ -119,61 +216,66 @@ const Partners = () => {
 						gap={1}
 						mb={{ xs: 2, sm: 0 }}
 					>
-						<GroupsIcon color="primary" />
 						<Typography
 							variant="h5"
 							fontWeight="bold"
 							color="black"
 						>
-							Partners
+							Partners List
 						</Typography>
 					</Box>
-
-					<Box
-						display="flex"
-						alignItems="center"
-						gap={2}
-						flexWrap="wrap"
-					>
-						<Box width={{ xs: "100%", sm: "280px", md: "320px" }}>
-							<TextField
-								placeholder="Search by name, email, or organization"
-								value={search}
-								onChange={handleSearch}
-								fullWidth
-								size="small"
-								variant="outlined"
-								InputProps={{
-									startAdornment: (
-										<InputAdornment position="start">
-											<SearchIcon />
-										</InputAdornment>
-									),
-								}}
-							/>
-						</Box>
+					<Box>
 						<Button
 							variant="contained"
-							color="primary"
-							onClick={() =>
-								(window.location.href = "/partners/new")
-							}
+							onClick={() => navigate("/partners/new")}
 							sx={{
+								backgroundColor: "#003f8a",
+								fontWeight: 600,
+								paddingY: 1,
+								paddingX: 3,
 								textTransform: "none",
-								height: 40,
-								borderRadius: 2,
+								borderRadius: 5,
+								"&:hover": {
+									backgroundColor: "#002e6b",
+								},
 							}}
 						>
-							+ New Partner
+							<Box className="inline-flex items-center justify-center gap-2">
+								<Box className="material-symbols-outlined">
+									add
+								</Box>
+								<Box>New Partner</Box>
+							</Box>
 						</Button>
 					</Box>
 				</Box>
+				<Grid container spacing={2} mb={4}>
+					<Grid size={12}>
+						<TextField
+							placeholder="Search by Partner, Project Type, Email or Contact..."
+							value={search}
+							onChange={handleSearch}
+							fullWidth
+							size="small"
+							slotProps={{
+								input: {
+									startAdornment: (
+										<InputAdornment position="start">
+											<Box className="material-symbols-outlined">
+												search
+											</Box>
+										</InputAdornment>
+									),
+								},
+							}}
+						/>
+					</Grid>
+				</Grid>
 				<Paper elevation={1} sx={{ height: 530, borderRadius: 2 }}>
 					<DataGrid
 						rows={filteredRows}
 						columns={columns}
-						pageSize={10}
-						rowsPerPageOptions={[]}
+						pageSizeOptions={[]}
 						getRowId={(row) => row.id}
 						disableRowSelectionOnClick
 						sx={{
