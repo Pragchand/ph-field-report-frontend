@@ -10,25 +10,48 @@ import {
 } from "@mui/material";
 import Sidebar from "../../layout/Sidebar";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
-
-// interface DinnerEvents {}
+import { AUTH_TOKEN_KEY } from "../../constants/storageKeys";
+import axios from "axios";
+import toast from "react-hot-toast";
 
 const Dinners = () => {
 	const [search, setSearch] = useState("");
-	const [rows, setRows] = useState<any>([]);
+	const [rows, setRows] = useState<any[]>([]);
 	const [filteredRows, setFilteredRows] = useState<any[]>([]);
 
 	useEffect(() => {
 		const fetchDinnerEvents = async () => {
 			try {
-				const response = await fetch(
-					`${import.meta.env.VITE_API_URL}/api/fundraising/dinners/`
+				const token = localStorage.getItem(AUTH_TOKEN_KEY);
+				if (!token) {
+					localStorage.clear();
+					window.location.href = "/";
+					return;
+				}
+
+				const response = await axios.get(
+					`${import.meta.env.VITE_API_URL}/api/events/dinners`,
+					{
+						headers: {
+							Authorization: `Bearer ${token}`,
+						},
+					}
 				);
-				const data: any[] = await response.json();
+
+				const data = response.data.map((event: any) => ({
+					...event,
+					id: event.event_id,
+					venue: event.event_details?.venue || "N/A",
+					assigned_manager:
+						event.assignments[0]?.manager?.name || "Unassigned",
+					region_name: event.region?.region_name || "N/A",
+				}));
+
 				setRows(data);
 				setFilteredRows(data);
-			} catch (error) {
+			} catch (error: any) {
 				console.error("Failed to fetch dinner events list:", error);
+				toast.error("Failed to fetch dinner events.");
 			}
 		};
 
@@ -40,8 +63,10 @@ const Dinners = () => {
 		setSearch(value);
 		const filtered = rows.filter(
 			(row) =>
-				row.speakers.toLowerCase().includes(value) ||
-				row.project.toLowerCase().includes(value)
+				row.region_name.toLowerCase().includes(value) ||
+				row.assigned_manager.toLowerCase().includes(value) ||
+				(row.notes && row.notes.toLowerCase().includes(value)) ||
+				(row.venue && row.venue.toLowerCase().includes(value))
 		);
 		setFilteredRows(filtered);
 	};
@@ -54,12 +79,20 @@ const Dinners = () => {
 			renderCell: (params) =>
 				params.api.getAllRowIds().indexOf(params.id) + 1,
 		},
-		{ field: "event_date", headerName: "Event Date", flex: 1 },
-		{ field: "speakers", headerName: "Speakers", flex: 1.5 },
-		{ field: "project", headerName: "Project", flex: 1 },
-		{ field: "venue", headerName: "Venue", flex: 1 },
-		{ field: "ads", headerName: "Ads", flex: 1 },
-		{ field: "filers", headerName: "Filers", flex: 1 },
+		{ field: "region_name", headerName: "Region", flex: 1.5 },
+		{ field: "assigned_manager", headerName: "Assigned To", flex: 1.5 },
+		{ field: "num_events_or_people", headerName: "# of Dinners", flex: 1 },
+		{
+			field: "expected_amount_per_unit",
+			headerName: "Expected Amount per Person",
+			flex: 1.5,
+		},
+		{
+			field: "total_expected_amount",
+			headerName: "Expected Total Amount",
+			flex: 1,
+		},
+		{ field: "actual_amount_raised", headerName: "Amount Raised", flex: 1 },
 		{
 			field: "actions",
 			headerName: "Actions",
@@ -74,7 +107,7 @@ const Dinners = () => {
 							(window.location.href = `/fundraising/dinners/${params.row.id}`)
 						}
 					>
-						<span className="material-symbols-outlined">edit</span>
+						<span className="material-symbols-outlined">visibility</span>
 					</IconButton>
 				</Box>
 			),
@@ -101,9 +134,7 @@ const Dinners = () => {
 					justifyContent="space-between"
 					alignItems="center"
 					flexWrap="wrap"
-					rowGap={2}
-					mb={3}
-					mt={4}
+					my={3}
 				>
 					<Box
 						display="flex"
@@ -111,7 +142,6 @@ const Dinners = () => {
 						gap={1}
 						mb={{ xs: 2, sm: 0 }}
 					>
-						<Box className="material-symbols-outlined">dining</Box>
 						<Typography
 							variant="h5"
 							fontWeight="bold"

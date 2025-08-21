@@ -10,34 +10,47 @@ import {
 } from "@mui/material";
 import Sidebar from "../../layout/Sidebar";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
-
-interface DonationBoxes {
-	box_location: string;
-	date: string; // Date picker here
-	contact_person: string;
-	contact: string;
-	assigned_to: string;
-}
+import { AUTH_TOKEN_KEY } from "../../constants/storageKeys";
+import axios from "axios";
+import toast from "react-hot-toast";
 
 const DonationBoxes = () => {
 	const [search, setSearch] = useState("");
-	const [rows, setRows] = useState<DonationBoxes[]>([]);
-	const [filteredRows, setFilteredRows] = useState<DonationBoxes[]>([]);
+	const [rows, setRows] = useState<any[]>([]);
+	const [filteredRows, setFilteredRows] = useState<any[]>([]);
 
 	useEffect(() => {
 		const fetchDonationBoxes = async () => {
 			try {
-				const response = await fetch(
-					`${
-						import.meta.env.VITE_API_URL
-					}/api/fundraising/donations/boxes`
+				const token = localStorage.getItem(AUTH_TOKEN_KEY);
+				if (!token) {
+					localStorage.clear();
+					window.location.href = "/";
+					return;
+				}
+
+				const response = await axios.get(
+					`${import.meta.env.VITE_API_URL}/api/events/boxes`,
+					{
+						headers: {
+							Authorization: `Bearer ${token}`,
+						},
+					}
 				);
-				const data: DonationBoxes[] = await response.json();
+
+				const data = response.data.map((event: any) => ({
+					...event,
+					id: event.event_id,
+					assigned_to:
+						event.assignments[0]?.manager?.name || "Unassigned",
+					region_name: event.region?.region_name || "N/A",
+				}));
 
 				setRows(data);
 				setFilteredRows(data);
-			} catch (error) {
+			} catch (error: any) {
 				console.error("Failed to fetch donation boxes list:", error);
+				toast.error("Failed to fetch donation boxes.");
 			}
 		};
 
@@ -49,9 +62,9 @@ const DonationBoxes = () => {
 		setSearch(value);
 		const filtered = rows.filter(
 			(row) =>
-				row.box_location.toLowerCase().includes(value) ||
-				row.contact_person.toLowerCase().includes(value) ||
-				row.contact.toLowerCase().includes(value)
+				row.region_name.toLowerCase().includes(value) ||
+				row.assigned_to.toLowerCase().includes(value) ||
+				(row.notes && row.notes.toLowerCase().includes(value))
 		);
 		setFilteredRows(filtered);
 	};
@@ -64,12 +77,20 @@ const DonationBoxes = () => {
 			renderCell: (params) =>
 				params.api.getAllRowIds().indexOf(params.id) + 1,
 		},
-		{ field: "box_location", headerName: "Box Location", flex: 1 },
-		{ field: "date", headerName: "Date", flex: 1.5 },
-		{ field: "address", headerName: "Address", flex: 1 },
-		{ field: "contact_person", headerName: "Contact person", flex: 1 },
-		{ field: "contact", headerName: "Contact", flex: 1 },
-		{ field: "assigned_to", headerName: "Assigned To", flex: 1 },
+		{ field: "region_name", headerName: "Region", flex: 1.5 },
+		{ field: "assigned_to", headerName: "Assigned To", flex: 1.5 },
+		{ field: "num_events_or_people", headerName: "# of Boxes", flex: 1 },
+		{
+			field: "expected_amount_per_unit",
+			headerName: "Expected Amount per Box",
+			flex: 1.5,
+		},
+		{
+			field: "total_expected_amount",
+			headerName: "Expected Total Amount",
+			flex: 1,
+		},
+		{ field: "actual_amount_raised", headerName: "Amount Raised", flex: 1 },
 		{
 			field: "actions",
 			headerName: "Actions",
@@ -84,7 +105,9 @@ const DonationBoxes = () => {
 							(window.location.href = `/fundraising/donations/boxes/${params.row.id}`)
 						}
 					>
-						<span className="material-symbols-outlined">edit</span>
+						<span className="material-symbols-outlined">
+							visibility
+						</span>
 					</IconButton>
 				</Box>
 			),
@@ -111,9 +134,7 @@ const DonationBoxes = () => {
 					justifyContent="space-between"
 					alignItems="center"
 					flexWrap="wrap"
-					rowGap={2}
-					mb={3}
-					mt={4}
+					my={3}
 				>
 					<Box
 						display="flex"
@@ -121,13 +142,12 @@ const DonationBoxes = () => {
 						gap={1}
 						mb={{ xs: 2, sm: 0 }}
 					>
-						<Box className="material-symbols-outlined">box</Box>
 						<Typography
 							variant="h5"
 							fontWeight="bold"
 							color="black"
 						>
-							Donation Boxes List
+							Donation Box Events List
 						</Typography>
 					</Box>
 
@@ -145,16 +165,14 @@ const DonationBoxes = () => {
 								fullWidth
 								size="small"
 								variant="outlined"
-								slotProps={{
-									input: {
-										startAdornment: (
-											<InputAdornment position="start">
-												<Box className="material-symbols-outlined">
-													search
-												</Box>
-											</InputAdornment>
-										),
-									},
+								InputProps={{
+									startAdornment: (
+										<InputAdornment position="start">
+											<Box className="material-symbols-outlined">
+												search
+											</Box>
+										</InputAdornment>
+									),
 								}}
 							/>
 						</Box>
@@ -190,8 +208,7 @@ const DonationBoxes = () => {
 					<DataGrid
 						rows={filteredRows}
 						columns={columns}
-						pageSize={10}
-						rowsPerPageOptions={[]}
+						pageSizeOptions={[10, 25, 50]}
 						getRowId={(row) => row.id}
 						disableRowSelectionOnClick
 						sx={{
