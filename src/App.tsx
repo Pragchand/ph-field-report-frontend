@@ -11,7 +11,6 @@ import SmallGatherings from "./pages/fundraising/SmallGatherings";
 import MasjidGatherings from "./pages/fundraising/MasjidGatherings";
 import DonationBoxes from "./pages/fundraising/DonationBoxes";
 import Orphanage from "./pages/fundraising/Orphanage";
-import Partners from "./pages/fundraising/Partners";
 import Solicit from "./pages/fundraising/Solicit";
 import PartnersReachout from "./pages/reachouts/PartnersReachout";
 import SistersReachout from "./pages/reachouts/SistersReachout";
@@ -41,7 +40,6 @@ import NewUser from "./pages/admin/NewUser";
 import WorkshopTraining from "./pages/admin/WorkshopTraining";
 import Donors from "./pages/donors/Donors";
 import NewDonor from "./pages/donors/NewDonor";
-import NewPartner from "./pages/fundraising/NewPartner";
 import Cities from "./pages/admin/Cities";
 import Regions from "./pages/admin/Regions";
 import NewRegion from "./pages/admin/NewRegion";
@@ -68,8 +66,9 @@ import NewMasjidGathering from "./pages/fundraising/NewMasjidGathering";
 import NewDonationBox from "./pages/fundraising/NewDonationBox";
 import NewOrphanage from "./pages/fundraising/NewOrphanage";
 import NewSolicitSponsorship from "./pages/fundraising/NewSolicitSponsorship";
-import NewImamReachout from "./pages/reachouts/NewImamReachout";
-import NewPartnerReachout from "./pages/reachouts/NewPartnerReachout";
+import Layout from "./layout/Layout";
+import Partners from "./pages/partners/Partners";
+import NewPartner from "./pages/partners/NewPartner";
 
 export default function App() {
 	return (
@@ -85,7 +84,7 @@ export default function App() {
 							</PublicRoute>
 						}
 					/>
-
+					<Route element={<Layout />}></Route>
 					<Route
 						path="/dashboard"
 						element={
@@ -240,22 +239,22 @@ export default function App() {
 							</ProtectedRoute>
 						}
 					/>
-					<Route
+					{/* <Route
 						path="/fundraising/partners"
 						element={
 							<ProtectedRoute>
 								<Partners />
 							</ProtectedRoute>
 						}
-					/>
-					<Route
+					/> */}
+					{/* <Route
 						path="/fundraising/partners/new"
 						element={
 							<ProtectedRoute>
 								<NewPartner />
 							</ProtectedRoute>
 						}
-					/>
+					/> */}
 					<Route
 						path="/fundraising/solicit"
 						element={
@@ -276,7 +275,7 @@ export default function App() {
 
 					{/* Reachouts Section Start */}
 					<Route
-						path="/reachouts/imams"
+						path="/imams/reachout"
 						element={
 							<ProtectedRoute>
 								<ImamsReachout />
@@ -284,15 +283,7 @@ export default function App() {
 						}
 					/>
 					<Route
-						path="/reachouts/imams/new"
-						element={
-							<ProtectedRoute>
-								<NewImam />
-							</ProtectedRoute>
-						}
-					/>
-					<Route
-						path="/reachouts/partners"
+						path="/partners/reachout"
 						element={
 							<ProtectedRoute>
 								<PartnersReachout />
@@ -300,15 +291,7 @@ export default function App() {
 						}
 					/>
 					<Route
-						path="/reachouts/partners/new"
-						element={
-							<ProtectedRoute>
-								<NewPartner />
-							</ProtectedRoute>
-						}
-					/>
-					<Route
-						path="/reachouts/volunteers"
+						path="/volunteers/reachout"
 						element={
 							<ProtectedRoute>
 								<VolunteersReachout />
@@ -316,15 +299,7 @@ export default function App() {
 						}
 					/>
 					<Route
-						path="/reachouts/volunteers/new"
-						element={
-							<ProtectedRoute>
-								<NewUser />
-							</ProtectedRoute>
-						}
-					/>
-					<Route
-						path="/reachouts/groups"
+						path="/groups/reachout"
 						element={
 							<ProtectedRoute>
 								<GroupsReachout />
@@ -332,15 +307,7 @@ export default function App() {
 						}
 					/>
 					<Route
-						path="/reachouts/groups/new"
-						element={
-							<ProtectedRoute>
-								<NewGroup />
-							</ProtectedRoute>
-						}
-					/>
-					<Route
-						path="/reachouts/individuals"
+						path="/individuals/reachout"
 						element={
 							<ProtectedRoute>
 								<IndividualsReachout />
@@ -348,26 +315,10 @@ export default function App() {
 						}
 					/>
 					<Route
-						path="/reachouts/individuals/new"
-						element={
-							<ProtectedRoute>
-								<NewIndividual />
-							</ProtectedRoute>
-						}
-					/>
-					<Route
-						path="/reachouts/sisters"
+						path="/sisters/reachout"
 						element={
 							<ProtectedRoute>
 								<SistersReachout />
-							</ProtectedRoute>
-						}
-					/>
-					<Route
-						path="/reachouts/sisters/new"
-						element={
-							<ProtectedRoute>
-								<NewPartnerReachout />
 							</ProtectedRoute>
 						}
 					/>

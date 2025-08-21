@@ -1,27 +1,104 @@
-import { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { Box, TextField, Grid, Paper, Button, Typography, MenuItem } from "@mui/material";
+import {
+	Box,
+	TextField,
+	Grid,
+	Paper,
+	Button,
+	Typography,
+	MenuItem,
+	Select,
+	OutlinedInput,
+	Chip,
+	InputLabel,
+	FormControl,
+} from "@mui/material";
 import Sidebar from "../../layout/Sidebar";
 import toast from "react-hot-toast";
 import axios from "axios";
 import { AUTH_TOKEN_KEY } from "../../constants/storageKeys";
 
-interface GroupData {
+interface Individual {
+	id: number;
+	individual_name: string;
+}
+
+interface Imam {
+	id: number;
+	imam_name: string;
+}
+
+interface MemberOption {
+	id: number;
+	name: string;
+	type: "Individual" | "Imam";
+}
+
+interface GroupMemberData {
 	group_name: string;
-	group_members: string;
+	members: MemberOption[];
 }
 
 const NewGroup = () => {
 	const navigate = useNavigate();
 
-	const [formData, setFormData] = useState<GroupData>({
+	const [formData, setFormData] = useState<GroupMemberData>({
 		group_name: "",
-		group_members: "",
+		members: [],
 	});
+	const [individuals, setIndividuals] = useState<Individual[]>([]);
+	const [imams, setImams] = useState<Imam[]>([]);
+
+	useEffect(() => {
+		const fetchData = async () => {
+			try {
+				const token = localStorage.getItem(AUTH_TOKEN_KEY);
+				if (!token) {
+					localStorage.clear();
+					window.location.href = "/";
+					return;
+				}
+
+				const individualsResponse = await axios.get(
+					`${import.meta.env.VITE_API_URL}/api/individuals`,
+					{ headers: { Authorization: `Bearer ${token}` } }
+				);
+				setIndividuals(individualsResponse.data);
+
+				const imamsResponse = await axios.get(
+					`${import.meta.env.VITE_API_URL}/api/imams`,
+					{ headers: { Authorization: `Bearer ${token}` } }
+				);
+				setImams(imamsResponse.data);
+			} catch (error) {
+				console.error("Failed to fetch data:", error);
+				toast.error("Failed to load individuals and imams.");
+			}
+		};
+
+		fetchData();
+	}, []);
 
 	const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
 		const { name, value } = e.target;
 		setFormData((prev) => ({ ...prev, [name]: value }));
+	};
+
+	const handleMembersChange = (e: any) => {
+		const selectedMemberIds = e.target.value;
+		const selectedMembers = selectedMemberIds.map((id: number) => {
+			const member = allMembers.find((m) => m.id === id);
+			return {
+				id: member.id,
+				type: member.type,
+			};
+		});
+
+		setFormData((prev) => ({
+			...prev,
+			members: selectedMembers,
+		}));
 	};
 
 	const handleSubmit = async (e: React.FormEvent) => {
@@ -32,16 +109,12 @@ const NewGroup = () => {
 			if (!token) {
 				localStorage.clear();
 				window.location.href = "/";
+				return;
 			}
-
-			const form = new FormData();
-
-			form.append("group_name", formData.group_name);
-			form.append("group_members", formData.group_members);
 
 			await axios.post(
 				`${import.meta.env.VITE_API_URL}/api/groups`,
-				form,
+				formData,
 				{
 					headers: {
 						"Content-Type": "application/json",
@@ -51,7 +124,7 @@ const NewGroup = () => {
 			);
 
 			toast.success("Group created successfully!");
-			navigate("/fundraising/groups");
+			navigate("/groups");
 		} catch (error: any) {
 			console.error(error);
 			if (error.response?.data) {
@@ -60,6 +133,24 @@ const NewGroup = () => {
 				toast.error("Failed to create a group.");
 			}
 		}
+	};
+
+	const allMembers: MemberOption[] = [
+		...individuals.map((ind) => ({
+			...ind,
+			name: ind.individual_name,
+			type: "Individual",
+		})),
+		...imams.map((imam) => ({
+			...imam,
+			name: imam.imam_name,
+			type: "Imam",
+		})),
+	];
+
+	const getMemberNameById = (id: number) => {
+		const member = allMembers.find((m) => m.id === id);
+		return member ? member.name : "";
 	};
 
 	return (
@@ -86,7 +177,7 @@ const NewGroup = () => {
 				>
 					<form onSubmit={handleSubmit}>
 						<Grid container spacing={4}>
-							<Grid size={{ xs: 12, sm: 6 }}>
+							<Grid size={12}>
 								<TextField
 									fullWidth
 									label="Group Name"
@@ -96,21 +187,53 @@ const NewGroup = () => {
 									required
 								/>
 							</Grid>
-
-							<Grid size={{ xs: 12, sm: 6 }}>
-								<TextField
-									select
-									fullWidth
-									label="Group Members"
-									name="group_members"
-									value={formData.group_members}
-									onChange={handleChange}
-									required
-								>
-									<MenuItem value={1}>Member Name 1</MenuItem>
-									<MenuItem value={2}>Member Name 2</MenuItem>
-									<MenuItem value={3}>Member Name 3</MenuItem>
-								</TextField>
+							<Grid size={12}>
+								<FormControl fullWidth>
+									<InputLabel id="members-label">
+										Group Members
+									</InputLabel>
+									<Select
+										labelId="members-label"
+										id="members-select"
+										multiple
+										value={formData.members.map(
+											(m) => m.id
+										)}
+										onChange={handleMembersChange}
+										input={
+											<OutlinedInput label="Group Members" />
+										}
+										renderValue={(selectedIds) => (
+											<Box
+												sx={{
+													display: "flex",
+													flexWrap: "wrap",
+													gap: 0.5,
+												}}
+											>
+												{selectedIds.map(
+													(id: number) => (
+														<Chip
+															key={id}
+															label={getMemberNameById(
+																id
+															)}
+														/>
+													)
+												)}
+											</Box>
+										)}
+									>
+										{allMembers.map((member) => (
+											<MenuItem
+												key={member.id}
+												value={member.id}
+											>
+												{`${member.name} (${member.type})`}
+											</MenuItem>
+										))}
+									</Select>
+								</FormControl>
 							</Grid>
 						</Grid>
 						<Grid

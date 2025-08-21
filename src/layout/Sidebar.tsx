@@ -29,19 +29,19 @@ const adminOnlySections = [
 			},
 			{ label: "Donation Boxes", path: "/fundraising/donations/boxes" },
 			{ label: "Orphanage", path: "/fundraising/orphanage" },
-			{ label: "Partners", path: "/fundraising/partners" },
+			{ label: "Partners", path: "/partners/fundraising" },
 			{ label: "Solicit Sponsorship", path: "/fundraising/solicit" },
 		],
 	},
 	{
 		title: "Reach Out",
 		items: [
-			{ label: "Imams", path: "/reachouts/imams" },
-			{ label: "Partners", path: "/reachouts/partners" },
-			{ label: "Volunteers", path: "/reachouts/volunteers" },
-			{ label: "Groups", path: "/reachouts/groups" },
-			{ label: "Individuals", path: "/reachouts/individuals" },
-			{ label: "Sisters", path: "/reachouts/sisters" },
+			{ label: "Imams", path: "/imams/reachout" },
+			{ label: "Partners", path: "/partners/reachout" },
+			{ label: "Volunteers", path: "/volunteers/reachout" },
+			{ label: "Groups", path: "/groups/reachout" },
+			{ label: "Individuals", path: "/individuals/reachout" },
+			{ label: "Sisters", path: "/sisters/reachout" },
 		],
 	},
 ];
@@ -50,12 +50,12 @@ const baseSections = [
 	{
 		title: "Meetings",
 		items: [
-			{ label: "Imams", path: "/meetings/imams" },
-			{ label: "Partners", path: "/meetings/partners" },
-			{ label: "Volunteers", path: "/meetings/volunteers" },
-			{ label: "Groups", path: "/meetings/groups" },
-			{ label: "Individuals", path: "/meetings/individuals" },
-			{ label: "Workshops", path: "/meetings/workshops" },
+			{ label: "Imams", path: "/imams/meetings" },
+			{ label: "Partners", path: "/partners/meetings" },
+			{ label: "Volunteers", path: "/volunteers/meetings" },
+			{ label: "Groups", path: "/groups/meetings" },
+			{ label: "Individuals", path: "/individuals/meetings" },
+			{ label: "Workshops", path: "/workshops/meetings" },
 		],
 	},
 	{
@@ -69,11 +69,8 @@ const baseSections = [
 		],
 	},
 	{
-		title: "Online Fundraising",
-		items: [
-			{ label: "Donations", path: "/fundraising/online/donations" },
-			{ label: "Influencers", path: "/fundraising/online/influencers" },
-		],
+		// title: "Online Fundraising",
+		items: [{ label: "Donations", path: "/fundraising/online/donations" }],
 	},
 	{
 		// title: "Sermons",
@@ -85,15 +82,27 @@ const baseSections = [
 	},
 	{
 		// title: "Users",
-		items: [{ label: "Users", path: "/users" }],
+		items: [],
 	},
 	{
 		// title: "Donors",
 		items: [{ label: "Donors", path: "/donors" }],
 	},
 	{
-		// title: "Partners",
-		items: [{ label: "Partners", path: "/partners" }],
+		title: "Members",
+		items: [
+			{ label: "Imams", path: "/imams" },
+			{ label: "Partners", path: "/partners" },
+			{ label: "Volunteers", path: "/volunteers" },
+			{ label: "Groups", path: "/groups" },
+			{ label: "Individuals", path: "/individuals" },
+			{ label: "Sisters", path: "/sisters" },
+			{ label: "Influencers", path: "/influencers" },
+		],
+	},
+	{
+		title: "Roles",
+		items: [{ label: "Users", path: "/users" }],
 	},
 ];
 
@@ -119,7 +128,6 @@ const Sidebar = () => {
 			);
 
 			if (role === "admin") {
-				// Admin gets extra fundraising + reachouts
 				setMenuItems([...adminOnlySections, ...baseSections]);
 			} else {
 				setMenuItems(baseSections);

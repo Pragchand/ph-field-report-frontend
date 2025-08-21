@@ -4,11 +4,14 @@ import "./index.css";
 import App from "./App.tsx";
 import { LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
+import { ThemeProvider } from "./context/ThemeContext.tsx";
 
 createRoot(document.getElementById("root")!).render(
 	<StrictMode>
-		<LocalizationProvider dateAdapter={AdapterDateFns}>
-			<App />
-		</LocalizationProvider>
+		<ThemeProvider>
+			<LocalizationProvider dateAdapter={AdapterDateFns}>
+				<App />
+			</LocalizationProvider>
+		</ThemeProvider>
 	</StrictMode>
 );
