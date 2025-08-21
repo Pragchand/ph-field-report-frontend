@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect  } from "react";
 import { useNavigate } from "react-router-dom";
 import {
 	Box,
@@ -31,6 +31,40 @@ interface UserFormData {
 
 const NewUser = () => {
 	const navigate = useNavigate();
+	const [managers, setManagers] = useState<any[]>([]);
+	const [states, setStates] = useState<any[]>([]);
+
+	useEffect(() => {
+	const fetchData  = async () => {
+		try {
+		const token = localStorage.getItem(AUTH_TOKEN_KEY);
+		const response = await axios.get(
+			`${import.meta.env.VITE_API_URL}/api/users`,
+			{
+			headers: {
+				Authorization: `Bearer ${token}`,
+			},
+			}
+		);
+		const onlyManagers = response.data.filter((user: any) => user.role === "manager");
+		setManagers(onlyManagers);
+		
+		const statesResponse = await axios.get(
+			`${import.meta.env.VITE_API_URL}/api/states/list`,
+			{
+			headers: { Authorization: `Bearer ${token}` },
+			}
+		);
+		setStates(statesResponse.data);
+
+		} catch (error) {
+		console.error("Failed to fetch managers", error);
+		}
+	};
+
+	fetchData ();
+	}, []);
+
 	const [formData, setFormData] = useState<UserFormData>({
 		name: "",
 		email: "",
@@ -46,10 +80,18 @@ const NewUser = () => {
 		avatar_url: "",
 	});
 
-	const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+	const handleChange = (
+		e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | { name?: string; value: unknown }>
+	) => {
 		const { name, value } = e.target;
-		setFormData((prev) => ({ ...prev, [name]: value }));
+		if (!name) return;
+
+		setFormData((prev) => ({
+			...prev,
+			[name]: name === "state" ? Number(value) : value as string,
+		}));
 	};
+
 
 	const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
 		if (e.target.files && e.target.files[0]) {
@@ -74,16 +116,16 @@ const NewUser = () => {
 			form.append("name", formData.name);
 			form.append("email", formData.email);
 			form.append("role", formData.role);
+			form.append("managerId", (formData as any).managerId || "");
 			form.append("password", formData.password);
 			form.append("description", formData.description);
 			form.append("phone", formData.phone || "");
 			form.append("address", formData.address);
 			form.append("region", formData.region);
-			form.append("state", formData.state);
+			form.append("state", String(formData.state));
 			form.append("city", formData.city);
 			form.append("area", formData.area);
 
-			// File append
 			const fileInput = document.querySelector<HTMLInputElement>(
 				'input[name="profile"]'
 			);
@@ -186,7 +228,25 @@ const NewUser = () => {
 									</MenuItem>
 								</TextField>
 							</Grid>
-
+							{(formData.role === "employee" || formData.role === "volunteer") && (
+							<Grid size={{ xs: 12, sm: 6 }}>
+								<TextField
+								select
+								fullWidth
+								label="Manager"
+								name="managerId"
+								value={(formData as any).managerId || ""}
+								onChange={handleChange}
+								required
+								>
+								{managers.map((manager) => (
+									<MenuItem key={manager.id} value={manager.id}>
+									{manager.name}
+									</MenuItem>
+								))}
+								</TextField>
+							</Grid>
+							)}
 							<Grid size={{ xs: 12, sm: 6 }}>
 								<TextField
 									fullWidth
@@ -241,13 +301,21 @@ const NewUser = () => {
 							</Grid>
 							<Grid size={{ xs: 12, sm: 6 }}>
 								<TextField
+									select
 									fullWidth
 									label="State"
 									name="state"
 									value={formData.state}
 									onChange={handleChange}
 									required
-								/>
+								>
+									<MenuItem value="">Select State</MenuItem>
+									{states.map((state) => (
+									<MenuItem key={state.id} value={state.state_id} sx={{ color: "black" }}>
+										{state.state_name}
+									</MenuItem>
+									))}
+								</TextField>
 							</Grid>
 							<Grid size={{ xs: 12, sm: 6 }}>
 								<TextField

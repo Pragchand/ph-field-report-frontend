@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { Box, Typography, Paper, IconButton, InputAdornment, Button, TextField } from "@mui/material";
+import { Box, Typography, Paper, IconButton, InputAdornment, Button, TextField, Dialog, DialogTitle, DialogContent, DialogActions, Menu, MenuItem } from "@mui/material";
 import Sidebar from "../../layout/Sidebar";
 import { DataGrid, type GridColDef } from '@mui/x-data-grid';
 import SearchIcon from '@mui/icons-material/Search';
 import PeopleIcon from '@mui/icons-material/People';
-
+import MoreVertIcon from "@mui/icons-material/MoreVert";
 interface Leaves {
     id: number;
     user_id: string;
@@ -20,11 +20,18 @@ const Leaves = () => {
     const [search, setSearch] = useState('');
     const [rows, setRows] = useState<Leaves[]>([]);
     const [filteredRows, setFilteredRows] = useState<Leaves[]>([]);
+    const [userRole, setUserRole] = useState<string | null>(null);
+    const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+    const [selectedRowId, setSelectedRowId] = useState<number | null>(null);
+    const [openRejectModal, setOpenRejectModal] = useState(false);
+    const [rejectReason, setRejectReason] = useState("");
 
     useEffect(() => {
+        const role = localStorage.getItem("AUTH_USER");
+        setUserRole(role);
         const fetchLeaves = async () => {
             try {
-                const token = localStorage.getItem("token");
+                const token = localStorage.getItem("AUTH_USER");
                 const response = await fetch(`${import.meta.env.VITE_API_URL}/api/leaves/list`, {
                     headers: {
                         "Authorization": `Bearer ${token}`,
@@ -60,6 +67,47 @@ const Leaves = () => {
         );
         setFilteredRows(filtered);
     };
+    const handleApprove = async (id: number) => {
+    try {
+        const token = localStorage.getItem("AUTH_TOKEN");
+        const response = await fetch(`${import.meta.env.VITE_API_URL}/api/leaves/${id}/approve`, {
+        method: "PUT",
+        headers: {
+            "Authorization": `Bearer ${token}`,
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ status: "approved" })
+        });
+
+        if (!response.ok) throw new Error("Failed to approve leave");
+
+        setRows((prev) => prev.map((row) => row.id === id ? { ...row, status: "approved" } : row));
+        setFilteredRows((prev) => prev.map((row) => row.id === id ? { ...row, status: "approved" } : row));
+    } catch (error) {
+        console.error(error);
+    }
+    };
+
+    const handleReject = async (id: number, reason: string) => {
+    try {
+        const token = localStorage.getItem("AUTH_TOKEN");
+        const response = await fetch(`${import.meta.env.VITE_API_URL}/api/leaves/${id}/reject`, {
+        method: "PUT",
+        headers: {
+            "Authorization": `Bearer ${token}`,
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ status: "rejected", reason })
+        });
+
+        if (!response.ok) throw new Error("Failed to reject leave");
+
+        setRows((prev) => prev.map((row) => row.id === id ? { ...row, status: "rejected" } : row));
+        setFilteredRows((prev) => prev.map((row) => row.id === id ? { ...row, status: "rejected" } : row));
+    } catch (error) {
+        console.error(error);
+    }
+    };
 
     const columns: GridColDef[] = [
         {
@@ -82,13 +130,51 @@ const Leaves = () => {
             sortable: false,
             renderCell: (params) => (
                 <Box>
-                    <IconButton
-                        size="small"
-                        color="primary"
-                        onClick={() => window.location.href = `/leaves/${params.row.id}`}
-                    >
-                        <span className="material-symbols-outlined">edit</span>
-                    </IconButton>
+                    {userRole === "manager" && params.row.status === "pending" ? (
+        <>
+          <IconButton
+            size="small"
+            onClick={(e) => {
+              setAnchorEl(e.currentTarget);
+              setSelectedRowId(params.row.id);
+            }}
+          >
+            <MoreVertIcon />
+          </IconButton>
+
+          {/* Menu */}
+          <Menu
+            anchorEl={anchorEl}
+            open={Boolean(anchorEl)}
+            onClose={() => setAnchorEl(null)}
+          >
+            <MenuItem
+              onClick={() => {
+                handleApprove(params.row.id);
+                setAnchorEl(null);
+              }}
+            >
+              Approve
+            </MenuItem>
+            <MenuItem
+              onClick={() => {
+                setOpenRejectModal(true);
+                setAnchorEl(null);
+              }}
+            >
+              Reject
+            </MenuItem>
+          </Menu>
+        </>
+      ) : (
+        <IconButton
+          size="small"
+          color="primary"
+          onClick={() => window.location.href = `/leaves/${params.row.id}`}
+        >
+          <span className="material-symbols-outlined">edit</span>
+        </IconButton>
+      )}
                 </Box>
 
             ),
@@ -144,6 +230,7 @@ const Leaves = () => {
                                 }}
                             />
                         </Box>
+                        {(userRole === "employee" || userRole === "volunteer") && (
                         <Button
                             variant="contained"
                             onClick={() =>
@@ -169,6 +256,7 @@ const Leaves = () => {
                                 <Box>New Leave</Box>
                             </Box>
                         </Button>
+                        )}
                     </Box>
                 </Box>
                 <Paper elevation={1} sx={{ height: 530, borderRadius: 2 }}>
@@ -195,6 +283,36 @@ const Leaves = () => {
                         }}
                     />
                 </Paper>
+                {/* Reject Reason Modal */}
+                <Dialog open={openRejectModal} onClose={() => setOpenRejectModal(false)}>
+                <DialogTitle>Reject Leave</DialogTitle>
+                <DialogContent>
+                    <TextField
+                    fullWidth
+                    multiline
+                    rows={3}
+                    placeholder="Enter reject reason"
+                    value={rejectReason}
+                    onChange={(e) => setRejectReason(e.target.value)}
+                    />
+                </DialogContent>
+                <DialogActions>
+                    <Button onClick={() => setOpenRejectModal(false)} color="secondary">Cancel</Button>
+                    <Button
+                    onClick={() => {
+                        if (selectedRowId) {
+                        handleReject(selectedRowId, rejectReason);
+                        }
+                        setOpenRejectModal(false);
+                        setRejectReason("");
+                    }}
+                    color="error"
+                    variant="contained"
+                    >
+                    Submit
+                    </Button>
+                </DialogActions>
+                </Dialog>
             </Box>
         </Box>
     );
