@@ -7,7 +7,7 @@ import PeopleIcon from '@mui/icons-material/People';
 
 interface Leaves {
     id: number;
-    employee_name: string;
+    user_id: string;
     supervisor: string;
     status: string;
     requested_date: string;
@@ -24,12 +24,23 @@ const Leaves = () => {
     useEffect(() => {
         const fetchLeaves = async () => {
             try {
-                const response = await fetch(`${import.meta.env.VITE_API_URL}/api/leaves/list`);
+                const token = localStorage.getItem("token");
+                const response = await fetch(`${import.meta.env.VITE_API_URL}/api/leaves/list`, {
+                    headers: {
+                        "Authorization": `Bearer ${token}`,
+                        "Content-Type": "application/json"
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Failed with status ${response.status}`);
+                }
+
                 const data: Leaves[] = await response.json();
                 setRows(data);
                 setFilteredRows(data);
             } catch (error) {
-                console.error('Failed to fetch leaves:', error);
+                console.error("Failed to fetch leaves:", error);
             }
         };
 
@@ -41,7 +52,7 @@ const Leaves = () => {
         setSearch(value);
         const filtered = rows.filter(
             (row) =>
-                row.employee_name.toLowerCase().includes(value) ||
+                row.user_id.toLowerCase().includes(value) ||
                 row.supervisor.toLowerCase().includes(value) ||
                 row.status.toLowerCase().includes(value) ||
                 row.reason_type.toLowerCase().includes(value) ||
@@ -58,13 +69,12 @@ const Leaves = () => {
             renderCell: (params) =>
                 params.api.getAllRowIds().indexOf(params.id) + 1,
         },
-        { field: 'employee_name', headerName: 'Employee Name', flex: 1 },
-        { field: 'supervisor', headerName: 'Supervisor/Manager', flex: 1 },
+        { field: 'user_id', headerName: 'User id', flex: 1 },
+        { field: 'leave_type', headerName: 'Leave type', flex: 1 },
+        { field: 'reason', headerName: 'Reason', flex: 1.5 },
+        { field: 'start_date', headerName: 'Requested Date', flex: 1.5 },
+        { field: 'created_at', headerName: 'Current Date', flex: 1 },
         { field: 'status', headerName: 'Status', flex: 1 },
-        { field: 'requested_date', headerName: 'Requested Date/Time', flex: 1.5 },
-        { field: 'reason_type', headerName: 'Reason Type', flex: 1 },
-        { field: 'reason_details', headerName: 'Reason Details', flex: 1.5 },
-        { field: 'current_date', headerName: 'Current Date', flex: 1 },
         {
             field: 'actions',
             headerName: 'Actions',
@@ -95,11 +105,11 @@ const Leaves = () => {
                     py: 2,
                     position: "absolute",
                     top: 0,
-                    left: "240px",        
-                    right: 0,              
-                    minHeight: "100vh",  
+                    left: "240px",
+                    right: 0,
+                    minHeight: "100vh",
                 }}
-                >
+            >
                 <Box
                     display="flex"
                     justifyContent="space-between"
@@ -137,8 +147,8 @@ const Leaves = () => {
                         <Button
                             variant="contained"
                             onClick={() =>
-                                (window.location.href =
-                                    "/leaves/new")
+                            (window.location.href =
+                                "/leaves/new")
                             }
                             sx={{
                                 backgroundColor: "#003f8a",

@@ -98,6 +98,7 @@ const baseSections = [
 			{ label: "Individuals", path: "/individuals" },
 			{ label: "Sisters", path: "/sisters" },
 			{ label: "Influencers", path: "/influencers" },
+			{ label: "Leaves", path: "/leaves" },
 		],
 	},
 	{

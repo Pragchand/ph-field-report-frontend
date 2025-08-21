@@ -18,37 +18,24 @@ import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 
 interface LeaveFormData {
-    employee_name: string;
     leave_type: string;
     start_date: string;
     end_date: string;
     reason: string;
-    attachment: string;
 }
 
 const NewLeave = () => {
     const navigate = useNavigate();
     const [formData, setFormData] = useState<LeaveFormData>({
-        employee_name: "",
         leave_type: "",
         start_date: "",
         end_date: "",
         reason: "",
-        attachment: "",
     });
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
         setFormData((prev) => ({ ...prev, [name]: value }));
-    };
-
-    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        if (e.target.files && e.target.files[0]) {
-            setFormData((prev) => ({
-                ...prev,
-                avatar_url: e.target.files![0].name,
-            }));
-        }
     };
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -62,25 +49,23 @@ const NewLeave = () => {
             }
 
             const form = new FormData();
-            form.append("employee_name", formData.employee_name);
             form.append("leave_type", formData.leave_type);
             form.append("start_date", formData.start_date);
             form.append("end_date", formData.end_date);
             form.append("reason", formData.reason);
-            const fileInput = document.querySelector<HTMLInputElement>(
-                'input[name="attachment"]'
-            );
-            if (fileInput?.files?.[0]) {
-                form.append("attachment", fileInput.files[0]);
-            }
 
             await axios.post(
                 `${import.meta.env.VITE_API_URL}/api/leaves/add`,
-                form,
+                {
+                    leave_type: formData.leave_type,
+                    start_date: formData.start_date,
+                    end_date: formData.end_date,
+                    reason: formData.reason,
+                },
                 {
                     headers: {
                         Authorization: `Bearer ${token}`,
-                        "Content-Type": "multipart/form-data",
+                        "Content-Type": "application/json",
                     },
                 }
             );
@@ -135,17 +120,6 @@ const NewLeave = () => {
                             <Grid container spacing={3}>
                                 <Grid size={{ xs: 12, sm: 6 }}>
                                     <TextField
-                                        fullWidth
-                                        label="Employee Name"
-                                        name="employee_name"
-                                        value={formData.employee_name}
-                                        onChange={handleChange}
-                                        required
-                                    />
-                                </Grid>
-
-                                <Grid size={{ xs: 12, sm: 6 }}>
-                                     <TextField
                                         select
                                         fullWidth
                                         label="Leave Type"
@@ -161,7 +135,7 @@ const NewLeave = () => {
                                 </Grid>
 
                                 <Grid size={{ xs: 12, sm: 6 }}>
-                                   <DatePicker
+                                    <DatePicker
                                         label="Start Date"
                                         value={
                                             formData.start_date
@@ -173,8 +147,8 @@ const NewLeave = () => {
                                                 ...prev,
                                                 start_date: newValue
                                                     ? newValue
-                                                          .toISOString()
-                                                          .split("T")[0]
+                                                        .toISOString()
+                                                        .split("T")[0]
                                                     : "",
                                             }))
                                         }
@@ -184,7 +158,7 @@ const NewLeave = () => {
                                     />
                                 </Grid>
                                 <Grid size={{ xs: 12, sm: 6 }}>
-                                   <DatePicker
+                                    <DatePicker
                                         label="End Date"
                                         value={
                                             formData.end_date
@@ -196,8 +170,8 @@ const NewLeave = () => {
                                                 ...prev,
                                                 end_date: newValue
                                                     ? newValue
-                                                          .toISOString()
-                                                          .split("T")[0]
+                                                        .toISOString()
+                                                        .split("T")[0]
                                                     : "",
                                             }))
                                         }
@@ -216,25 +190,6 @@ const NewLeave = () => {
                                         rows={3}
                                         value={formData.reason}
                                         onChange={handleChange}
-                                    />
-                                </Grid>
-
-                                <Grid size={{ xs: 12, sm: 6 }}>
-                                    <TextField
-                                        fullWidth
-                                        name="attachment"
-                                        type="file"
-                                        onChange={handleFileChange}
-                                    />
-                                </Grid>
-                                <Grid size={{ xs: 12, sm: 6 }}>
-                                    <TextField
-                                        fullWidth
-                                        label="Venue / Masjid Name"
-                                        name="venue"
-                                        value={formData.venue}
-                                        onChange={handleChange}
-                                        required
                                     />
                                 </Grid>
                             </Grid>
