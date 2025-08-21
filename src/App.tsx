@@ -69,6 +69,8 @@ import NewSolicitSponsorship from "./pages/fundraising/NewSolicitSponsorship";
 import Layout from "./layout/Layout";
 import Partners from "./pages/partners/Partners";
 import NewPartner from "./pages/partners/NewPartner";
+import Leaves from "./pages/leaves/Leaves"
+import NewLeave from "./pages/leaves/NewLeave"
 
 export default function App() {
 	return (
@@ -652,6 +654,22 @@ export default function App() {
 						element={
 							<ProtectedRoute>
 								<NewTeam />
+							</ProtectedRoute>
+						}
+					/>
+					<Route
+						path="/leaves"
+						element={
+							<ProtectedRoute>
+								<Leaves />
+							</ProtectedRoute>
+						}
+					/>
+					<Route
+						path="/leaves/new"
+						element={
+							<ProtectedRoute>
+								<NewLeave />
 							</ProtectedRoute>
 						}
 					/>
