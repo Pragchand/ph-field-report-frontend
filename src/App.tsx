@@ -69,8 +69,8 @@ import NewSolicitSponsorship from "./pages/fundraising/NewSolicitSponsorship";
 import Layout from "./layout/Layout";
 import Partners from "./pages/partners/Partners";
 import NewPartner from "./pages/partners/NewPartner";
-import Leaves from "./pages/leaves/Leaves"
-import NewLeave from "./pages/leaves/NewLeave"
+import Leaves from "./pages/leaves/Leaves";
+import NewLeave from "./pages/leaves/NewLeave";
 
 export default function App() {
 	return (

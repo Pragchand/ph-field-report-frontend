@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import {
 	Box,
@@ -8,67 +8,189 @@ import {
 	MenuItem,
 	Button,
 	Typography,
+	Checkbox,
+	FormControlLabel,
 } from "@mui/material";
 import Sidebar from "../../layout/Sidebar";
 import toast from "react-hot-toast";
 import axios from "axios";
 import { AUTH_TOKEN_KEY } from "../../constants/storageKeys";
 
-interface DonationBoxData {
-	box_location: string;
-	date: string; // Should be date and date picker
-	contact_person: string;
-	contact: string;
-	assigned_to: string;
+interface MonthlySchedule {
+	month_name: string;
+	planned_value: number;
 }
+
+interface DonationBoxData {
+	region_id: number | null;
+	num_events_or_people: number;
+	expected_amount_per_unit: number;
+	total_expected_amount: number;
+	notes: string;
+	manager_id: number | null;
+	monthly_schedule: MonthlySchedule[];
+}
+
+const months = [
+	"Jan",
+	"Feb",
+	"Mar",
+	"April",
+	"May",
+	"June",
+	"July",
+	"Aug",
+	"Sept",
+	"Oct",
+	"Nov",
+	"Dec",
+];
 
 const NewDonationBox = () => {
 	const navigate = useNavigate();
+	const [managers, setManagers] = useState([]);
+	const [regions, setRegions] = useState([]);
 
 	const [formData, setFormData] = useState<DonationBoxData>({
-		box_location: "",
-		date: "",
-		contact_person: "",
-		contact: "",
-		assigned_to: "",
+		region_id: null,
+		num_events_or_people: 0,
+		expected_amount_per_unit: 0,
+		total_expected_amount: 0,
+		notes: "",
+		manager_id: null,
+		monthly_schedule: [],
 	});
 
-	const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+	const [selectedMonths, setSelectedMonths] = useState<string[]>([]);
+
+	useEffect(() => {
+		const fetchDropdownData = async () => {
+			try {
+				const token = localStorage.getItem(AUTH_TOKEN_KEY);
+				if (!token) {
+					localStorage.clear();
+					window.location.href = "/";
+					return;
+				}
+
+				const regionsResponse = await axios.get(
+					`${import.meta.env.VITE_API_URL}/api/regions`,
+					{ headers: { Authorization: `Bearer ${token}` } }
+				);
+				setRegions(regionsResponse.data);
+
+				const managersResponse = await axios.get(
+					`${import.meta.env.VITE_API_URL}/api/users/managers`,
+					{ headers: { Authorization: `Bearer ${token}` } }
+				);
+				setManagers(managersResponse.data);
+			} catch (error) {
+				console.error("Failed to fetch data:", error);
+				toast.error("Failed to load form data.");
+			}
+		};
+		fetchDropdownData();
+	}, []);
+
+	useEffect(() => {
+		const totalBoxes = formData.monthly_schedule.reduce(
+			(sum, month) => sum + month.planned_value,
+			0
+		);
+		const totalAmount = totalBoxes * formData.expected_amount_per_unit;
+
+		setFormData((prev) => ({
+			...prev,
+			num_events_or_people: totalBoxes,
+			total_expected_amount: totalAmount,
+		}));
+	}, [formData.monthly_schedule, formData.expected_amount_per_unit]);
+
+	const handleMonthCheckboxChange = (
+		e: React.ChangeEvent<HTMLInputElement>
+	) => {
+		const month = e.target.name;
+		if (e.target.checked) {
+			setSelectedMonths((prev) => [...prev, month]);
+			setFormData((prev) => ({
+				...prev,
+				monthly_schedule: [
+					...prev.monthly_schedule,
+					{ month_name: month, planned_value: 0 },
+				],
+			}));
+		} else {
+			setSelectedMonths((prev) => prev.filter((m) => m !== month));
+			setFormData((prev) => ({
+				...prev,
+				monthly_schedule: prev.monthly_schedule.filter(
+					(m) => m.month_name !== month
+				),
+			}));
+		}
+	};
+
+	const handleMainChange = (e: React.ChangeEvent<HTMLInputElement>) => {
 		const { name, value } = e.target;
-		setFormData((prev) => ({ ...prev, [name]: value }));
+		setFormData((prev) => ({
+			...prev,
+			[name]: name === "expected_amount_per_unit" ? Number(value) : value,
+		}));
+	};
+
+	const handleManagerChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+		const { value } = e.target;
+		setFormData((prev) => ({ ...prev, manager_id: Number(value) }));
+	};
+
+	const handleRegionChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+		const { value } = e.target;
+		setFormData((prev) => ({ ...prev, region_id: Number(value) }));
+	};
+
+	const handleMonthlyChange = (
+		e: React.ChangeEvent<HTMLInputElement>,
+		monthName: string
+	) => {
+		const value = parseInt(e.target.value) || 0;
+		setFormData((prev) => ({
+			...prev,
+			monthly_schedule: prev.monthly_schedule.map((month) =>
+				month.month_name === monthName
+					? { ...month, planned_value: value }
+					: month
+			),
+		}));
 	};
 
 	const handleSubmit = async (e: React.FormEvent) => {
 		e.preventDefault();
-
 		try {
 			const token = localStorage.getItem(AUTH_TOKEN_KEY);
 			if (!token) {
 				localStorage.clear();
 				window.location.href = "/";
+				return;
 			}
 
-			const form = new FormData();
-
-			form.append("masjid_name", formData.box_location);
-			form.append("date", formData.date);
-			form.append("contact_person", formData.contact_person);
-			form.append("contact", formData.contact);
-			form.append("assigned_to", formData.assigned_to);
+			const payload = {
+				...formData,
+				event_type_name: "Donation Box",
+				event_details: {},
+			};
 
 			await axios.post(
-				`${
-					import.meta.env.VITE_API_URL
-				}/api/fundraising/donations/boxes`,
-				form,
+				`${import.meta.env.VITE_API_URL}/api/events/boxes`,
+				payload,
 				{
 					headers: {
 						Authorization: `Bearer ${token}`,
+						"Content-Type": "application/json",
 					},
 				}
 			);
 
-			toast.success("Donation box created successfully!");
+			toast.success("Donation box event created successfully!");
 			navigate("/fundraising/donations/boxes");
 		} catch (error: any) {
 			console.error(error);
@@ -81,93 +203,172 @@ const NewDonationBox = () => {
 	};
 
 	return (
-		<Box sx={{ minHeight: "100vh", bgcolor: "#f5f5f5", display: "flex" }}>
+		<Box
+			sx={{
+				minHeight: "100vh",
+				bgcolor: "#f5f5f5",
+				display: "flex",
+			}}
+		>
 			<Sidebar />
-
 			<Box
 				sx={{
-					position: "fixed",
-					top: "50%",
-					left: "57%",
-					transform: "translate(-50%, -50%)",
 					bgcolor: "#f5f5f5",
-					width: "83%",
+					position: "absolute",
+					top: 0,
+					right: 0,
+					left: "260px",
 					minHeight: "100vh",
-					px: 2,
+					p: 2,
 				}}
 			>
-				<Typography
-					variant="h4"
-					gutterBottom
-					sx={{ mb: 1, mt: 4, ml: 22, color: "black" }}
-				>
-					New Donation Box
+				<Typography variant="h4" gutterBottom sx={{ mb: 2, mt: 4 }}>
+					New Donation Box Event
 				</Typography>
 				<Paper
 					elevation={4}
-					sx={{ p: 4, borderRadius: 4, width: 800, margin: "auto" }}
+					sx={{ p: 4, borderRadius: 4, width: 800, m: 4 }}
 				>
 					<form onSubmit={handleSubmit}>
 						<Grid container spacing={4}>
 							<Grid size={{ xs: 12, sm: 6 }}>
 								<TextField
+									select
 									fullWidth
-									label="Box Location"
-									name="box_location"
-									value={formData.box_location}
-									onChange={handleChange}
+									label="Select Region"
+									name="region_id"
+									value={formData.region_id || ""}
+									onChange={handleRegionChange}
 									required
-								/>
-							</Grid>
-
-							<Grid size={{ xs: 12, sm: 6 }}>
-								<TextField
-									fullWidth
-									label="Date"
-									name="date"
-									value={formData.date}
-									onChange={handleChange}
-									required
-								/>
-							</Grid>
-
-							<Grid size={{ xs: 12, sm: 6 }}>
-								<TextField
-									fullWidth
-									label="Contact Person"
-									name="contact_person"
-									value={formData.contact_person}
-									onChange={handleChange}
-								/>
-							</Grid>
-
-							<Grid size={{ xs: 12, sm: 6 }}>
-								<TextField
-									fullWidth
-									label="Contact"
-									name="contact"
-									value={formData.contact}
-									onChange={handleChange}
-								/>
+								>
+									{regions.map((region: any) => (
+										<MenuItem
+											key={region.region_id}
+											value={region.region_id}
+										>
+											{region.region_name}
+										</MenuItem>
+									))}
+								</TextField>
 							</Grid>
 							<Grid size={{ xs: 12, sm: 6 }}>
 								<TextField
 									select
 									fullWidth
 									label="Assign To"
-									name="assigned_to"
-									value={formData.assigned_to}
-									onChange={handleChange}
+									name="manager_id"
+									value={formData.manager_id || ""}
+									onChange={handleManagerChange}
 									required
 								>
-									<MenuItem value="northeast">
-										Choose Volunteer
-									</MenuItem>
+									{managers.map((manager: any) => (
+										<MenuItem
+											key={manager.id}
+											value={manager.id}
+										>
+											{manager.name}{" "}
+										</MenuItem>
+									))}
 								</TextField>
 							</Grid>
+							<Grid size={{ xs: 12, sm: 6 }}>
+								<TextField
+									fullWidth
+									label="Number of Boxes"
+									name="num_events_or_people"
+									type="number"
+									value={formData.num_events_or_people}
+									slotProps={{
+										input: {
+											readOnly: true,
+										}
+									}}
+								/>
+							</Grid>
+							<Grid size={{ xs: 12, sm: 6 }}>
+								<TextField
+									fullWidth
+									label="Expected Amount per Box"
+									name="expected_amount_per_unit"
+									type="number"
+									value={formData.expected_amount_per_unit}
+									onChange={handleMainChange}
+									required
+								/>
+							</Grid>
+							<Grid size={{ xs: 12, sm: 6 }}>
+								<TextField
+									fullWidth
+									label="Total Expected Amount"
+									name="total_expected_amount"
+									type="number"
+									value={formData.total_expected_amount}
+									slotProps={{
+										input: {
+											readOnly: true,
+										},
+									}}
+								/>
+							</Grid>
+							<Grid size={12}>
+								<Typography variant="h6" gutterBottom>
+									Schedule
+								</Typography>
+								<Grid container spacing={2}>
+									{months.map((month) => (
+										<Grid size={2} key={month}>
+											<FormControlLabel
+												control={
+													<Checkbox
+														checked={selectedMonths.includes(
+															month
+														)}
+														onChange={
+															handleMonthCheckboxChange
+														}
+														name={month}
+													/>
+												}
+												label={month}
+											/>
+											{selectedMonths.includes(month) && (
+												<TextField
+													fullWidth
+													label="Value"
+													type="number"
+													value={
+														formData.monthly_schedule.find(
+															(m) =>
+																m.month_name ===
+																month
+														)?.planned_value ?? ""
+													}
+													onChange={(e) =>
+														handleMonthlyChange(
+															e as React.ChangeEvent<HTMLInputElement>,
+															month
+														)
+													}
+												/>
+											)}
+										</Grid>
+									))}
+								</Grid>
+							</Grid>
+							<Grid size={12}>
+								<TextField
+									fullWidth
+									label="Notes"
+									name="notes"
+									multiline
+									rows={4}
+									value={formData.notes}
+									onChange={handleMainChange}
+								/>
+							</Grid>
 						</Grid>
-						<Grid
-							size={12}
+
+						<Box
 							sx={{
 								display: "flex",
 								justifyContent: "flex-end",
@@ -208,9 +409,9 @@ const NewDonationBox = () => {
 									},
 								}}
 							>
-								Create Donation Box
+								Create Event
 							</Button>
-						</Grid>
+						</Box>
 					</form>
 				</Paper>
 			</Box>

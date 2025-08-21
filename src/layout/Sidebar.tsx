@@ -69,23 +69,18 @@ const baseSections = [
 		],
 	},
 	{
-		// title: "Online Fundraising",
 		items: [{ label: "Donations", path: "/fundraising/online/donations" }],
 	},
 	{
-		// title: "Sermons",
 		items: [{ label: "Sermons", path: "/sermons" }],
 	},
 	{
-		// title: "Reports",
 		items: [{ label: "Reports", path: "/reports" }],
 	},
 	{
-		// title: "Users",
 		items: [],
 	},
 	{
-		// title: "Donors",
 		items: [{ label: "Donors", path: "/donors" }],
 	},
 	{
@@ -98,8 +93,10 @@ const baseSections = [
 			{ label: "Individuals", path: "/individuals" },
 			{ label: "Sisters", path: "/sisters" },
 			{ label: "Influencers", path: "/influencers" },
-			{ label: "Leaves", path: "/leaves" },
 		],
+	},
+	{
+		items: [{ label: "Leaves", path: "/leaves" }],
 	},
 	{
 		title: "Roles",
