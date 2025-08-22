@@ -90,7 +90,7 @@ const Leaves = () => {
     };
 
 
-    const handleReject = async (id: number, reason: string) => {
+    const handleReject = async (id: number, reject_reason: string) => {
         try {
             const token = localStorage.getItem("AUTH_TOKEN");
             const response = await fetch(`${import.meta.env.VITE_API_URL}/api/leaves/approve/${id}`, {
@@ -99,7 +99,7 @@ const Leaves = () => {
                     "Authorization": `Bearer ${token}`,
                     "Content-Type": "application/json"
                 },
-                body: JSON.stringify({ status: "reject", reason })
+                body: JSON.stringify({ status: "reject", reject_reason: reject_reason })
             });
 
             if (!response.ok) throw new Error("Failed to reject leave");

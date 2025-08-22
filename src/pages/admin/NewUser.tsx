@@ -1,4 +1,4 @@
-import { useState, useEffect  } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import {
 	Box,
@@ -18,82 +18,93 @@ interface UserFormData {
 	name: string;
 	email: string;
 	role: string;
-	managerId: string;
-	phone_number: string;
+	phone?: string;
 	password: string;
 	description: string;
 	address: string;
-	region: string;
-	state: string;
+	region: string | number;
+	state: string | number;
 	city: string;
 	area: string;
 	avatar_url: string;
+	managerId?: number;
 }
 
 const NewUser = () => {
 	const navigate = useNavigate();
 	const [managers, setManagers] = useState<any[]>([]);
+	const [regions, setRegions] = useState<any[]>([]);
 	const [states, setStates] = useState<any[]>([]);
 
-	useEffect(() => {
-	const fetchData  = async () => {
-		try {
-		const token = localStorage.getItem(AUTH_TOKEN_KEY);
-		const response = await axios.get(
-			`${import.meta.env.VITE_API_URL}/api/users`,
-			{
-			headers: {
-				Authorization: `Bearer ${token}`,
-			},
-			}
-		);
-		const onlyManagers = response.data.filter((user: any) => user.role === "manager");
-		setManagers(onlyManagers);
-		
-		const statesResponse = await axios.get(
-			`${import.meta.env.VITE_API_URL}/api/states/list`,
-			{
-			headers: { Authorization: `Bearer ${token}` },
-			}
-		);
-		setStates(statesResponse.data);
-
-		} catch (error) {
-		console.error("Failed to fetch managers", error);
-		}
-	};
-
-	fetchData ();
-	}, []);
-
 	const [formData, setFormData] = useState<UserFormData>({
-		name: "John Doee",
-		email: "john.doe@example.com",
+		name: "",
+		email: "",
 		role: "",
-		managerId: "",
-		phone_number: "+1 555-123-4568",
+		phone: "",
 		password: "123456",
-		description: "Handles assigned tasks and project work.",
-		address: "790 Employee Blvd",
+		description: "",
+		address: "",
 		region: "",
 		state: "",
-		city: "Huntsville",
-		area: "Manhattan",
+		city: "",
+		area: "",
 		avatar_url: "",
 	});
 
+	useEffect(() => {
+		const fetchData = async () => {
+			try {
+				const token = localStorage.getItem(AUTH_TOKEN_KEY);
+
+				const response = await axios.get(
+					`${import.meta.env.VITE_API_URL}/api/users`,
+					{ headers: { Authorization: `Bearer ${token}` } }
+				);
+				setManagers(
+					response.data.filter((u: any) => u.role === "manager")
+				);
+
+				const regionsResponse = await axios.get(
+					`${import.meta.env.VITE_API_URL}/api/regions`,
+					{ headers: { Authorization: `Bearer ${token}` } }
+				);
+				setRegions(regionsResponse.data);
+			} catch (error) {
+				console.error("Failed to fetch managers/regions", error);
+			}
+		};
+
+		fetchData();
+	}, []);
+
+	useEffect(() => {
+		if (formData.region) {
+			const selectedRegion = regions.find(
+				(r) => r.region_id === Number(formData.region)
+			);
+			if (selectedRegion) {
+				setStates(selectedRegion.states || []);
+			}
+		} else {
+			setStates([]);
+		}
+	}, [formData.region, regions]);
+
 	const handleChange = (
-		e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | { name?: string; value: unknown }>
+		e: React.ChangeEvent<
+			| HTMLInputElement
+			| HTMLTextAreaElement
+			| { name?: string; value: unknown }
+		>
 	) => {
 		const { name, value } = e.target;
 		if (!name) return;
 
 		setFormData((prev) => ({
 			...prev,
-			[name]: name === "state" ? Number(value) : value as string,
+			[name]: value,
 		}));
 	};
-
 
 	const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
 		if (e.target.files && e.target.files[0]) {
@@ -108,26 +119,24 @@ const NewUser = () => {
 		e.preventDefault();
 
 		try {
-			// console.log("➡️ Raw formData (state se):", formData);
 			const token = localStorage.getItem(AUTH_TOKEN_KEY);
 			if (!token) {
 				toast.error("Token not found.");
 				return;
 			}
 
+			if (
+				["manager", "employee", "volunteer"].includes(formData.role) &&
+				!formData.region
+			) {
+				toast.error("Region is required for this role.");
+				return;
+			}
+
 			const form = new FormData();
-			form.append("name", formData.name);
-			form.append("email", formData.email);
-			form.append("role", formData.role);
-			form.append("manager_id", String(formData.managerId));
-			form.append("password", formData.password);
-			form.append("description", formData.description);
-			form.append("phone_number", formData.phone_number || "");
-			form.append("address", formData.address);
-			form.append("region", formData.region);
-			form.append("state", String(formData.state));
-			form.append("city", formData.city);
-			form.append("area", formData.area);
+			Object.entries(formData).forEach(([key, value]) => {
+				if (value) form.append(key, String(value));
+			});
 
 			const fileInput = document.querySelector<HTMLInputElement>(
 				'input[name="profile"]'
@@ -135,11 +144,9 @@ const NewUser = () => {
 			if (fileInput?.files?.[0]) {
 				form.append("avatar_url", fileInput.files[0]);
 			}
-			for (const pair of form.entries()) {
-				console.log(pair[0], ":", pair[1]);
-				}
+
 			await axios.post(
-				`${import.meta.env.VITE_API_URL}/api/users/add`,
+				`${import.meta.env.VITE_API_URL}/api/users`,
 				form,
 				{
 					headers: {
@@ -233,31 +240,86 @@ const NewUser = () => {
 									</MenuItem>
 								</TextField>
 							</Grid>
-							{(formData.role === "employee" || formData.role === "volunteer") && (
-							<Grid size={{ xs: 12, sm: 6 }}>
-								<TextField
-								select
-								fullWidth
-								label="Manager"
-								name="managerId"
-								value={(formData as any).managerId || ""}
-								onChange={handleChange}
-								required
-								>
-								{managers.map((manager) => (
-									<MenuItem key={manager.id} value={manager.id}>
-									{manager.name}
-									</MenuItem>
-								))}
-								</TextField>
-							</Grid>
+							{(formData.role === "employee" ||
+								formData.role === "volunteer") && (
+								<Grid size={{ xs: 12, sm: 6 }}>
+									<TextField
+										select
+										fullWidth
+										label="Manager"
+										name="managerId"
+										value={formData.managerId || ""}
+										onChange={handleChange}
+										required
+									>
+										{managers.map((m) => (
+											<MenuItem key={m.id} value={m.id}>
+												{m.name}
+											</MenuItem>
+										))}
+									</TextField>
+								</Grid>
 							)}
+
+							{formData.role !== "admin" && (
+								<Grid size={{ xs: 12, sm: 6 }}>
+									<TextField
+										select
+										fullWidth
+										label="Region"
+										name="region"
+										value={formData.region}
+										onChange={handleChange}
+										required
+									>
+										<MenuItem value="">
+											Select Region
+										</MenuItem>
+										{regions.map((r) => (
+											<MenuItem
+												key={r.region_id}
+												value={r.region_id}
+											>
+												{r.region_name}
+											</MenuItem>
+										))}
+									</TextField>
+								</Grid>
+							)}
+
+							{formData.role !== "admin" && (
+								<Grid size={{ xs: 12, sm: 6 }}>
+									<TextField
+										select
+										fullWidth
+										label="State"
+										name="state"
+										value={formData.state}
+										onChange={handleChange}
+										required
+										disabled={!formData.region}
+									>
+										<MenuItem value="">
+											Select State
+										</MenuItem>
+										{states.map((s) => (
+											<MenuItem
+												key={s.state_id}
+												value={s.state_id}
+											>
+												{s.state_name}
+											</MenuItem>
+										))}
+									</TextField>
+								</Grid>
+							)}
+
 							<Grid size={{ xs: 12, sm: 6 }}>
 								<TextField
 									fullWidth
 									label="Phone Number"
-									name="phone_number"
-									value={formData.phone_number}
+									name="phone"
+									value={formData.phone}
 									onChange={handleChange}
 								/>
 							</Grid>
@@ -285,42 +347,6 @@ const NewUser = () => {
 									onChange={handleChange}
 									required
 								/>
-							</Grid>
-							<Grid size={{ xs: 12, sm: 6 }}>
-								<TextField
-									select
-									fullWidth
-									label="Region"
-									name="region"
-									value={formData.region}
-									onChange={handleChange}
-									required
-								>
-									<MenuItem value="northeast">
-										Northeast
-									</MenuItem>
-									<MenuItem value="midwest">Midwest</MenuItem>
-									<MenuItem value="south">South</MenuItem>
-									<MenuItem value="west">West</MenuItem>
-								</TextField>
-							</Grid>
-							<Grid size={{ xs: 12, sm: 6 }}>
-								<TextField
-									select
-									fullWidth
-									label="State"
-									name="state"
-									value={formData.state}
-									onChange={handleChange}
-									required
-								>
-									<MenuItem value="">Select State</MenuItem>
-									{states.map((state) => (
-									<MenuItem key={state.id} value={state.state_id} sx={{ color: "black" }}>
-										{state.state_name}
-									</MenuItem>
-									))}
-								</TextField>
 							</Grid>
 							<Grid size={{ xs: 12, sm: 6 }}>
 								<TextField
