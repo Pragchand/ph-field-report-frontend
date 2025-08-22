@@ -119,7 +119,7 @@ const Leaves = () => {
             renderCell: (params) =>
                 params.api.getAllRowIds().indexOf(params.id) + 1,
         },
-        { field: 'user_id', headerName: 'User id', flex: 1 },
+        { field: 'user_name', headerName: 'User Name', flex: 1 },
         { field: 'leave_type', headerName: 'Leave type', flex: 1 },
         { field: 'reason', headerName: 'Reason', flex: 1.5 },
         { field: 'reject_reason', headerName: 'Reject Reason', flex: 1.5 },
