@@ -66,6 +66,7 @@ const Users = () => {
         { field: 'phone_number', headerName: 'Phone', flex: 1 },
         { field: 'region', headerName: 'Region', flex: 1 },
         { field: 'city', headerName: 'City', flex: 1 },
+        { field: 'area', headerName: 'Area', flex: 1 },
         {
             field: 'actions',
             headerName: 'Actions',

@@ -18,7 +18,7 @@ interface UserFormData {
 	name: string;
 	email: string;
 	role: string;
-	phone?: string;
+	phone_number: string;
 	password: string;
 	description: string;
 	address: string;
@@ -40,7 +40,7 @@ const NewUser = () => {
 		name: "",
 		email: "",
 		role: "",
-		phone: "",
+		phone_number: "",
 		password: "123456",
 		description: "",
 		address: "",
@@ -90,6 +90,18 @@ const NewUser = () => {
 		}
 	}, [formData.region, regions]);
 
+	const handleManagerChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+		const managerId = Number(e.target.value);
+		const selectedManager = managers.find((m) => m.id === managerId);
+
+		setFormData((prev) => ({
+			...prev,
+			managerId,
+			region: selectedManager?.region || "",
+			state: selectedManager?.state || "",
+		}));
+	};
+
 	const handleChange = (
 		e: React.ChangeEvent<
 			| HTMLInputElement
@@ -135,8 +147,21 @@ const NewUser = () => {
 
 			const form = new FormData();
 			Object.entries(formData).forEach(([key, value]) => {
-				if (value) form.append(key, String(value));
-			});
+			if (value !== undefined && value !== null && value !== "") {
+				if (key === "managerId") {
+					if (
+						formData.role === "employee" ||
+						formData.role === "volunteer"
+					) {
+						form.append("manager_id", String(value));
+					} else {
+						form.append("manager_id", "");
+					}
+				} else {
+					form.append(key, String(value));
+				}
+			}
+		});
 
 			const fileInput = document.querySelector<HTMLInputElement>(
 				'input[name="profile"]'
@@ -249,7 +274,7 @@ const NewUser = () => {
 										label="Manager"
 										name="managerId"
 										value={formData.managerId || ""}
-										onChange={handleChange}
+										onChange={handleManagerChange}
 										required
 									>
 										{managers.map((m) => (
@@ -271,6 +296,7 @@ const NewUser = () => {
 										value={formData.region}
 										onChange={handleChange}
 										required
+										disabled={formData.role === "employee" || formData.role === "volunteer"}
 									>
 										<MenuItem value="">
 											Select Region
@@ -297,7 +323,7 @@ const NewUser = () => {
 										value={formData.state}
 										onChange={handleChange}
 										required
-										disabled={!formData.region}
+										disabled={formData.role === "employee" || formData.role === "volunteer"}
 									>
 										<MenuItem value="">
 											Select State
@@ -318,8 +344,8 @@ const NewUser = () => {
 								<TextField
 									fullWidth
 									label="Phone Number"
-									name="phone"
-									value={formData.phone}
+									name="phone_number"
+									value={formData.phone_number}
 									onChange={handleChange}
 								/>
 							</Grid>
