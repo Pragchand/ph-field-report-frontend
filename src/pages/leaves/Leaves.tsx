@@ -12,6 +12,7 @@ interface Leaves {
     status: string;
     requested_date: string;
     reason_type: string;
+    reject_reason: string;
     reason_details: string;
     current_date: string;
 }
@@ -68,45 +69,46 @@ const Leaves = () => {
         setFilteredRows(filtered);
     };
     const handleApprove = async (id: number) => {
-    try {
-        const token = localStorage.getItem("AUTH_TOKEN");
-        const response = await fetch(`${import.meta.env.VITE_API_URL}/api/leaves/${id}/approve`, {
-        method: "PUT",
-        headers: {
-            "Authorization": `Bearer ${token}`,
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify({ status: "approved" })
-        });
+        try {
+            const token = localStorage.getItem("AUTH_TOKEN");
+            const response = await fetch(`${import.meta.env.VITE_API_URL}/api/leaves/approve/${id}`, {
+                method: "PUT",
+                headers: {
+                    "Authorization": `Bearer ${token}`,
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ status: "approved" })
+            });
 
-        if (!response.ok) throw new Error("Failed to approve leave");
+            if (!response.ok) throw new Error("Failed to approve leave");
 
-        setRows((prev) => prev.map((row) => row.id === id ? { ...row, status: "approved" } : row));
-        setFilteredRows((prev) => prev.map((row) => row.id === id ? { ...row, status: "approved" } : row));
-    } catch (error) {
-        console.error(error);
-    }
+            setRows((prev) => prev.map((row) => row.id === id ? { ...row, status: "approved" } : row));
+            setFilteredRows((prev) => prev.map((row) => row.id === id ? { ...row, status: "approved" } : row));
+        } catch (error) {
+            console.error(error);
+        }
     };
 
+
     const handleReject = async (id: number, reason: string) => {
-    try {
-        const token = localStorage.getItem("AUTH_TOKEN");
-        const response = await fetch(`${import.meta.env.VITE_API_URL}/api/leaves/${id}/reject`, {
-        method: "PUT",
-        headers: {
-            "Authorization": `Bearer ${token}`,
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify({ status: "rejected", reason })
-        });
+        try {
+            const token = localStorage.getItem("AUTH_TOKEN");
+            const response = await fetch(`${import.meta.env.VITE_API_URL}/api/leaves/approve/${id}`, {
+                method: "PUT",
+                headers: {
+                    "Authorization": `Bearer ${token}`,
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ status: "reject", reason })
+            });
 
-        if (!response.ok) throw new Error("Failed to reject leave");
+            if (!response.ok) throw new Error("Failed to reject leave");
 
-        setRows((prev) => prev.map((row) => row.id === id ? { ...row, status: "rejected" } : row));
-        setFilteredRows((prev) => prev.map((row) => row.id === id ? { ...row, status: "rejected" } : row));
-    } catch (error) {
-        console.error(error);
-    }
+            setRows((prev) => prev.map((row) => row.id === id ? { ...row, status: "reject" } : row));
+            setFilteredRows((prev) => prev.map((row) => row.id === id ? { ...row, status: "reject" } : row));
+        } catch (error) {
+            console.error(error);
+        }
     };
 
     const columns: GridColDef[] = [
@@ -120,6 +122,7 @@ const Leaves = () => {
         { field: 'user_id', headerName: 'User id', flex: 1 },
         { field: 'leave_type', headerName: 'Leave type', flex: 1 },
         { field: 'reason', headerName: 'Reason', flex: 1.5 },
+        { field: 'reject_reason', headerName: 'Reject Reason', flex: 1.5 },
         { field: 'start_date', headerName: 'Requested Date', flex: 1.5 },
         { field: 'created_at', headerName: 'Current Date', flex: 1 },
         { field: 'status', headerName: 'Status', flex: 1 },
@@ -130,7 +133,7 @@ const Leaves = () => {
             sortable: false,
             renderCell: (params) => (
                 <Box>
-                    {userRole === "manager" && params.row.status === "pending" ? (
+                    {(userRole === "manager" || userRole === "admin") ? (
         <>
           <IconButton
             size="small"

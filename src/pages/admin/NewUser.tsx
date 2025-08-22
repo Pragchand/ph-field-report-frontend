@@ -18,7 +18,8 @@ interface UserFormData {
 	name: string;
 	email: string;
 	role: string;
-	phone?: string;
+	managerId: string;
+	phone_number: string;
 	password: string;
 	description: string;
 	address: string;
@@ -66,17 +67,18 @@ const NewUser = () => {
 	}, []);
 
 	const [formData, setFormData] = useState<UserFormData>({
-		name: "",
-		email: "",
+		name: "John Doee",
+		email: "john.doe@example.com",
 		role: "",
-		phone: "",
+		managerId: "",
+		phone_number: "+1 555-123-4568",
 		password: "123456",
-		description: "",
-		address: "",
+		description: "Handles assigned tasks and project work.",
+		address: "790 Employee Blvd",
 		region: "",
 		state: "",
-		city: "",
-		area: "",
+		city: "Huntsville",
+		area: "Manhattan",
 		avatar_url: "",
 	});
 
@@ -106,6 +108,7 @@ const NewUser = () => {
 		e.preventDefault();
 
 		try {
+			// console.log("➡️ Raw formData (state se):", formData);
 			const token = localStorage.getItem(AUTH_TOKEN_KEY);
 			if (!token) {
 				toast.error("Token not found.");
@@ -116,10 +119,10 @@ const NewUser = () => {
 			form.append("name", formData.name);
 			form.append("email", formData.email);
 			form.append("role", formData.role);
-			form.append("managerId", (formData as any).managerId || "");
+			form.append("manager_id", String(formData.managerId));
 			form.append("password", formData.password);
 			form.append("description", formData.description);
-			form.append("phone", formData.phone || "");
+			form.append("phone_number", formData.phone_number || "");
 			form.append("address", formData.address);
 			form.append("region", formData.region);
 			form.append("state", String(formData.state));
@@ -132,9 +135,11 @@ const NewUser = () => {
 			if (fileInput?.files?.[0]) {
 				form.append("avatar_url", fileInput.files[0]);
 			}
-
+			for (const pair of form.entries()) {
+				console.log(pair[0], ":", pair[1]);
+				}
 			await axios.post(
-				`${import.meta.env.VITE_API_URL}/api/users`,
+				`${import.meta.env.VITE_API_URL}/api/users/add`,
 				form,
 				{
 					headers: {
@@ -251,8 +256,8 @@ const NewUser = () => {
 								<TextField
 									fullWidth
 									label="Phone Number"
-									name="phone"
-									value={formData.phone}
+									name="phone_number"
+									value={formData.phone_number}
 									onChange={handleChange}
 								/>
 							</Grid>
