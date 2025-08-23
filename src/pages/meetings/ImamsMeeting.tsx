@@ -1,41 +1,58 @@
 import React, { useEffect, useState } from "react";
+// import { useNavigate } from "react-router-dom";
 import {
 	Box,
 	Typography,
 	Paper,
 	IconButton,
 	InputAdornment,
-	Button,
 	TextField,
+	// Button,
+	Grid,
+	MenuItem,
+	Chip
+	// Menu,
 } from "@mui/material";
 import Sidebar from "../../layout/Sidebar";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
-import SearchIcon from "@mui/icons-material/Search";
-import GroupsIcon from "@mui/icons-material/Groups";
-import EditIcon from "@mui/icons-material/Edit";
+import { AUTH_TOKEN_KEY } from "../../constants/storageKeys";
 
 interface Imam {
 	id: number;
-	name: string;
-	masjid: string;
-	phone: string;
-	email: string;
-	city: string;
-	region: string;
-	meetingDate: string;
-	notes: string;
+	imam_name: string;
+	email_address?: string | null;
+	phone_number?: string | null;
+	region_id?: number | null;
+	status?: boolean;
+	created_at?: string;
 }
 
 const Imams = () => {
+	// const navigate = useNavigate();
 	const [search, setSearch] = useState("");
 	const [rows, setRows] = useState<Imam[]>([]);
 	const [filteredRows, setFilteredRows] = useState<Imam[]>([]);
+	const [statusFilter, setStatusFilter] = useState("");
+	const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+	const [selectedImamId, setSelectedImamId] = useState<number | null>(null);
 
 	useEffect(() => {
 		const fetchImams = async () => {
 			try {
+				const token = localStorage.getItem(AUTH_TOKEN_KEY);
+				if (!token) {
+					localStorage.clear();
+					window.location.href = "/";
+					return;
+				}
 				const response = await fetch(
-					`${import.meta.env.VITE_API_URL}api/meetings/imams`
+					`${import.meta.env.VITE_API_URL}/api/imams`,
+					{
+						headers: {
+							"Content-Type": "application/json",
+							Authorization: `Bearer ${token}`,
+						},
+					}
 				);
 				const data: Imam[] = await response.json();
 				setRows(data);
@@ -48,18 +65,51 @@ const Imams = () => {
 		fetchImams();
 	}, []);
 
+	const handleMenuClick = (
+			event: React.MouseEvent<HTMLElement>,
+			id: number
+		) => {
+			setAnchorEl(event.currentTarget);
+			setSelectedImamId(id);
+		};
+
 	const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
-		const value = e.target.value.toLowerCase();
-		setSearch(value);
-		const filtered = rows.filter(
-			(row) =>
-				row.name.toLowerCase().includes(value) ||
-				row.masjid.toLowerCase().includes(value) ||
-				row.city.toLowerCase().includes(value) ||
-				row.region.toLowerCase().includes(value)
-    );
-		setFilteredRows(filtered);
-	};
+			const value = e.target.value.toLowerCase();
+			setSearch(value);
+			const filtered = rows.filter(
+				(row) =>
+					row.imam_name.toLowerCase().includes(value) ||
+					(row.phone_number ?? "").toLowerCase().includes(value) ||
+					(row.email_address ?? "").toLowerCase().includes(value)
+			);
+			setFilteredRows(filtered);
+		};
+	
+		const handleStatusChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+			const value = event.target.value;
+			setStatusFilter(value);
+	
+			const filtered = rows.filter((row) => {
+				const isMatch =
+					row.imam_name.toLowerCase().includes(search.toLowerCase()) ||
+					(row.email_address ?? "")
+						.toLowerCase()
+						.includes(search.toLowerCase()) ||
+					(row.phone_number ?? "")
+						.toLowerCase()
+						.includes(search.toLowerCase());
+	
+				if (value === "active") {
+					return isMatch && row.status;
+				}
+				if (value === "inactive") {
+					return isMatch && !row.status;
+				}
+				return isMatch;
+			});
+	
+			setFilteredRows(filtered);
+		};
 
 	const columns: GridColDef[] = [
 		{
@@ -69,14 +119,30 @@ const Imams = () => {
 			renderCell: (params) =>
 				params.api.getAllRowIds().indexOf(params.id) + 1,
 		},
-		{ field: "name", headerName: "Name", flex: 1 },
-		{ field: "masjid", headerName: "Masjid", flex: 1 },
-		{ field: "phone", headerName: "Phone", flex: 1 },
-		{ field: "email", headerName: "Email", flex: 1 },
-		{ field: "city", headerName: "City", flex: 1 },
-		{ field: "region", headerName: "Region", flex: 1 },
-		{ field: "meetingDate", headerName: "Meeting Date", flex: 1 },
-		{ field: "notes", headerName: "Notes", flex: 1 },
+		{ field: "imam_name", headerName: "Name", flex: 1 },
+		{ field: "phone_number", headerName: "Phone", flex: 1 },
+		{ field: "email_address", headerName: "Email", flex: 1 },
+		{ field: "region_id", headerName: "Region", flex: 1 },
+		{ field: "created_at", headerName: "Date", flex: 1 },
+		{
+			field: "status",
+			headerName: "Status",
+			flex: 0.8,
+			renderCell: (params) => {
+				const status = params.value;
+				const color = status ? "success" : "error";
+				const label = status ? "Active" : "Inactive";
+
+				return (
+					<Chip
+						label={label}
+						color={color}
+						size="small"
+						sx={{ fontWeight: 600 }}
+					/>
+				);
+			},
+		},,
 		{
 			field: "actions",
 			headerName: "Actions",
@@ -84,9 +150,43 @@ const Imams = () => {
 			sortable: false,
 			renderCell: (params) => (
 				<Box>
-					<IconButton size="small" color="primary">
-						<EditIcon />
+					<IconButton
+						aria-label="more"
+						onClick={(e) => handleMenuClick(e, params.row.id)}
+					>
+						<span className="material-symbols-outlined">more_vert</span>
 					</IconButton>
+					{/* <Menu
+						anchorEl={anchorEl}
+						open={
+							Boolean(anchorEl) &&
+							selectedImamId === params.row.id
+						}
+						onClose={handleMenuClose}
+					>
+						<MenuItem
+							onClick={() => {
+								navigate(`/imams/${params.row.id}`);
+								handleMenuClose();
+							}}
+						>
+							Edit
+						</MenuItem> */}
+						{/* <MenuItem
+							onClick={() => {
+								handleMenuClose();
+							}}
+						>
+							Reach Outs
+						</MenuItem>
+						<MenuItem
+							onClick={() => {
+								handleMenuClose();
+							}}
+						>
+							Meetings
+						</MenuItem> */}
+					{/* </Menu> */}
 				</Box>
 			),
 		},
@@ -112,6 +212,76 @@ const Imams = () => {
 					justifyContent="space-between"
 					alignItems="center"
 					flexWrap="wrap"
+					my={3}
+				>
+					<Typography variant="h5" fontWeight="bold" color="black">
+						Imam Meetings
+					</Typography>
+
+					{/* <Button
+						variant="contained"
+						onClick={() => navigate("/imams/new")}
+						sx={{
+							backgroundColor: "#003f8a",
+							fontWeight: 600,
+							px: 3,
+							py: 1,
+							textTransform: "none",
+							borderRadius: 5,
+							"&:hover": {
+								backgroundColor: "#002e6b",
+							},
+						}}
+					>
+						<Box className="inline-flex items-center justify-center gap-2">
+							<Box className="material-symbols-outlined">add</Box>
+							<Box>New Imam</Box>
+						</Box>
+					</Button> */}
+				</Box>
+				<Grid container spacing={2} mb={4}>
+					<Grid size={8}>
+						<TextField
+							placeholder="Search ..."
+							value={search}
+							onChange={handleSearch}
+							fullWidth
+							size="small"
+							slotProps={{
+								input: {
+									startAdornment: (
+										<InputAdornment position="start">
+											<Box className="material-symbols-outlined">
+												search
+											</Box>
+										</InputAdornment>
+									),
+								},
+							}}
+						/>
+					</Grid>
+					<Grid size={2}>
+						<TextField
+							select
+							id="status"
+							label="Filter by Status"
+							placeholder="Select Status"
+							fullWidth
+							size="small"
+							value={statusFilter}
+							onChange={handleStatusChange}
+						>
+							<MenuItem value="">All</MenuItem>
+							<MenuItem value="active">Active</MenuItem>
+							<MenuItem value="inactive">Inactive</MenuItem>
+						</TextField>
+					</Grid>
+				</Grid>
+				{/* <Box
+					display="flex"
+					justifyContent="space-between"
+					alignItems="center"
+					flexWrap="wrap"
 					rowGap={2}
 					mb={3}
 					mt={4}
@@ -128,7 +298,7 @@ const Imams = () => {
 							fontWeight="bold"
 							color="black"
 						>
-							Imams Meetings
+							Imam Meetings
 						</Typography>
 					</Box>
 
@@ -156,7 +326,7 @@ const Imams = () => {
 							/>
 						</Box>
 					</Box>
-				</Box>
+				</Box> */}
 				<Paper elevation={1} sx={{ height: 530, borderRadius: 2 }}>
 					<DataGrid
 						rows={filteredRows}
