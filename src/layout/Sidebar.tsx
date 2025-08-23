@@ -50,12 +50,12 @@ const baseSections = [
 	{
 		title: "Meetings",
 		items: [
-			{ label: "Imams", path: "/imams/meetings" },
-			{ label: "Partners", path: "/partners/meetings" },
-			{ label: "Volunteers", path: "/volunteers/meetings" },
-			{ label: "Groups", path: "/groups/meetings" },
-			{ label: "Individuals", path: "/individuals/meetings" },
-			{ label: "Workshops", path: "/workshops/meetings" },
+			{ label: "Imams", path: "/meetings/imams" },
+			{ label: "Partners", path: "/meetings/partners" },
+			{ label: "Volunteers", path: "/meetings/volunteers" },
+			{ label: "Groups", path: "/meetings/groups" },
+			{ label: "Individuals", path: "/meetings/individuals" },
+			{ label: "Workshops", path: "/meetings/workshops" },
 		],
 	},
 	{
