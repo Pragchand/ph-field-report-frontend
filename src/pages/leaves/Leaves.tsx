@@ -32,7 +32,7 @@ const Leaves = () => {
         setUserRole(role);
         const fetchLeaves = async () => {
             try {
-                const token = localStorage.getItem("AUTH_USER");
+                const token = localStorage.getItem("AUTH_TOKEN");
                 const response = await fetch(`${import.meta.env.VITE_API_URL}/api/leaves/list`, {
                     headers: {
                         "Authorization": `Bearer ${token}`,
