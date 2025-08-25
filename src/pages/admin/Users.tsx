@@ -1,191 +1,314 @@
-import React, { useEffect, useState } from 'react';
-import { Box, Typography, Paper, IconButton, InputAdornment, Button, TextField } from "@mui/material";
+import { useEffect, useState, useMemo } from "react";
+import { useNavigate } from "react-router-dom";
+import {
+	Box,
+	Typography,
+	Paper,
+	IconButton,
+	InputAdornment,
+	Button,
+	TextField,
+	Grid,
+	MenuItem,
+} from "@mui/material";
 import Sidebar from "../../layout/Sidebar";
-import { DataGrid, type GridColDef } from '@mui/x-data-grid';
-import SearchIcon from '@mui/icons-material/Search';
-import PeopleIcon from '@mui/icons-material/People';
-import EditIcon from "@mui/icons-material/Edit";
+import { DataGrid, type GridColDef } from "@mui/x-data-grid";
+import { AUTH_TOKEN_KEY } from "../../constants/storageKeys";
 
 interface User {
-    id: number;
-    name: string;
-    email: string;
-    role: string;
-    phone_number: string;
-    region: string;
-    city: string;
-    created_at: string;
+	id: number;
+	name: string;
+	email: string;
+	role: string;
+	phone_number?: string;
+	avatar_url?: string;
+	region_name?: string;
+	city?: string;
+	area?: string;
+	manager_name?: string;
+	created_at: string;
 }
 
+const RoleBadge = ({ role }: { role: string }) => {
+	const formatted =
+		role.charAt(0).toUpperCase() + role.slice(1).toLowerCase();
+
+	let roleStyles = "";
+
+	switch (role.toLowerCase()) {
+		case "admin":
+			roleStyles = "bg-red-50 text-red-700 hover:bg-red-200";
+			break;
+		case "manager":
+			roleStyles = "bg-blue-50 text-blue-700 hover:bg-blue-200";
+			break;
+		case "employee":
+			roleStyles = "bg-green-50 text-green-700 hover:bg-green-200";
+			break;
+		case "volunteer":
+			roleStyles = "bg-yellow-50 text-yellow-700 hover:bg-yellow-200";
+			break;
+		default:
+			roleStyles = "bg-gray-100 text-gray-600 hover:bg-gray-200";
+	}
+
+	return (
+		<Typography
+			fontWeight={600}
+			fontSize={"0.75rem"}
+			className={`inline-flex items-center rounded-full border px-2.5 py-0.5 capitalize transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 border-transparent ${roleStyles}`}
+		>
+			{formatted}
+		</Typography>
+	);
+};
+
 const Users = () => {
-    const [search, setSearch] = useState('');
-    const [rows, setRows] = useState<User[]>([]);
-    const [filteredRows, setFilteredRows] = useState<User[]>([]);
+	const [search, setSearch] = useState("");
+	const [users, setUsers] = useState<User[]>([]);
+	const [roleFilter, setRoleFilter] = useState("");
+	const [regionFilter, setRegionFilter] = useState("");
 
-    useEffect(() => {
-        const fetchUsers = async () => {
-            try {
-                const response = await fetch(`${import.meta.env.VITE_API_URL}/api/users/`);
-                const data: User[] = await response.json();
-                setRows(data);
-                setFilteredRows(data);
-            } catch (error) {
-                console.error('Failed to fetch users:', error);
-            }
-        };
+	const navigate = useNavigate();
 
-        fetchUsers();
-    }, []);
+	useEffect(() => {
+		const fetchUsers = async () => {
+			try {
+				const token = localStorage.getItem(AUTH_TOKEN_KEY);
+				const response = await fetch(
+					`${import.meta.env.VITE_API_URL}/api/users/`,
+					{
+						headers: { Authorization: `Bearer ${token}` },
+					}
+				);
+				if (!response.ok) throw new Error("Failed to fetch users");
+				const data = await response.json();
+				setUsers(data);
+			} catch (err) {
+				console.error(err);
+			}
+		};
 
-    const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const value = e.target.value.toLowerCase();
-        setSearch(value);
-        const filtered = rows.filter(
-            (row) =>
-                row.name.toLowerCase().includes(value) ||
-                row.email.toLowerCase().includes(value) ||
-                row.role.toLowerCase().includes(value) ||
-                row.phone_number?.toLowerCase().includes(value) ||
-                row.region?.toLowerCase().includes(value) ||
-                row.city?.toLowerCase().includes(value)
-        );
-        setFilteredRows(filtered);
-    };
+		fetchUsers();
+	}, []);
 
-    const columns: GridColDef[] = [
-        {
-            field: 'counter',
-            headerName: '#',
-            width: 60,
-            renderCell: (params) =>
-                params.api.getAllRowIds().indexOf(params.id) + 1,
-        },
-        { field: 'name', headerName: 'Name', flex: 1 },
-        { field: 'email', headerName: 'Email', flex: 1.5 },
-        { field: 'role', headerName: 'Role', flex: 1 },
-        { field: 'phone_number', headerName: 'Phone', flex: 1 },
-        { field: 'region', headerName: 'Region', flex: 1 },
-        { field: 'city', headerName: 'City', flex: 1 },
-        { field: 'area', headerName: 'Area', flex: 1 },
-        {
-            field: 'actions',
-            headerName: 'Actions',
-            width: 120,
-            sortable: false,
-            renderCell: (params) => (
-                <Box>
-                    <IconButton size="small" color="primary">
-						<EditIcon />
-					</IconButton>
-                </Box>
+	const filteredRows = useMemo(() => {
+		const q = search.toLowerCase();
 
-            ),
-        }
-    ];
+		return users.filter((row) => {
+			const formattedRole =
+				row.role.charAt(0).toUpperCase() +
+				row.role.slice(1).toLowerCase();
 
-    return (
-        <Box sx={{ minHeight: "100vh", bgcolor: "#f5f5f5", display: "flex" }}>
-            <Sidebar />
-            <Box
-                sx={{
-                    bgcolor: "#f5f5f5",
-                    px: 2,
-                    py: 2,
-                    position: "absolute",
-                    top: 0,
-                    left: "260px",        
-                    right: 0,              
-                    minHeight: "100vh",  
-                }}
-                >
-                <Box
-                    display="flex"
-                    justifyContent="space-between"
-                    alignItems="center"
-                    flexWrap="wrap"
-                    rowGap={2}
-                    mb={3}
-                    mt={4}
-                >
-                    <Box display="flex" alignItems="center" gap={1} mb={{ xs: 2, sm: 0 }}>
-                        <PeopleIcon color="primary" />
-                        <Typography variant="h5" fontWeight="bold" color='black'>
-                            Users List
-                        </Typography>
-                    </Box>
+			const matchesSearch =
+				row.name?.toLowerCase().includes(q) ||
+				row.email?.toLowerCase().includes(q) ||
+				row.phone_number?.toLowerCase().includes(q) ||
+				row.region_name?.toLowerCase().includes(q) ||
+				row.manager_name?.toLowerCase().includes(q) ||
+				row.city?.toLowerCase().includes(q) ||
+				row.area?.toLowerCase().includes(q) ||
+				row.role?.toLowerCase().includes(q) ||
+				formattedRole.toLowerCase().includes(q);
 
-                    <Box display="flex" alignItems="center" gap={2} flexWrap="wrap">
-                        <Box width={{ xs: '100%', sm: '280px', md: '320px' }}>
-                            <TextField
-                                placeholder="Search by name, email, role, phone, country or city"
-                                value={search}
-                                onChange={handleSearch}
-                                fullWidth
-                                size="small"
-                                variant="outlined"
-                                InputProps={{
-                                    startAdornment: (
-                                        <InputAdornment position="start">
-                                            <SearchIcon />
-                                        </InputAdornment>
-                                    ),
-                                }}
-                            />
-                        </Box>
-                        <Button
-                            variant="contained"
-                            onClick={() =>
-                                (window.location.href =
-                                    "/users/new")
-                            }
-                            sx={{
-                                backgroundColor: "#003f8a",
-                                fontWeight: 600,
-                                paddingY: 1,
-                                paddingX: 3,
-                                textTransform: "none",
-                                borderRadius: 5,
-                                "&:hover": {
-                                    backgroundColor: "#002e6b",
-                                },
-                            }}
-                        >
-                            <Box className="inline-flex items-center justify-center gap-2">
-                                <Box className="material-symbols-outlined">
-                                    add
-                                </Box>
-                                <Box>New User</Box>
-                            </Box>
-                        </Button>
-                    </Box>
-                </Box>
-                <Paper elevation={1} sx={{ height: 530, borderRadius: 2 }}>
-                    <DataGrid
-                        rows={filteredRows}
-                        columns={columns}
-                        pageSize={10}
-                        rowsPerPageOptions={[]}
-                        getRowId={(row) => row.id}
-                        disableRowSelectionOnClick
-                        sx={{
-                            border: 'none',
-                            fontSize: '0.9rem',
-                            '& .MuiDataGrid-columnHeaders': {
-                                backgroundColor: '#eef2fb',
-                                fontWeight: 'bold',
-                            },
-                            '& .MuiDataGrid-row:hover': {
-                                backgroundColor: '#f9f9f9',
-                            },
-                            '& .MuiDataGrid-cell:focus': {
-                                outline: 'none',
-                            },
-                        }}
-                    />
-                </Paper>
-            </Box>
-        </Box>
-    );
+			const matchesRole =
+				!roleFilter ||
+				row.role.toLowerCase() === roleFilter.toLowerCase();
+
+			const matchesRegion =
+				!regionFilter ||
+				row.region_name?.toLowerCase() === regionFilter.toLowerCase();
+
+			return matchesSearch && matchesRole && matchesRegion;
+		});
+	}, [search, users, roleFilter, regionFilter]);
+
+	const columns: GridColDef[] = [
+		{
+			field: "counter",
+			headerName: "#",
+			width: 60,
+			renderCell: (params) =>
+				params.api.getAllRowIds().indexOf(params.id) + 1,
+		},
+		{ field: "name", headerName: "Name", flex: 1 },
+		{ field: "email", headerName: "Email", flex: 1.5 },
+		{ field: "phone_number", headerName: "Phone", flex: 1 },
+		{
+			field: "role",
+			headerName: "Role",
+			flex: 1,
+			renderCell: (params) => <RoleBadge role={params.value} />,
+		},
+		{ field: "region_name", headerName: "Region", flex: 1 },
+		{ field: "manager_name", headerName: "Manager", flex: 1 },
+		{ field: "city", headerName: "City", flex: 1 },
+		{ field: "area", headerName: "Area", flex: 1 },
+		{
+			field: "actions",
+			headerName: "Actions",
+			width: 120,
+			sortable: false,
+			renderCell: (params) => (
+				<IconButton
+					size="small"
+					color="primary"
+					onClick={() =>
+						navigate(`/admin/users/edit/${params.row.id}`)
+					}
+				>
+					<Box className="material-symbols-outlined">edit</Box>
+				</IconButton>
+			),
+		},
+	];
+
+	return (
+		<Box sx={{ minHeight: "100vh", bgcolor: "#f5f5f5", display: "flex" }}>
+			<Sidebar />
+			<Box
+				sx={{
+					bgcolor: "#f5f5f5",
+					px: 2,
+					py: 2,
+					position: "absolute",
+					top: 0,
+					left: "260px",
+					right: 0,
+					minHeight: "100vh",
+				}}
+			>
+				<Box
+					display="flex"
+					justifyContent="space-between"
+					alignItems="center"
+					flexWrap="wrap"
+					my={3}
+				>
+					<Box
+						display="flex"
+						alignItems="center"
+						gap={1}
+						mb={{ xs: 2, sm: 0 }}
+					>
+						<Typography variant="h5" fontWeight="bold">
+							Users List
+						</Typography>
+					</Box>
+
+					<Box>
+						<Button
+							variant="contained"
+							onClick={() =>
+								(window.location.href = "/users/new")
+							}
+							sx={{
+								backgroundColor: "#003f8a",
+								fontWeight: 600,
+								py: 1,
+								px: 3,
+								textTransform: "none",
+								borderRadius: 5,
+								"&:hover": { backgroundColor: "#002e6b" },
+							}}
+						>
+							<Box className="inline-flex items-center gap-2">
+								<Box className="material-symbols-outlined">
+									add
+								</Box>
+								New User
+							</Box>
+						</Button>
+					</Box>
+				</Box>
+
+				<Grid container spacing={2} mb={4}>
+					<Grid size={8}>
+						<TextField
+							placeholder="Search ..."
+							value={search}
+							onChange={(e) => setSearch(e.target.value)}
+							fullWidth
+							size="small"
+							variant="outlined"
+							slotProps={{
+								input: {
+									startAdornment: (
+										<InputAdornment position="start">
+											<Box className="material-symbols-outlined">
+												search
+											</Box>
+										</InputAdornment>
+									),
+								},
+							}}
+						/>
+					</Grid>
+					<Grid size={2}>
+						<TextField
+							select
+							id="filter"
+							label="Filter by Role"
+							placeholder="Select Role"
+							value={roleFilter}
+							onChange={(e) => setRoleFilter(e.target.value)}
+							fullWidth
+							size="small"
+						>
+							<MenuItem value="">All</MenuItem>
+							<MenuItem value="admin">Admin</MenuItem>
+							<MenuItem value="manager">Manager</MenuItem>
+							<MenuItem value="employee">Employee</MenuItem>
+							<MenuItem value="volunteer">Volunteer</MenuItem>
+						</TextField>
+					</Grid>
+					<Grid size={2}>
+						<TextField
+							select
+							id="region"
+							label="Filter by Region"
+							placeholder="Select Region"
+							value={regionFilter}
+							onChange={(e) => setRegionFilter(e.target.value)}
+							fullWidth
+							size="small"
+						>
+							<MenuItem value="">All</MenuItem>
+							<MenuItem value="Northeast">Northeast</MenuItem>
+							<MenuItem value="Midwest">Midwest</MenuItem>
+							<MenuItem value="South">South</MenuItem>
+							<MenuItem value="West">West</MenuItem>
+						</TextField>
+					</Grid>
+				</Grid>
+
+				<Paper elevation={1} sx={{ height: 530, borderRadius: 2 }}>
+					<DataGrid
+						rows={filteredRows}
+						columns={columns}
+						pageSize={10}
+						rowsPerPageOptions={[]}
+						getRowId={(row) => row.id}
+						disableRowSelectionOnClick
+						sx={{
+							border: "none",
+							fontSize: "0.9rem",
+							"& .MuiDataGrid-columnHeaders": {
+								backgroundColor: "#eef2fb",
+								fontWeight: "bold",
+							},
+							"& .MuiDataGrid-row:hover": {
+								backgroundColor: "#f9f9f9",
+							},
+							"& .MuiDataGrid-cell:focus": {
+								outline: "none",
+							},
+						}}
+					/>
+				</Paper>
+			</Box>
+		</Box>
+	);
 };
 
 export default Users;

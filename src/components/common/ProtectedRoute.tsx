@@ -18,22 +18,39 @@ function readToken(): string | null {
 	return null;
 }
 
-export default function ProtectedRoute({ children }: PropsWithChildren) {
+interface ProtectedRouteProps extends PropsWithChildren {
+	requiredRole?: string;
+}
+
+export default function ProtectedRoute({
+	children,
+	requiredRole,
+}: ProtectedRouteProps) {
 	const token = readToken();
-	if (!token) return <Navigate to="/" replace />;
+	if (!token) {
+		localStorage.clear();
+		return <Navigate to="/" replace />;
+	}
 
 	try {
 		const decoded = jwtDecode<TokenPayload>(token);
 		const now = Math.floor(Date.now() / 1000);
 
 		if (!decoded?.exp || decoded.exp < now) {
-			localStorage.removeItem(AUTH_TOKEN_KEY);
+			localStorage.clear();
 			return <Navigate to="/" replace />;
+		}
+
+		if (
+			requiredRole &&
+			decoded.role?.toLowerCase() !== requiredRole.toLowerCase()
+		) {
+			return <Navigate to="/dashboard" replace />;
 		}
 
 		return <>{children}</>;
 	} catch {
-		localStorage.removeItem(AUTH_TOKEN_KEY);
+		localStorage.clear();
 		return <Navigate to="/" replace />;
 	}
 }
