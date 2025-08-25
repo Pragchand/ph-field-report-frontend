@@ -22,12 +22,12 @@ interface UserFormData {
 	password: string;
 	description: string;
 	address: string;
-	region: string | number;
-	state: string | number;
+	region_id?: number | string;
+	state: string;
 	city: string;
 	area: string;
-	avatar_url: string;
-	managerId?: number;
+	manager_id?: number;
+	avatar_file?: File;
 }
 
 const NewUser = () => {
@@ -44,11 +44,10 @@ const NewUser = () => {
 		password: "123456",
 		description: "",
 		address: "",
-		region: "",
+		region_id: "",
 		state: "",
 		city: "",
 		area: "",
-		avatar_url: "",
 	});
 
 	useEffect(() => {
@@ -73,48 +72,50 @@ const NewUser = () => {
 				console.error("Failed to fetch managers/regions", error);
 			}
 		};
-
 		fetchData();
 	}, []);
 
 	useEffect(() => {
-		if (formData.region) {
+		if (formData.region_id) {
 			const selectedRegion = regions.find(
-				(r) => r.region_id === Number(formData.region)
+				(r) => r.region_id === Number(formData.region_id)
 			);
-			if (selectedRegion) {
-				setStates(selectedRegion.states || []);
-			}
+			setStates(selectedRegion?.states || []);
 		} else {
 			setStates([]);
 		}
-	}, [formData.region, regions]);
-
-	const handleManagerChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-		const managerId = Number(e.target.value);
-		const selectedManager = managers.find((m) => m.id === managerId);
-
-		setFormData((prev) => ({
-			...prev,
-			managerId,
-			region: selectedManager?.region || "",
-			state: selectedManager?.state || "",
-		}));
-	};
+	}, [formData.region_id, regions]);
 
 	const handleChange = (
-		e: React.ChangeEvent<
-			| HTMLInputElement
-			| HTMLTextAreaElement
-			| { name?: string; value: unknown }
-		>
+		e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
 	) => {
 		const { name, value } = e.target;
-		if (!name) return;
 
+		setFormData((prev) => {
+			const updated = { ...prev, [name]: value };
+
+			if (name === "role") {
+				if (value === "manager" || value === "admin") {
+					updated.manager_id = undefined;
+				}
+				if (value === "admin") {
+					updated.region_id = "";
+					updated.state = "";
+				}
+			}
+
+			return updated;
+		});
+	};
+
+	const handleManagerChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+		const manager_id = Number(e.target.value);
+		const selectedManager = managers.find((m) => m.id === manager_id);
 		setFormData((prev) => ({
 			...prev,
-			[name]: value,
+			manager_id,
+			region_id: selectedManager?.region_id || "",
+			state: selectedManager?.state || "",
 		}));
 	};
 
@@ -122,7 +123,7 @@ const NewUser = () => {
 		if (e.target.files && e.target.files[0]) {
 			setFormData((prev) => ({
 				...prev,
-				avatar_url: e.target.files![0].name,
+				avatar_file: e.target.files![0],
 			}));
 		}
 	};
@@ -139,7 +140,7 @@ const NewUser = () => {
 
 			if (
 				["manager", "employee", "volunteer"].includes(formData.role) &&
-				!formData.region
+				!formData.region_id
 			) {
 				toast.error("Region is required for this role.");
 				return;
@@ -147,28 +148,14 @@ const NewUser = () => {
 
 			const form = new FormData();
 			Object.entries(formData).forEach(([key, value]) => {
-			if (value !== undefined && value !== null && value !== "") {
-				if (key === "managerId") {
-					if (
-						formData.role === "employee" ||
-						formData.role === "volunteer"
-					) {
-						form.append("manager_id", String(value));
+				if (value !== undefined && value !== null && value !== "") {
+					if (key === "avatar_file") {
+						form.append("avatar_url", value as File);
 					} else {
-						form.append("manager_id", "");
+						form.append(key, String(value));
 					}
-				} else {
-					form.append(key, String(value));
 				}
-			}
-		});
-
-			const fileInput = document.querySelector<HTMLInputElement>(
-				'input[name="profile"]'
-			);
-			if (fileInput?.files?.[0]) {
-				form.append("avatar_url", fileInput.files[0]);
-			}
+			});
 
 			await axios.post(
 				`${import.meta.env.VITE_API_URL}/api/users`,
@@ -222,6 +209,7 @@ const NewUser = () => {
 				>
 					<form onSubmit={handleSubmit}>
 						<Grid container spacing={4}>
+							{/* Name */}
 							<Grid size={{ xs: 12, sm: 6 }}>
 								<TextField
 									fullWidth
@@ -233,6 +221,7 @@ const NewUser = () => {
 								/>
 							</Grid>
 
+							{/* Email */}
 							<Grid size={{ xs: 12, sm: 6 }}>
 								<TextField
 									fullWidth
@@ -245,6 +234,7 @@ const NewUser = () => {
 								/>
 							</Grid>
 
+							{/* Role */}
 							<Grid size={{ xs: 12, sm: 6 }}>
 								<TextField
 									select
@@ -265,6 +255,8 @@ const NewUser = () => {
 									</MenuItem>
 								</TextField>
 							</Grid>
+
+							{/* Manager */}
 							{(formData.role === "employee" ||
 								formData.role === "volunteer") && (
 								<Grid size={{ xs: 12, sm: 6 }}>
@@ -272,8 +264,8 @@ const NewUser = () => {
 										select
 										fullWidth
 										label="Manager"
-										name="managerId"
-										value={formData.managerId || ""}
+										name="manager_id"
+										value={formData.manager_id || ""}
 										onChange={handleManagerChange}
 										required
 									>
@@ -286,17 +278,21 @@ const NewUser = () => {
 								</Grid>
 							)}
 
+							{/* Region */}
 							{formData.role !== "admin" && (
 								<Grid size={{ xs: 12, sm: 6 }}>
 									<TextField
 										select
 										fullWidth
 										label="Region"
-										name="region"
-										value={formData.region}
+										name="region_id"
+										value={formData.region_id}
 										onChange={handleChange}
 										required
-										disabled={formData.role === "employee" || formData.role === "volunteer"}
+										disabled={
+											formData.role === "employee" ||
+											formData.role === "volunteer"
+										}
 									>
 										<MenuItem value="">
 											Select Region
@@ -313,6 +309,7 @@ const NewUser = () => {
 								</Grid>
 							)}
 
+							{/* State */}
 							{formData.role !== "admin" && (
 								<Grid size={{ xs: 12, sm: 6 }}>
 									<TextField
@@ -323,7 +320,10 @@ const NewUser = () => {
 										value={formData.state}
 										onChange={handleChange}
 										required
-										disabled={formData.role === "employee" || formData.role === "volunteer"}
+										disabled={
+											formData.role === "employee" ||
+											formData.role === "volunteer"
+										}
 									>
 										<MenuItem value="">
 											Select State
@@ -340,6 +340,7 @@ const NewUser = () => {
 								</Grid>
 							)}
 
+							{/* Phone */}
 							<Grid size={{ xs: 12, sm: 6 }}>
 								<TextField
 									fullWidth
@@ -350,6 +351,7 @@ const NewUser = () => {
 								/>
 							</Grid>
 
+							{/* Description */}
 							<Grid size={12}>
 								<TextField
 									fullWidth
@@ -362,6 +364,8 @@ const NewUser = () => {
 									required
 								/>
 							</Grid>
+
+							{/* Address */}
 							<Grid size={12}>
 								<TextField
 									fullWidth
@@ -374,6 +378,8 @@ const NewUser = () => {
 									required
 								/>
 							</Grid>
+
+							{/* City */}
 							<Grid size={{ xs: 12, sm: 6 }}>
 								<TextField
 									fullWidth
@@ -384,6 +390,8 @@ const NewUser = () => {
 									required
 								/>
 							</Grid>
+
+							{/* Area */}
 							<Grid size={{ xs: 12, sm: 6 }}>
 								<TextField
 									fullWidth
@@ -393,6 +401,8 @@ const NewUser = () => {
 									onChange={handleChange}
 								/>
 							</Grid>
+
+							{/* Password */}
 							<Grid size={{ xs: 12, sm: 6 }}>
 								<TextField
 									fullWidth
@@ -405,6 +415,8 @@ const NewUser = () => {
 									helperText="For now, default password is: 123456"
 								/>
 							</Grid>
+
+							{/* Avatar */}
 							<Grid size={{ xs: 12, sm: 6 }}>
 								<TextField
 									fullWidth
@@ -414,8 +426,10 @@ const NewUser = () => {
 								/>
 							</Grid>
 						</Grid>
+
+						{/* Buttons */}
 						<Grid
-							size={{ xs: 12, sm: 12 }}
+							size={12}
 							sx={{
 								display: "flex",
 								justifyContent: "flex-end",

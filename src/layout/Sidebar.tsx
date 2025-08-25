@@ -1,116 +1,25 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
 	Box,
 	List,
 	ListItemText,
 	Typography,
-	ListItemButton,
 	Divider,
 	useTheme,
 	Button,
+	ListItemButton,
 } from "@mui/material";
 import { AUTH_TOKEN_KEY, AUTH_USER_KEY } from "../constants/storageKeys";
 
-const adminOnlySections = [
-	{
-		title: "Fundraising",
-		items: [
-			{ label: "Dinners", path: "/fundraising/dinners" },
-			{ label: "Emergency", path: "/fundraising/emergency" },
-			{ label: "Sisters Fundraising", path: "/fundraising/sisters" },
-			{
-				label: "Small Gatherings",
-				path: "/fundraising/gatherings/small",
-			},
-			{
-				label: "Masjid Gatherings",
-				path: "/fundraising/gatherings/masjid",
-			},
-			{ label: "Donation Boxes", path: "/fundraising/donations/boxes" },
-			{ label: "Orphanage", path: "/fundraising/orphanage" },
-			{ label: "Partners", path: "/partners/fundraising" },
-			{ label: "Solicit Sponsorship", path: "/fundraising/solicit" },
-		],
-	},
-	{
-		title: "Reach Out",
-		items: [
-			{ label: "Imams", path: "/imams/reachout" },
-			{ label: "Partners", path: "/partners/reachout" },
-			{ label: "Volunteers", path: "/volunteers/reachout" },
-			{ label: "Groups", path: "/groups/reachout" },
-			{ label: "Individuals", path: "/individuals/reachout" },
-			{ label: "Sisters", path: "/sisters/reachout" },
-		],
-	},
-];
-
-const baseSections = [
-	{
-		title: "Meetings",
-		items: [
-			{ label: "Imams", path: "/meetings/imams" },
-			{ label: "Partners", path: "/meetings/partners" },
-			{ label: "Volunteers", path: "/meetings/volunteers" },
-			{ label: "Groups", path: "/meetings/groups" },
-			{ label: "Individuals", path: "/meetings/individuals" },
-			{ label: "Workshops", path: "/meetings/workshops" },
-		],
-	},
-	{
-		title: "Ramadan",
-		items: [
-			{ label: "Ramadan Friday", path: "/ramadan/ramadan-friday" },
-			{ label: "Iftar Fundraising", path: "/ramadan/iftar-fundraising" },
-			{ label: "Taraweeh", path: "/ramadan/taraweeh" },
-			{ label: "Quran Night", path: "/ramadan/quran-night" },
-			{ label: "Others", path: "/ramadan/others" },
-		],
-	},
-	{
-		items: [{ label: "Donations", path: "/fundraising/online/donations" }],
-	},
-	{
-		items: [{ label: "Sermons", path: "/sermons" }],
-	},
-	{
-		items: [{ label: "Reports", path: "/reports" }],
-	},
-	{
-		items: [],
-	},
-	{
-		items: [{ label: "Donors", path: "/donors" }],
-	},
-	{
-		title: "Members",
-		items: [
-			{ label: "Imams", path: "/imams" },
-			{ label: "Partners", path: "/partners" },
-			{ label: "Volunteers", path: "/volunteers" },
-			{ label: "Groups", path: "/groups" },
-			{ label: "Individuals", path: "/individuals" },
-			{ label: "Sisters", path: "/sisters" },
-			{ label: "Influencers", path: "/influencers" },
-		],
-	},
-	{
-		items: [{ label: "Leaves", path: "/leaves" }],
-	},
-	{
-		title: "Roles",
-		items: [{ label: "Users", path: "/users" }],
-	},
-];
-
-const Sidebar = () => {
+const Sidebar: React.FC = () => {
 	const [panelTitle, setPanelTitle] = useState("Dashboard");
-	const [menuItems, setMenuItems] = useState(baseSections);
-	const theme = useTheme();
-
+	const [userRole, setUserRole] = useState<string>("");
 	const isActive = (path: string) => location.pathname === path;
+
+	const theme = useTheme();
 	const navigate = useNavigate();
+	const location = useLocation();
 
 	useEffect(() => {
 		const token = localStorage.getItem(AUTH_TOKEN_KEY);
@@ -121,15 +30,10 @@ const Sidebar = () => {
 
 		const role = localStorage.getItem(AUTH_USER_KEY)?.toLowerCase();
 		if (role) {
+			setUserRole(role);
 			setPanelTitle(
 				`${role.charAt(0).toUpperCase() + role.slice(1)} Panel`
 			);
-
-			if (role === "admin") {
-				setMenuItems([...adminOnlySections, ...baseSections]);
-			} else {
-				setMenuItems(baseSections);
-			}
 		}
 	}, [navigate]);
 
@@ -137,6 +41,142 @@ const Sidebar = () => {
 		localStorage.clear();
 		window.location.href = "/";
 	};
+
+	const allSections = [
+		{
+			// title: "Dashboard",
+			items: [{
+				text: "Dashboard",
+				path: "/dashboard",
+			}],
+			roles: ["admin", "manager"],
+		},
+		{
+			title: "Fundraising Events",
+			items: [
+				{
+					text: "New Event",
+					path: "/fundraising/events/new",
+					roles: ["admin"],
+				},
+				{
+					text: "Dinners",
+					path: "/fundraising/events/fundraising-dinner",
+				},
+				{
+					text: "Emergency",
+					path: "/fundraising/events/emergency-fundraising",
+				},
+				{
+					text: "Sisters Fundraising",
+					path: "/fundraising/events/sisters-fundraising",
+				},
+				{
+					text: "Small Gatherings",
+					path: "/fundraising/events/small-gathering",
+				},
+				{
+					text: "Masjid Gatherings",
+					path: "/fundraising/events/masjid-gathering",
+				},
+				{
+					text: "Donation Boxes",
+					path: "/fundraising/events/donation-box",
+				},
+				{
+					text: "Orphanage",
+					path: "/fundraising/events/orphans-sponsorship",
+				},
+				{
+					text: "Solicit Sponsorship",
+					path: "/fundraising/events/solicit-sponsorship",
+				},
+			].filter((item) => !item.roles || item.roles.includes(userRole)),
+			roles: ["admin", "manager"],
+		},
+		{
+			title: "Reach Out",
+			items: [
+				{ text: "Imams", path: "/imams/reachout" },
+				{ text: "Partners", path: "/partners/reachout" },
+				{ text: "Volunteers", path: "/volunteers/reachout" },
+				{ text: "Groups", path: "/groups/reachout" },
+				{ text: "Individuals", path: "/individuals/reachout" },
+				{ text: "Sisters", path: "/sisters/reachout" },
+			],
+			roles: ["admin"],
+		},
+		{
+			title: "Meetings",
+			items: [
+				{ text: "Imams", path: "/meetings/imams" },
+				{ text: "Partners", path: "/meetings/partners" },
+				{ text: "Volunteers", path: "/meetings/volunteers" },
+				{ text: "Groups", path: "/meetings/groups" },
+				{ text: "Individuals", path: "/meetings/individuals" },
+				{ text: "Workshops", path: "/meetings/workshops" },
+			],
+			roles: ["admin", "manager", "employee", "volunteer"],
+		},
+		{
+			title: "Ramadan",
+			items: [
+				{ text: "Ramadan Friday", path: "/ramadan/ramadan-friday" },
+				{
+					text: "Iftar Fundraising",
+					path: "/ramadan/iftar-fundraising",
+				},
+				{ text: "Taraweeh", path: "/ramadan/taraweeh" },
+				{ text: "Quran Night", path: "/ramadan/quran-night" },
+				{ text: "Others", path: "/ramadan/others" },
+			],
+			roles: ["admin"],
+		},
+		{
+			items: [
+				{ text: "Donations", path: "/fundraising/online/donations" },
+			],
+			roles: ["admin"],
+		},
+		{
+			items: [{ text: "Sermons", path: "/sermons" }],
+			roles: ["admin"],
+		},
+		{
+			items: [{ text: "Reports", path: "/reports" }],
+			roles: ["admin"],
+		},
+		{
+			items: [{ text: "Donors", path: "/donors" }],
+			roles: ["admin"],
+		},
+		{
+			title: "Members",
+			items: [
+				{ text: "Imams", path: "/imams" },
+				{ text: "Partners", path: "/partners" },
+				{ text: "Volunteers", path: "/volunteers" },
+				{ text: "Groups", path: "/groups" },
+				{ text: "Individuals", path: "/individuals" },
+				{ text: "Sisters", path: "/sisters" },
+				{ text: "Influencers", path: "/influencers" },
+			],
+			roles: ["admin"],
+		},
+		{
+			items: [{ text: "Leaves", path: "/leaves" }],
+			roles: ["admin", "manager", "employee", "volunteer"],
+		},
+		{
+			title: "Roles",
+			items: [{ text: "Users", path: "/users" }],
+			roles: ["admin"],
+		},
+	];
+
+	const filteredSections = allSections.filter((section) =>
+		section.roles.includes(userRole)
+	);
 
 	return (
 		<Box
@@ -179,8 +219,8 @@ const Sidebar = () => {
 					"&::-webkit-scrollbar": { display: "none" },
 				}}
 			>
-				{menuItems.map((section, sectionIndex) => (
-					<Box key={sectionIndex}>
+				{filteredSections.map((section, idx) => (
+					<Box key={idx}>
 						<Typography
 							variant="subtitle2"
 							fontWeight="bold"
@@ -188,22 +228,22 @@ const Sidebar = () => {
 						>
 							{section.title}
 						</Typography>
-						{section.items.map((menuItem, menuIndex) => (
+						{section.items.map((item, i) => (
 							<ListItemButton
-								key={menuIndex}
-								onClick={() => navigate(menuItem.path)}
+								key={i}
+								onClick={() => navigate(item.path)}
 								sx={{
 									borderRadius: 1,
 									ml: 2,
-									bgcolor: isActive(menuItem.path)
+									bgcolor: isActive(item.path)
 										? theme.palette.action.selected
 										: "transparent",
 									"&:hover": { bgcolor: "#dddbdbff" },
 								}}
-								selected={isActive(menuItem.path)}
+								selected={isActive(item.path)}
 							>
 								<ListItemText
-									primary={menuItem.label}
+									primary={item.text}
 									slotProps={{
 										primary: {
 											fontSize: 14,

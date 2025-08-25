@@ -1,7 +1,6 @@
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import Dashboard from "./pages/Dashboard";
 import Login from "./pages/auth/Login";
-import AdminUsers from "./pages/admin/Users";
 import AdminAddUsers from "./pages/admin/NewUser";
 import ManagerUsers from "./pages/manager/Users";
 import EmployeeUsers from "./pages/employee/Users";
@@ -71,6 +70,8 @@ import Partners from "./pages/partners/Partners";
 import NewPartner from "./pages/partners/NewPartner";
 import Leaves from "./pages/leaves/Leaves";
 import NewLeave from "./pages/leaves/NewLeave";
+import NewEvent from "./pages/fundraising/NewEvent";
+import EditUser from "./pages/admin/EditUser";
 
 export default function App() {
 	return (
@@ -98,15 +99,15 @@ export default function App() {
 					<Route
 						path="/admin/users"
 						element={
-							<ProtectedRoute>
-								<AdminUsers />
+							<ProtectedRoute requiredRole="admin">
+								<Users />
 							</ProtectedRoute>
 						}
 					/>
 					<Route
 						path="/admin/add-user"
 						element={
-							<ProtectedRoute>
+							<ProtectedRoute requiredRole="admin">
 								<AdminAddUsers />
 							</ProtectedRoute>
 						}
@@ -130,7 +131,15 @@ export default function App() {
 
 					{/* Fundraising Section Start */}
 					<Route
-						path="/fundraising/dinners"
+						path="/fundraising/events/new"
+						element={
+							<ProtectedRoute requiredRole="admin">
+								<NewEvent />
+							</ProtectedRoute>
+						}
+					/>
+					<Route
+						path="/fundraising/events/fundraising-dinner"
 						element={
 							<ProtectedRoute>
 								<Dinners />
@@ -146,7 +155,7 @@ export default function App() {
 						}
 					/>
 					<Route
-						path="/fundraising/emergency"
+						path="/fundraising/events/emergency-fundraising"
 						element={
 							<ProtectedRoute>
 								<Emergency />
@@ -162,7 +171,7 @@ export default function App() {
 						}
 					/>
 					<Route
-						path="/fundraising/sisters"
+						path="/fundraising/events/sisters-fundraising"
 						element={
 							<ProtectedRoute>
 								<SistersFundraising />
@@ -178,7 +187,7 @@ export default function App() {
 						}
 					/>
 					<Route
-						path="/fundraising/gatherings/small"
+						path="/fundraising/events/small-gathering"
 						element={
 							<ProtectedRoute>
 								<SmallGatherings />
@@ -194,7 +203,7 @@ export default function App() {
 						}
 					/>
 					<Route
-						path="/fundraising/gatherings/masjid"
+						path="/fundraising/events/masjid-gathering"
 						element={
 							<ProtectedRoute>
 								<MasjidGatherings />
@@ -210,7 +219,7 @@ export default function App() {
 						}
 					/>
 					<Route
-						path="/fundraising/donations/boxes"
+						path="/fundraising/events/donation-box"
 						element={
 							<ProtectedRoute>
 								<DonationBoxes />
@@ -226,7 +235,7 @@ export default function App() {
 						}
 					/>
 					<Route
-						path="/fundraising/orphanage"
+						path="/fundraising/events/orphans-sponsorship"
 						element={
 							<ProtectedRoute>
 								<Orphanage />
@@ -241,24 +250,8 @@ export default function App() {
 							</ProtectedRoute>
 						}
 					/>
-					{/* <Route
-						path="/fundraising/partners"
-						element={
-							<ProtectedRoute>
-								<Partners />
-							</ProtectedRoute>
-						}
-					/> */}
-					{/* <Route
-						path="/fundraising/partners/new"
-						element={
-							<ProtectedRoute>
-								<NewPartner />
-							</ProtectedRoute>
-						}
-					/> */}
 					<Route
-						path="/fundraising/solicit"
+						path="/fundraising/events/solicit-sponsorship"
 						element={
 							<ProtectedRoute>
 								<Solicit />
@@ -476,7 +469,7 @@ export default function App() {
 					<Route
 						path="/users"
 						element={
-							<ProtectedRoute>
+							<ProtectedRoute requiredRole="admin">
 								<Users />
 							</ProtectedRoute>
 						}
@@ -488,6 +481,10 @@ export default function App() {
 								<NewUser />
 							</ProtectedRoute>
 						}
+					/>
+					<Route
+						path="/admin/users/edit/:id"
+						element={<EditUser />}
 					/>
 					<Route
 						path="/users/workshop/training"
