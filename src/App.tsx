@@ -23,6 +23,9 @@ import GroupsMeeting from "./pages/meetings/GroupsMeeting";
 import VolunteersMeeting from "./pages/meetings/VolunteersMeeting";
 import PartnersMeeting from "./pages/meetings/PartnersMeeting";
 import ImamsMeeting from "./pages/meetings/ImamsMeeting";
+import NewImamMeeting from "./pages/meetings/NewImamMeeting";
+import ImamMeetingEmp from "./pages/meetings/ImamMeetingEmp";
+import NewPartnerMeeting from "./pages/meetings/NewPartnerMeeting";
 import RamadanFriday from "./pages/ramadan/RamadanFriday";
 import RamadanOthers from "./pages/ramadan/RamadanOthers";
 import QuranNight from "./pages/ramadan/QuranNight";
@@ -329,10 +332,34 @@ export default function App() {
 						}
 					/>
 					<Route
+						path="/meetings/new/imam"
+						element={
+							<ProtectedRoute>
+								<NewImamMeeting />
+							</ProtectedRoute>
+						}
+					/>
+					<Route
+						path="/meetings/imams/employee"
+						element={
+							<ProtectedRoute>
+								<ImamMeetingEmp />
+							</ProtectedRoute>
+						}
+					/>
+					<Route
 						path="/meetings/partners"
 						element={
 							<ProtectedRoute>
 								<PartnersMeeting />
+							</ProtectedRoute>
+						}
+					/>
+					<Route
+						path="/meetings/new/partner"
+						element={
+							<ProtectedRoute>
+								<NewPartnerMeeting />
 							</ProtectedRoute>
 						}
 					/>
