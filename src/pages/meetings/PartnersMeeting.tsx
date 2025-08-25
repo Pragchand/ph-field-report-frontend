@@ -1,66 +1,90 @@
 import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
 	Box,
 	Typography,
 	Paper,
 	IconButton,
 	InputAdornment,
-	Button,
 	TextField,
+	Menu,
+	MenuItem
 } from "@mui/material";
 import Sidebar from "../../layout/Sidebar";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
 import SearchIcon from "@mui/icons-material/Search";
 import PeopleIcon from "@mui/icons-material/People";
+import { AUTH_TOKEN_KEY } from "../../constants/storageKeys";
 
-interface User {
+interface Prtner {
 	id: number;
-	name: string;
+	partner_name: string;
 	email: string;
-	role: string;
-	phone_number: string;
-	region: string;
-	city: string;
+	contact: string;
+	region_id: string;
+	address: string;
 	created_at: string;
 }
 
 const PartnersMeeting = () => {
+	const navigate = useNavigate();
 	const [search, setSearch] = useState("");
-	const [rows, setRows] = useState<User[]>([]);
-	const [filteredRows, setFilteredRows] = useState<User[]>([]);
+	const [rows, setRows] = useState<Prtner[]>([]);
+	const [filteredRows, setFilteredRows] = useState<Prtner[]>([]);
+	const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+	const [selectedImamId, setSelectedImamId] = useState<number | null>(null);
 
 	useEffect(() => {
-		const fetchUsers = async () => {
+		const fetchPrtners = async () => {
 			try {
+				const token = localStorage.getItem(AUTH_TOKEN_KEY);
+				if (!token) {
+					localStorage.clear();
+					window.location.href = "/";
+					return;
+				}
 				const response = await fetch(
-					`${import.meta.env.VITE_API_URL}/api/partners/`
+					`${import.meta.env.VITE_API_URL}/api/partners/`,
+					{
+						headers: {
+							"Content-Type": "application/json",
+							Authorization: `Bearer ${token}`,
+						},
+					}
 				);
-				const data: User[] = await response.json();
-				const filteredData = data.filter(
-					(user) => user.role === "volunteer"
-				);
-				setRows(filteredData);
-				setFilteredRows(filteredData);
+				const data: Prtner[] = await response.json();
+				setRows(data);
+				setFilteredRows(data);
 			} catch (error) {
-				console.error("Failed to fetch users:", error);
+				console.error("Failed to fetch partners:", error);
 			}
 		};
 
-		fetchUsers();
+		fetchPrtners();
 	}, []);
+
+	const handleMenuClick = (
+		event: React.MouseEvent<HTMLElement>,
+		id: number
+	) => {
+		setAnchorEl(event.currentTarget);
+		setSelectedImamId(id);
+	};
+
+	const handleMenuClose = () => {
+		setAnchorEl(null);
+		setSelectedImamId(null);
+	};
 
 	const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
 		const value = e.target.value.toLowerCase();
 		setSearch(value);
 		const filtered = rows.filter(
 			(row) =>
-				row.role === "volunteer" &&
-				(row.name.toLowerCase().includes(value) ||
-					row.email.toLowerCase().includes(value) ||
-					row.role.toLowerCase().includes(value) ||
-					row.phone_number?.toLowerCase().includes(value) ||
-					row.region?.toLowerCase().includes(value) ||
-					row.city?.toLowerCase().includes(value))
+				row.partner_name.toLowerCase().includes(value) ||
+				row.email.toLowerCase().includes(value) ||
+				row.contact?.toLowerCase().includes(value) ||
+				row.region_id?.toLowerCase().includes(value)
 		);
 		setFilteredRows(filtered);
 	};
@@ -73,12 +97,11 @@ const PartnersMeeting = () => {
 			renderCell: (params) =>
 				params.api.getAllRowIds().indexOf(params.id) + 1,
 		},
-		{ field: "name", headerName: "Name", flex: 1 },
+		{ field: "partner_name", headerName: "Name", flex: 1 },
 		{ field: "email", headerName: "Email", flex: 1.5 },
-		{ field: "role", headerName: "Role", flex: 1 },
-		{ field: "phone_number", headerName: "Phone", flex: 1 },
-		{ field: "region", headerName: "Region", flex: 1 },
-		{ field: "city", headerName: "City", flex: 1 },
+		{ field: "contact", headerName: "Phone", flex: 1 },
+		{ field: "region_id", headerName: "Region", flex: 1 },
+		{ field: "address", headerName: "Address", flex: 1 },
 		{
 			field: "actions",
 			headerName: "Actions",
@@ -87,14 +110,42 @@ const PartnersMeeting = () => {
 			renderCell: (params) => (
 				<Box>
 					<IconButton
-						size="small"
-						color="primary"
-						onClick={() =>
-							(window.location.href = `/admin/users/${params.row.id}`)
-						}
+						aria-label="more"
+						onClick={(e) => handleMenuClick(e, params.row.id)}
 					>
-						<span className="material-symbols-outlined">edit</span>
+						<span className="material-symbols-outlined">more_vert</span>
 					</IconButton>
+					<Menu
+						anchorEl={anchorEl}
+						open={
+							Boolean(anchorEl) &&
+							selectedImamId === params.row.id
+						}
+						onClose={handleMenuClose}
+					>
+						<MenuItem
+							onClick={() => {
+								navigate(`/meetings/new/partner?id=${params.row.id}`);
+								handleMenuClose();
+							}}
+						>
+							Assign
+						</MenuItem>
+						{/* <MenuItem
+							onClick={() => {
+								handleMenuClose();
+							}}
+						>
+							Reach Outs
+						</MenuItem>
+						<MenuItem
+							onClick={() => {
+								handleMenuClose();
+							}}
+						>
+							Meetings
+						</MenuItem> */}
+					</Menu>
 				</Box>
 			),
 		},
@@ -163,31 +214,6 @@ const PartnersMeeting = () => {
 								}}
 							/>
 						</Box>
-						<Button
-							variant="contained"
-							onClick={() =>
-								(window.location.href =
-									"#")
-							}
-							sx={{
-								backgroundColor: "#003f8a",
-								fontWeight: 600,
-								paddingY: 1,
-								paddingX: 3,
-								textTransform: "none",
-								borderRadius: 5,
-								"&:hover": {
-									backgroundColor: "#002e6b",
-								},
-							}}
-						>
-							<Box className="inline-flex items-center justify-center gap-2">
-								<Box className="material-symbols-outlined">
-									add
-								</Box>
-								<Box>New Partner</Box>
-							</Box>
-						</Button>
 					</Box>
 				</Box>
 				<Paper elevation={1} sx={{ height: 530, borderRadius: 2 }}>

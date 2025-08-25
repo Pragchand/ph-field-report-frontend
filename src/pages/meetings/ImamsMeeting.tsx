@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-// import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import {
 	Box,
 	Typography,
@@ -7,11 +7,10 @@ import {
 	IconButton,
 	InputAdornment,
 	TextField,
-	// Button,
 	Grid,
 	MenuItem,
-	Chip
-	// Menu,
+	Chip,
+	Menu,
 } from "@mui/material";
 import Sidebar from "../../layout/Sidebar";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
@@ -28,7 +27,7 @@ interface Imam {
 }
 
 const Imams = () => {
-	// const navigate = useNavigate();
+	const navigate = useNavigate();
 	const [search, setSearch] = useState("");
 	const [rows, setRows] = useState<Imam[]>([]);
 	const [filteredRows, setFilteredRows] = useState<Imam[]>([]);
@@ -71,6 +70,11 @@ const Imams = () => {
 		) => {
 			setAnchorEl(event.currentTarget);
 			setSelectedImamId(id);
+		};
+	
+		const handleMenuClose = () => {
+			setAnchorEl(null);
+			setSelectedImamId(null);
 		};
 
 	const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -119,7 +123,7 @@ const Imams = () => {
 			renderCell: (params) =>
 				params.api.getAllRowIds().indexOf(params.id) + 1,
 		},
-		{ field: "imam_name", headerName: "Name", flex: 1 },
+		{ field: "imam_name", headerName: "Imam Name", flex: 1 },
 		{ field: "phone_number", headerName: "Phone", flex: 1 },
 		{ field: "email_address", headerName: "Email", flex: 1 },
 		{ field: "region_id", headerName: "Region", flex: 1 },
@@ -142,7 +146,7 @@ const Imams = () => {
 					/>
 				);
 			},
-		},,
+		},
 		{
 			field: "actions",
 			headerName: "Actions",
@@ -156,7 +160,7 @@ const Imams = () => {
 					>
 						<span className="material-symbols-outlined">more_vert</span>
 					</IconButton>
-					{/* <Menu
+					<Menu
 						anchorEl={anchorEl}
 						open={
 							Boolean(anchorEl) &&
@@ -166,12 +170,12 @@ const Imams = () => {
 					>
 						<MenuItem
 							onClick={() => {
-								navigate(`/imams/${params.row.id}`);
+								navigate(`/meetings/new/imam?id=${params.row.id}`);
 								handleMenuClose();
 							}}
 						>
-							Edit
-						</MenuItem> */}
+							Assign
+						</MenuItem>
 						{/* <MenuItem
 							onClick={() => {
 								handleMenuClose();
@@ -186,7 +190,7 @@ const Imams = () => {
 						>
 							Meetings
 						</MenuItem> */}
-					{/* </Menu> */}
+					</Menu>
 				</Box>
 			),
 		},
@@ -217,27 +221,6 @@ const Imams = () => {
 					<Typography variant="h5" fontWeight="bold" color="black">
 						Imam Meetings
 					</Typography>
-
-					{/* <Button
-						variant="contained"
-						onClick={() => navigate("/imams/new")}
-						sx={{
-							backgroundColor: "#003f8a",
-							fontWeight: 600,
-							px: 3,
-							py: 1,
-							textTransform: "none",
-							borderRadius: 5,
-							"&:hover": {
-								backgroundColor: "#002e6b",
-							},
-						}}
-					>
-						<Box className="inline-flex items-center justify-center gap-2">
-							<Box className="material-symbols-outlined">add</Box>
-							<Box>New Imam</Box>
-						</Box>
-					</Button> */}
 				</Box>
 				<Grid container spacing={2} mb={4}>
 					<Grid size={8}>
@@ -277,56 +260,6 @@ const Imams = () => {
 						</TextField>
 					</Grid>
 				</Grid>
-				{/* <Box
-					display="flex"
-					justifyContent="space-between"
-					alignItems="center"
-					flexWrap="wrap"
-					rowGap={2}
-					mb={3}
-					mt={4}
-				>
-					<Box
-						display="flex"
-						alignItems="center"
-						gap={1}
-						mb={{ xs: 2, sm: 0 }}
-					>
-						<GroupsIcon color="primary" />
-						<Typography
-							variant="h5"
-							fontWeight="bold"
-							color="black"
-						>
-							Imam Meetings
-						</Typography>
-					</Box>
-
-					<Box
-						display="flex"
-						alignItems="center"
-						gap={2}
-						flexWrap="wrap"
-					>
-						<Box width={{ xs: "100%", sm: "280px", md: "320px" }}>
-							<TextField
-								placeholder="Search by name, masjid, city, or region"
-								value={search}
-								onChange={handleSearch}
-								fullWidth
-								size="small"
-								variant="outlined"
-								InputProps={{
-									startAdornment: (
-										<InputAdornment position="start">
-											<SearchIcon />
-										</InputAdornment>
-									),
-								}}
-							/>
-						</Box>
-					</Box>
-				</Box> */}
 				<Paper elevation={1} sx={{ height: 530, borderRadius: 2 }}>
 					<DataGrid
 						rows={filteredRows}
