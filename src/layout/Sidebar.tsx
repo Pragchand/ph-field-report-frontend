@@ -124,7 +124,11 @@ const Sidebar: React.FC = () => {
 							? "/meetings/imams/employee"
 							: "/meetings/imams",
 				},
-				{ text: "Partners", path: "/meetings/partners" },
+				// { text: "Partners", path: "/meetings/partners" },
+				{
+					text: "Partners",
+					path: userRole === "employee" ? "/meetings/partners/employee" : "/meetings/partners"
+				},
 				{ text: "Volunteers", path: "/meetings/volunteers" },
 				{ text: "Groups", path: "/meetings/groups" },
 				{ text: "Individuals", path: "/meetings/individuals" },

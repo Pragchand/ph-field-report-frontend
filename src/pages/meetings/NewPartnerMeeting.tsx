@@ -99,7 +99,7 @@ const NewPartnerMeeting = () => {
                     },
                 }
             );
-
+ 
             toast.success("Partner assigned successfully!");
             navigate("/meetings/partners");
         } catch (error: any) {
