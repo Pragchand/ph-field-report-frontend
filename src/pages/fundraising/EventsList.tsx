@@ -17,7 +17,6 @@ import toast from "react-hot-toast";
 interface EventsListProps {
 	event_type_name: string;
 	event_type_slug: string;
-	// add_button_text: string;
 	num_events_label: string;
 	amount_per_unit_label: string;
 }
@@ -25,7 +24,6 @@ interface EventsListProps {
 const EventsList = ({
 	event_type_name,
 	event_type_slug,
-	// add_button_text,
 	num_events_label,
 	amount_per_unit_label,
 }: EventsListProps) => {
@@ -114,7 +112,15 @@ const EventsList = ({
 			headerName: "Expected Total Amount",
 			flex: 1,
 		},
-		{ field: "actual_amount_raised", headerName: "Amount Raised", flex: 1 },
+		...(userRole !== "employee"
+			? [
+					{
+						field: "actual_amount_raised",
+						headerName: "Amount Raised",
+						flex: 1,
+					},
+			  ]
+			: []),
 		{
 			field: "actions",
 			headerName: "Actions",
@@ -235,7 +241,7 @@ const EventsList = ({
 					<DataGrid
 						rows={filteredRows}
 						columns={columns}
-						pageSizeOptions={[10, 25, 50]}
+						pageSizeOptions={[10, 25, 50, 100]}
 						getRowId={(row) => row.id}
 						disableRowSelectionOnClick
 						sx={{

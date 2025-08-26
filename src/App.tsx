@@ -75,6 +75,8 @@ import Leaves from "./pages/leaves/Leaves";
 import NewLeave from "./pages/leaves/NewLeave";
 import NewEvent from "./pages/fundraising/NewEvent";
 import EditUser from "./pages/admin/EditUser";
+import EventDetails from "./pages/fundraising/EventDetails";
+import EmployeeEvents from "./pages/fundraising/EmployeeEvents";
 
 export default function App() {
 	return (
@@ -102,7 +104,7 @@ export default function App() {
 					<Route
 						path="/admin/users"
 						element={
-							<ProtectedRoute requiredRole="admin">
+							<ProtectedRoute allowedRoles={["admin"]}>
 								<Users />
 							</ProtectedRoute>
 						}
@@ -110,7 +112,7 @@ export default function App() {
 					<Route
 						path="/admin/add-user"
 						element={
-							<ProtectedRoute requiredRole="admin">
+							<ProtectedRoute allowedRoles={["admin"]}>
 								<AdminAddUsers />
 							</ProtectedRoute>
 						}
@@ -136,8 +138,26 @@ export default function App() {
 					<Route
 						path="/fundraising/events/new"
 						element={
-							<ProtectedRoute requiredRole="admin">
+							<ProtectedRoute allowedRoles={["admin"]}>
 								<NewEvent />
+							</ProtectedRoute>
+						}
+					/>
+					<Route
+						path="/fundraising/events/:event_type_slug/:eventId"
+						element={
+							<ProtectedRoute>
+								<EventDetails />
+							</ProtectedRoute>
+						}
+					/>
+					<Route
+						path="/my-events"
+						element={
+							<ProtectedRoute
+								allowedRoles={["employee", "volunteer"]}
+							>
+								<EmployeeEvents />
 							</ProtectedRoute>
 						}
 					/>
@@ -496,7 +516,7 @@ export default function App() {
 					<Route
 						path="/users"
 						element={
-							<ProtectedRoute requiredRole="admin">
+							<ProtectedRoute allowedRoles={["admin"]}>
 								<Users />
 							</ProtectedRoute>
 						}
