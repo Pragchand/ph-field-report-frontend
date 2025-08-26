@@ -11,10 +11,16 @@ import {
 	MenuItem,
 	Chip,
 	Menu,
+	DialogContent,
+	DialogActions,
+	Button,
+	Dialog,
+	DialogTitle
 } from "@mui/material";
 import Sidebar from "../../layout/Sidebar";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
 import { AUTH_TOKEN_KEY } from "../../constants/storageKeys";
+import toast from "react-hot-toast";
 
 interface Imam {
 	id: number;
@@ -26,7 +32,13 @@ interface Imam {
 	created_at?: string;
 }
 
-const Imams = () => {
+interface User {
+	id: number;
+	name: string;
+	role: string;
+}
+
+const ImamsMeeting = () => {
 	const navigate = useNavigate();
 	const [search, setSearch] = useState("");
 	const [rows, setRows] = useState<Imam[]>([]);
@@ -34,6 +46,11 @@ const Imams = () => {
 	const [statusFilter, setStatusFilter] = useState("");
 	const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
 	const [selectedImamId, setSelectedImamId] = useState<number | null>(null);
+
+	const [currentUser, setCurrentUser] = useState<User | null>(null);
+	const [managers, setManagers] = useState<User[]>([]);
+	const [openAssignModal, setOpenAssignModal] = useState(false);
+	const [selectedManager, setSelectedManager] = useState<number | "">("");
 
 	useEffect(() => {
 		const fetchImams = async () => {
@@ -64,56 +81,121 @@ const Imams = () => {
 		fetchImams();
 	}, []);
 
+	useEffect(() => {
+		const userRole = localStorage.getItem("AUTH_USER");
+		if (userRole) {
+			setCurrentUser({ id: 0, name: "Local User", role: userRole });
+		}
+	}, []);
+
 	const handleMenuClick = (
-			event: React.MouseEvent<HTMLElement>,
-			id: number
-		) => {
-			setAnchorEl(event.currentTarget);
-			setSelectedImamId(id);
-		};
-	
-		const handleMenuClose = () => {
-			setAnchorEl(null);
-			setSelectedImamId(null);
-		};
+		event: React.MouseEvent<HTMLElement>,
+		id: number
+	) => {
+		setAnchorEl(event.currentTarget);
+		setSelectedImamId(id);
+	};
+
+	const handleMenuClose = () => {
+		setAnchorEl(null);
+	};
 
 	const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
-			const value = e.target.value.toLowerCase();
-			setSearch(value);
-			const filtered = rows.filter(
-				(row) =>
-					row.imam_name.toLowerCase().includes(value) ||
-					(row.phone_number ?? "").toLowerCase().includes(value) ||
-					(row.email_address ?? "").toLowerCase().includes(value)
-			);
-			setFilteredRows(filtered);
-		};
-	
-		const handleStatusChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-			const value = event.target.value;
-			setStatusFilter(value);
-	
-			const filtered = rows.filter((row) => {
-				const isMatch =
-					row.imam_name.toLowerCase().includes(search.toLowerCase()) ||
-					(row.email_address ?? "")
-						.toLowerCase()
-						.includes(search.toLowerCase()) ||
-					(row.phone_number ?? "")
-						.toLowerCase()
-						.includes(search.toLowerCase());
-	
-				if (value === "active") {
-					return isMatch && row.status;
-				}
-				if (value === "inactive") {
-					return isMatch && !row.status;
-				}
-				return isMatch;
+		const value = e.target.value.toLowerCase();
+		setSearch(value);
+		const filtered = rows.filter(
+			(row) =>
+				row.imam_name.toLowerCase().includes(value) ||
+				(row.phone_number ?? "").toLowerCase().includes(value) ||
+				(row.email_address ?? "").toLowerCase().includes(value)
+		);
+		setFilteredRows(filtered);
+	};
+
+	const handleStatusChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+		const value = event.target.value;
+		setStatusFilter(value);
+
+		const filtered = rows.filter((row) => {
+			const isMatch =
+				row.imam_name.toLowerCase().includes(search.toLowerCase()) ||
+				(row.email_address ?? "").toLowerCase().includes(search.toLowerCase()) ||
+				(row.phone_number ?? "").toLowerCase().includes(search.toLowerCase());
+
+			if (value === "active") {
+				return isMatch && row.status;
+			}
+			if (value === "inactive") {
+				return isMatch && !row.status;
+			}
+			return isMatch;
+		});
+
+		setFilteredRows(filtered);
+	};
+
+	const fetchManagers = async () => {
+		try {
+			const token = localStorage.getItem(AUTH_TOKEN_KEY);
+			const res = await fetch(`${import.meta.env.VITE_API_URL}/api/users/managers`, {
+				method: "GET",
+				headers: {
+					"Content-Type": "application/json",
+					Authorization: `Bearer ${token}`,
+				},
 			});
-	
-			setFilteredRows(filtered);
-		};
+			const data = await res.json();
+			setManagers(Array.isArray(data) ? data : data.managers || []);
+		} catch (err) {
+			console.error("Failed to fetch managers", err);
+		}
+	};
+
+	const handleAssignClick = (imamId: number) => {
+		if (!currentUser) return;
+
+		if (currentUser.role === "admin") {
+			setSelectedImamId(imamId);
+			fetchManagers();
+			setOpenAssignModal(true);
+			setAnchorEl(null);
+		} else if (currentUser.role === "manager") {
+			navigate(`/meetings/new/imam?id=${imamId}`);
+		}
+	};
+
+	const assignManager = async () => {
+		if (!selectedImamId || !selectedManager) return;
+
+		try {
+			const token = localStorage.getItem(AUTH_TOKEN_KEY);
+			const res = await fetch(
+				`${import.meta.env.VITE_API_URL}/api/imams/${selectedImamId}`,
+				{
+					method: "PUT",
+					headers: {
+						"Content-Type": "application/json",
+						Authorization: `Bearer ${token}`,
+					},
+					body: JSON.stringify({
+						manager_id: selectedManager,
+					}),
+				}
+			);
+			console.log("Response status:", res.status);
+
+			if (!res.ok) {
+				throw new Error("Failed to assign manager");
+			}
+
+			// const data = await res.json();
+			toast.success(" Imam assigned successfully:");
+		} catch (err) {
+			console.error(" Error assigning manager:", err);
+		} finally {
+			setOpenAssignModal(false);
+		}
+	};
 
 	const columns: GridColDef[] = [
 		{
@@ -147,53 +229,42 @@ const Imams = () => {
 				);
 			},
 		},
-		{
-			field: "actions",
-			headerName: "Actions",
-			width: 120,
-			sortable: false,
-			renderCell: (params) => (
-				<Box>
-					<IconButton
-						aria-label="more"
-						onClick={(e) => handleMenuClick(e, params.row.id)}
-					>
-						<span className="material-symbols-outlined">more_vert</span>
-					</IconButton>
-					<Menu
-						anchorEl={anchorEl}
-						open={
-							Boolean(anchorEl) &&
-							selectedImamId === params.row.id
-						}
-						onClose={handleMenuClose}
-					>
-						<MenuItem
-							onClick={() => {
-								navigate(`/meetings/new/imam?id=${params.row.id}`);
-								handleMenuClose();
-							}}
-						>
-							Assign
-						</MenuItem>
-						{/* <MenuItem
-							onClick={() => {
-								handleMenuClose();
-							}}
-						>
-							Reach Outs
-						</MenuItem>
-						<MenuItem
-							onClick={() => {
-								handleMenuClose();
-							}}
-						>
-							Meetings
-						</MenuItem> */}
-					</Menu>
-				</Box>
-			),
-		},
+		...(currentUser?.role === "admin" || currentUser?.role === "manager"
+			? [
+				{
+					field: "actions",
+					headerName: "Actions",
+					width: 120,
+					sortable: false,
+					renderCell: (params) => (
+						<Box>
+							<IconButton
+								aria-label="more"
+								onClick={(e) => handleMenuClick(e, params.row.id)}
+							>
+								<span className="material-symbols-outlined">more_vert</span>
+							</IconButton>
+							<Menu
+								anchorEl={anchorEl}
+								open={
+									Boolean(anchorEl) &&
+									selectedImamId === params.row.id
+								}
+								onClose={handleMenuClose}
+							>
+								<MenuItem
+									onClick={() => {
+										handleAssignClick(params.row.id);
+									}}
+								>
+									Assign
+								</MenuItem>
+							</Menu>
+						</Box>
+					),
+				},
+			]
+			: []),
 	];
 
 	return (
@@ -285,8 +356,41 @@ const Imams = () => {
 					/>
 				</Paper>
 			</Box>
+			{/* Assign Modal for Admin */}
+			<Dialog open={openAssignModal} onClose={() => setOpenAssignModal(false)}>
+				<DialogTitle>Assign Imam to Manager</DialogTitle>
+				<DialogContent>
+					<TextField
+						select
+						label="Select Manager"
+						fullWidth
+						value={selectedManager}
+						onChange={(e) => setSelectedManager(Number(e.target.value))}
+						sx={{ mt: 2 }}
+					>
+						{Array.isArray(managers) && managers.map((m) => (
+							<MenuItem key={m.id} value={m.id}>
+								{m.name}
+							</MenuItem>
+						))}
+					</TextField>
+				</DialogContent>
+				<DialogActions>
+					<Button onClick={() => setOpenAssignModal(false)}>Cancel</Button>
+					<Button
+						onClick={() => {
+							assignManager();
+							setOpenAssignModal(false);
+						}}
+						variant="contained"
+						disabled={!selectedManager}
+					>
+						Assign
+					</Button>
+				</DialogActions>
+			</Dialog>
 		</Box>
 	);
 };
 
-export default Imams;
+export default ImamsMeeting;
