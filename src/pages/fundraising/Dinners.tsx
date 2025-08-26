@@ -244,7 +244,6 @@ const Dinners = () => {
 		<EventsList
 			event_type_name="Dinner"
 			event_type_slug="fundraising-dinner"
-			// add_button_text="New Dinner"
 			num_events_label="# of Dinners"
 			amount_per_unit_label="Expected Amount per Person"
 		/>

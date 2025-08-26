@@ -12,19 +12,16 @@ type TokenPayload = {
 };
 
 function readToken(): string | null {
-	const current = localStorage.getItem(AUTH_TOKEN_KEY);
-	if (current) return current;
-
-	return null;
+	return localStorage.getItem(AUTH_TOKEN_KEY);
 }
 
 interface ProtectedRouteProps extends PropsWithChildren {
-	requiredRole?: string;
+	allowedRoles?: string[];
 }
 
 export default function ProtectedRoute({
 	children,
-	requiredRole,
+	allowedRoles,
 }: ProtectedRouteProps) {
 	const token = readToken();
 	if (!token) {
@@ -42,8 +39,10 @@ export default function ProtectedRoute({
 		}
 
 		if (
-			requiredRole &&
-			decoded.role?.toLowerCase() !== requiredRole.toLowerCase()
+			allowedRoles &&
+			!allowedRoles
+				.map((r) => r.toLowerCase())
+				.includes(decoded.role?.toLowerCase() || "")
 		) {
 			return <Navigate to="/dashboard" replace />;
 		}

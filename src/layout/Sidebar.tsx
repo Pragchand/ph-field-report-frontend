@@ -45,11 +45,13 @@ const Sidebar: React.FC = () => {
 	const allSections = [
 		{
 			// title: "Dashboard",
-			items: [{
-				text: "Dashboard",
-				path: "/dashboard",
-			}],
-			roles: ["admin", "manager"],
+			items: [
+				{
+					text: "Dashboard",
+					path: "/dashboard",
+				},
+			],
+			roles: ["admin", "manager", "employee"],
 		},
 		{
 			title: "Fundraising Events",
@@ -95,6 +97,11 @@ const Sidebar: React.FC = () => {
 			roles: ["admin", "manager"],
 		},
 		{
+			title: "My Assignments",
+			items: [{ text: "My Events", path: "/my-events" }],
+			roles: ["employee", "volunteer"],
+		},
+		{
 			title: "Reach Out",
 			items: [
 				{ text: "Imams", path: "/imams/reachout" },
@@ -112,7 +119,10 @@ const Sidebar: React.FC = () => {
 				// { text: "Imams", path: "/meetings/imams" },
 				{
 					text: "Imams",
-					path: userRole === "employee" ? "/meetings/imams/employee" : "/meetings/imams"
+					path:
+						userRole === "employee"
+							? "/meetings/imams/employee"
+							: "/meetings/imams",
 				},
 				{ text: "Partners", path: "/meetings/partners" },
 				{ text: "Volunteers", path: "/meetings/volunteers" },

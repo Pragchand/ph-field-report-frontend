@@ -54,7 +54,7 @@ const EditUser = () => {
 				const token = localStorage.getItem(AUTH_TOKEN_KEY);
 				const [userRes, managersRes, regionsRes] = await Promise.all([
 					axios.get(
-						`${import.meta.env.VITE_API_URL}/api/users/${id}`,
+						`${import.meta.env.VITE_API_URL}/api/users/by-id/${id}`,
 						{
 							headers: { Authorization: `Bearer ${token}` },
 						}
@@ -163,7 +163,7 @@ const EditUser = () => {
 			}
 
 			await axios.put(
-				`${import.meta.env.VITE_API_URL}/api/users/${id}`,
+				`${import.meta.env.VITE_API_URL}/api/users/by-id/${id}`,
 				form,
 				{
 					headers: {
