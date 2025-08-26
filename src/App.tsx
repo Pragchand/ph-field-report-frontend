@@ -26,6 +26,7 @@ import ImamsMeeting from "./pages/meetings/ImamsMeeting";
 import NewImamMeeting from "./pages/meetings/NewImamMeeting";
 import ImamMeetingEmp from "./pages/meetings/ImamMeetingEmp";
 import NewPartnerMeeting from "./pages/meetings/NewPartnerMeeting";
+import PartnerMeetingEmp from "./pages/meetings/PartnerMeetingEpm";
 import RamadanFriday from "./pages/ramadan/RamadanFriday";
 import RamadanOthers from "./pages/ramadan/RamadanOthers";
 import QuranNight from "./pages/ramadan/QuranNight";
@@ -360,6 +361,14 @@ export default function App() {
 						element={
 							<ProtectedRoute>
 								<NewPartnerMeeting />
+							</ProtectedRoute>
+						}
+					/>
+					<Route
+						path="/meetings/partners/employee"
+						element={
+							<ProtectedRoute>
+								<PartnerMeetingEmp />
 							</ProtectedRoute>
 						}
 					/>
