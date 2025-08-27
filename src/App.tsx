@@ -294,7 +294,7 @@ export default function App() {
 
 					{/* Reachouts Section Start */}
 					<Route
-						path="/imams/reachout"
+						path="/reachout/imams"
 						element={
 							<ProtectedRoute>
 								<ImamsReachout />
@@ -302,7 +302,7 @@ export default function App() {
 						}
 					/>
 					<Route
-						path="/partners/reachout"
+						path="/reachout/partners"
 						element={
 							<ProtectedRoute>
 								<PartnersReachout />
@@ -310,7 +310,7 @@ export default function App() {
 						}
 					/>
 					<Route
-						path="/volunteers/reachout"
+						path="/reachout/volunteers"
 						element={
 							<ProtectedRoute>
 								<VolunteersReachout />
@@ -318,7 +318,7 @@ export default function App() {
 						}
 					/>
 					<Route
-						path="/groups/reachout"
+						path="/reachout/groups"
 						element={
 							<ProtectedRoute>
 								<GroupsReachout />
@@ -326,7 +326,7 @@ export default function App() {
 						}
 					/>
 					<Route
-						path="/individuals/reachout"
+						path="/reachout/individuals"
 						element={
 							<ProtectedRoute>
 								<IndividualsReachout />
@@ -334,7 +334,7 @@ export default function App() {
 						}
 					/>
 					<Route
-						path="/sisters/reachout"
+						path="/reachout/sisters"
 						element={
 							<ProtectedRoute>
 								<SistersReachout />

@@ -104,12 +104,12 @@ const Sidebar: React.FC = () => {
 		{
 			title: "Reach Out",
 			items: [
-				{ text: "Imams", path: "/imams/reachout" },
-				{ text: "Partners", path: "/partners/reachout" },
-				{ text: "Volunteers", path: "/volunteers/reachout" },
-				{ text: "Groups", path: "/groups/reachout" },
-				{ text: "Individuals", path: "/individuals/reachout" },
-				{ text: "Sisters", path: "/sisters/reachout" },
+				{ text: "Imams", path: "/reachout/imams" },
+				{ text: "Partners", path: "/reachout/partners" },
+				{ text: "Volunteers", path: "/reachout/volunteers" },
+				{ text: "Groups", path: "/reachout/groups" },
+				{ text: "Individuals", path: "/reachout/individuals" },
+				{ text: "Sisters", path: "/reachout/sisters" },
 			],
 			roles: ["admin"],
 		},

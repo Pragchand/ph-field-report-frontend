@@ -52,18 +52,17 @@ const NewPartnerMeeting = () => {
                     window.location.href = "/";
                     return;
                 }
-                const res = await fetch(`${import.meta.env.VITE_API_URL}/api/users`, {
+                const res = await fetch(`${import.meta.env.VITE_API_URL}/api/users/employees`, {
                     headers: {
                         "Content-Type": "application/json",
                         Authorization: `Bearer ${token}`,
                     },
                 });
                 const data: User[] = await res.json();
-                const employeeUsers = data.filter((user: any) => user.role === "employee")
-                    .map((emp) => ({
-                        id: emp.id,
-                        name: emp.name,
-                    }));
+                const employeeUsers = data.map((emp) => ({
+                    id: emp.id,
+                    name: emp.name,
+                }));
                 setUsers(employeeUsers);
             } catch (e) {
                 console.error("Failed to load users", e);
