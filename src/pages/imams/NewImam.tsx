@@ -100,7 +100,7 @@ const NewImam = () => {
 			);
 
 			toast.success("Imam created successfully!");
-			navigate("/reachouts/imams");
+			navigate("/reachout/imams");
 		} catch (error: any) {
 			console.error(error);
 			if (error.response?.data) {

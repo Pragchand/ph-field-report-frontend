@@ -8,13 +8,19 @@ import {
 	InputAdornment,
 	TextField,
 	Menu,
-	MenuItem
+	MenuItem,
+	DialogContent,
+	DialogActions,
+	Button,
+	Dialog,
+	DialogTitle
 } from "@mui/material";
 import Sidebar from "../../layout/Sidebar";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
 import SearchIcon from "@mui/icons-material/Search";
 import PeopleIcon from "@mui/icons-material/People";
 import { AUTH_TOKEN_KEY } from "../../constants/storageKeys";
+import toast from "react-hot-toast";
 
 interface Prtner {
 	id: number;
@@ -26,13 +32,24 @@ interface Prtner {
 	created_at: string;
 }
 
+interface User {
+	id: number;
+	name: string;
+	role: string;
+}
+
 const PartnersMeeting = () => {
 	const navigate = useNavigate();
 	const [search, setSearch] = useState("");
 	const [rows, setRows] = useState<Prtner[]>([]);
 	const [filteredRows, setFilteredRows] = useState<Prtner[]>([]);
 	const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-	const [selectedImamId, setSelectedImamId] = useState<number | null>(null);
+	const [selectedPartnerId, setSelectedPartnerId] = useState<number | null>(null);
+
+	const [currentUser, setCurrentUser] = useState<User | null>(null);
+	const [managers, setManagers] = useState<User[]>([]);
+	const [openAssignModal, setOpenAssignModal] = useState(false);
+	const [selectedManager, setSelectedManager] = useState<number | "">("");
 
 	useEffect(() => {
 		const fetchPrtners = async () => {
@@ -63,17 +80,24 @@ const PartnersMeeting = () => {
 		fetchPrtners();
 	}, []);
 
+	useEffect(() => {
+		const userRole = localStorage.getItem("AUTH_USER");
+		if (userRole) {
+			setCurrentUser({ id: 0, name: "Local User", role: userRole });
+		}
+	}, []);
+
 	const handleMenuClick = (
 		event: React.MouseEvent<HTMLElement>,
 		id: number
 	) => {
 		setAnchorEl(event.currentTarget);
-		setSelectedImamId(id);
+		setSelectedPartnerId(id);
 	};
 
 	const handleMenuClose = () => {
 		setAnchorEl(null);
-		setSelectedImamId(null);
+		setSelectedPartnerId(null);
 	};
 
 	const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -89,6 +113,68 @@ const PartnersMeeting = () => {
 		setFilteredRows(filtered);
 	};
 
+	const fetchManagers = async () => {
+		try {
+			const token = localStorage.getItem(AUTH_TOKEN_KEY);
+			const res = await fetch(`${import.meta.env.VITE_API_URL}/api/users/managers?partner_id=${selectedPartnerId}`,{
+				method: "GET",
+				headers: {
+					"Content-Type": "application/json",
+					Authorization: `Bearer ${token}`,
+				},
+			});
+			const data = await res.json();
+			setManagers(Array.isArray(data) ? data : data.managers || []);
+		} catch (err) {
+			console.error("Failed to fetch managers", err);
+		}
+	};
+
+	const handleAssignClick = (partnerId: number) => {
+		if (!currentUser) return;
+
+		if (currentUser.role === "admin") {
+			setSelectedPartnerId(partnerId);
+			fetchManagers();
+			setOpenAssignModal(true);
+			setAnchorEl(null);
+		} else if (currentUser.role === "manager") {
+			navigate(`/meetings/new/partner?id=${partnerId}`);
+		}
+	};
+
+	const assignManager = async () => {
+		if (!selectedPartnerId || !selectedManager) return;
+
+		try {
+			const token = localStorage.getItem(AUTH_TOKEN_KEY);
+			const res = await fetch(
+				`${import.meta.env.VITE_API_URL}/api/partners/${selectedPartnerId}`,
+				{
+					method: "PUT",
+					headers: {
+						"Content-Type": "application/json",
+						Authorization: `Bearer ${token}`,
+					},
+					body: JSON.stringify({
+						manager_id: selectedManager,
+					}),
+				}
+			);
+			console.log("Response status:", res.status);
+
+			if (!res.ok) {
+				throw new Error("Failed to assign manager");
+			}
+
+			// const data = await res.json();
+			toast.success(" Partner assigned successfully:");
+		} catch (err) {
+			console.error(" Error assigning manager:", err);
+		} finally {
+			setOpenAssignModal(false);
+		}
+	};
 	const columns: GridColDef[] = [
 		{
 			field: "counter",
@@ -102,6 +188,8 @@ const PartnersMeeting = () => {
 		{ field: "contact", headerName: "Phone", flex: 1 },
 		{ field: "region_id", headerName: "Region", flex: 1 },
 		{ field: "address", headerName: "Address", flex: 1 },
+		...(currentUser?.role === "admin" || currentUser?.role === "manager"
+			? [
 		{
 			field: "actions",
 			headerName: "Actions",
@@ -119,36 +207,23 @@ const PartnersMeeting = () => {
 						anchorEl={anchorEl}
 						open={
 							Boolean(anchorEl) &&
-							selectedImamId === params.row.id
+							selectedPartnerId === params.row.id
 						}
 						onClose={handleMenuClose}
 					>
 						<MenuItem
 							onClick={() => {
-								navigate(`/meetings/new/partner?id=${params.row.id}`);
-								handleMenuClose();
+								handleAssignClick(params.row.id);
 							}}
 						>
 							Assign
 						</MenuItem>
-						{/* <MenuItem
-							onClick={() => {
-								handleMenuClose();
-							}}
-						>
-							Reach Outs
-						</MenuItem>
-						<MenuItem
-							onClick={() => {
-								handleMenuClose();
-							}}
-						>
-							Meetings
-						</MenuItem> */}
 					</Menu>
 				</Box>
 			),
 		},
+		]
+			: []),
 	];
 
 	return (
@@ -241,6 +316,39 @@ const PartnersMeeting = () => {
 					/>
 				</Paper>
 			</Box>
+			{/* Assign Modal for Admin */}
+			<Dialog open={openAssignModal} onClose={() => setOpenAssignModal(false)}>
+				<DialogTitle>Assign Imam to Manager</DialogTitle>
+				<DialogContent>
+					<TextField
+						select
+						label="Select Manager"
+						fullWidth
+						value={selectedManager}
+						onChange={(e) => setSelectedManager(Number(e.target.value))}
+						sx={{ mt: 2 }}
+					>
+						{Array.isArray(managers) && managers.map((m) => (
+							<MenuItem key={m.id} value={m.id}>
+								{m.name}
+							</MenuItem>
+						))}
+					</TextField>
+				</DialogContent>
+				<DialogActions>
+					<Button onClick={() => setOpenAssignModal(false)}>Cancel</Button>
+					<Button
+						onClick={() => {
+							assignManager();
+							setOpenAssignModal(false);
+						}}
+						variant="contained"
+						disabled={!selectedManager}
+					>
+						Assign
+					</Button>
+				</DialogActions>
+			</Dialog>
 		</Box>
 	);
 };

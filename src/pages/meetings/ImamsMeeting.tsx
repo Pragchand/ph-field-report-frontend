@@ -137,7 +137,7 @@ const ImamsMeeting = () => {
 	const fetchManagers = async () => {
 		try {
 			const token = localStorage.getItem(AUTH_TOKEN_KEY);
-			const res = await fetch(`${import.meta.env.VITE_API_URL}/api/users/managers`, {
+			const res = await fetch(`${import.meta.env.VITE_API_URL}/api/users/managers?imam_id=${selectedImamId}`,{
 				method: "GET",
 				headers: {
 					"Content-Type": "application/json",
