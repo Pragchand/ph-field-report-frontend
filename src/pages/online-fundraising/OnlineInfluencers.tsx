@@ -10,7 +10,6 @@ import {
 } from "@mui/material";
 import Sidebar from "../../layout/Sidebar";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
-import SearchIcon from "@mui/icons-material/Search";
 import PeopleIcon from "@mui/icons-material/People";
 import EditIcon from "@mui/icons-material/Edit";
 
@@ -34,7 +33,8 @@ const OnlineInfluencers = () => {
 				const response = await fetch(
 					`${import.meta.env.VITE_API_URL}/api/influencers/`
 				);
-				const data: Influencer[] = await response.json();setRows(data);
+				const data: Influencer[] = await response.json();
+				setRows(data);
 				setFilteredRows(data);
 			} catch (error) {
 				console.error("Failed to fetch users:", error);
@@ -75,7 +75,7 @@ const OnlineInfluencers = () => {
 			headerName: "Actions",
 			width: 120,
 			sortable: false,
-			renderCell: (params) => (
+			renderCell: () => (
 				<Box>
 					<IconButton size="small" color="primary">
 						<EditIcon />
@@ -139,12 +139,16 @@ const OnlineInfluencers = () => {
 								fullWidth
 								size="small"
 								variant="outlined"
-								InputProps={{
-									startAdornment: (
-										<InputAdornment position="start">
-											<SearchIcon />
-										</InputAdornment>
-									),
+								slotProps={{
+									input: {
+										startAdornment: (
+											<InputAdornment position="start">
+												<Box className="material-symbols-outlined">
+													search
+												</Box>
+											</InputAdornment>
+										),
+									},
 								}}
 							/>
 						</Box>
@@ -179,8 +183,8 @@ const OnlineInfluencers = () => {
 					<DataGrid
 						rows={filteredRows}
 						columns={columns}
-						pageSize={10}
-						rowsPerPageOptions={[]}
+						paginationModel={{ pageSize: 10, page: 0 }}
+						pageSizeOptions={[10]}
 						getRowId={(row) => row.id}
 						disableRowSelectionOnClick
 						sx={{

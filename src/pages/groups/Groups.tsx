@@ -110,7 +110,12 @@ const Groups = () => {
 			field: "member_count",
 			headerName: "Members",
 			flex: 1,
-			valueGetter: (params) => params.row.members.length,
+			// valueGetter: (params) => params.row.members.length,
+			renderCell: (params) => (
+				<Box sx={{ fontWeight: "bold" }}>
+					{params.row.members.length}
+				</Box>
+			),
 		},
 		{
 			field: "status",
@@ -275,8 +280,8 @@ const Groups = () => {
 					<DataGrid
 						rows={filteredRows}
 						columns={columns}
-						pageSize={10}
-						rowsPerPageOptions={[]}
+						paginationModel={{ pageSize: 10, page: 0 }}
+						pageSizeOptions={[10]}
 						getRowId={(row) => row.id}
 						disableRowSelectionOnClick
 						sx={{
