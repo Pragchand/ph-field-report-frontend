@@ -128,12 +128,12 @@ const Login = () => {
 					Login
 				</Button>
 
-				<Typography mt={3} fontSize={14}>
+				{/* <Typography mt={3} fontSize={14}>
 					Not registered?{" "}
 					<Link component={RouterLink} to="/signup">
 						Click here to register
 					</Link>
-				</Typography>
+				</Typography> */}
 			</Paper>
 		</Box>
 	);
