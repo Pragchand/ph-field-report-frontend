@@ -21,6 +21,7 @@ import Sidebar from "../../layout/Sidebar";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
 import { AUTH_TOKEN_KEY } from "../../constants/storageKeys";
 import toast from "react-hot-toast";
+import { format } from "date-fns";
 
 interface Imam {
 	id: number;
@@ -134,10 +135,10 @@ const ImamsMeeting = () => {
 		setFilteredRows(filtered);
 	};
 
-	const fetchManagers = async () => {
+	const fetchManagers = async (regionId: number) => {
 		try {
 			const token = localStorage.getItem(AUTH_TOKEN_KEY);
-			const res = await fetch(`${import.meta.env.VITE_API_URL}/api/users/managers?imam_id=${selectedImamId}`,{
+			const res = await fetch(`${import.meta.env.VITE_API_URL}/api/users/managers?region_id=${regionId}`,{
 				method: "GET",
 				headers: {
 					"Content-Type": "application/json",
@@ -154,9 +155,15 @@ const ImamsMeeting = () => {
 	const handleAssignClick = (imamId: number) => {
 		if (!currentUser) return;
 
+		const imam = rows.find((row) => row.id === imamId);
+		if (!imam || !imam.region_id) {
+			toast.error("Region not found for this Imam");
+			return;
+		}
+
 		if (currentUser.role === "admin") {
 			setSelectedImamId(imamId);
-			fetchManagers();
+			fetchManagers(imam.region_id); 
 			setOpenAssignModal(true);
 			setAnchorEl(null);
 		} else if (currentUser.role === "manager") {
@@ -208,8 +215,14 @@ const ImamsMeeting = () => {
 		{ field: "imam_name", headerName: "Imam Name", flex: 1 },
 		{ field: "phone_number", headerName: "Phone", flex: 1 },
 		{ field: "email_address", headerName: "Email", flex: 1 },
-		{ field: "region_id", headerName: "Region", flex: 1 },
-		{ field: "created_at", headerName: "Date", flex: 1 },
+		{ field: "region_id", headerName: "Region ID", flex: 1 },
+		{ field: "created_at", headerName: "Date", flex: 1,
+			renderCell: (params) => {
+				const date = params.value;
+				if (!date) return "-";
+				return format(new Date(date), "dd-MM-yyyy"); 
+			},
+		 },
 		{
 			field: "status",
 			headerName: "Status",

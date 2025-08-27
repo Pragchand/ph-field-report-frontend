@@ -35,6 +35,7 @@ const NewImamMeeting = () => {
     const [searchParams] = useSearchParams();
     const imamId = searchParams.get("id");
     const [users, setUsers] = useState<{ id: number; name: string }[]>([]);
+    const [employees, setEmployees] = useState<User[]>([]);
 
     const [formData, setFormData] = useState<NewImam>({
         imam_id: imamId ? parseInt(imamId) : 0,
@@ -59,12 +60,16 @@ const NewImamMeeting = () => {
                     },
                 });
                 const data: User[] = await res.json();
-                const employeeUsers = data.filter((user: any) => user.role === "employee")
-                    .map((emp) => ({
-                        id: emp.id,
-                        name: emp.name,
-                    }));
-                setUsers(employeeUsers);
+                setUsers(data);
+
+                const empRes = await fetch(`${import.meta.env.VITE_API_URL}/api/users/employees`, {
+                    headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${token}`,
+                    },
+                });
+                const employees: User[] = await empRes.json();
+                setEmployees(employees);
             } catch (e) {
                 console.error("Failed to load users", e);
             }
@@ -150,7 +155,7 @@ const NewImamMeeting = () => {
                                     <MenuItem value="">
                                         Select Employee
                                     </MenuItem>
-                                    {users.map((emp) => (
+                                    {employees.map((emp) => (
                                         <MenuItem key={emp.id} value={emp.id}>
                                             {emp.name}
                                         </MenuItem>
