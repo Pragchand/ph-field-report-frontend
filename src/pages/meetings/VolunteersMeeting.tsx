@@ -13,6 +13,7 @@ import { DataGrid, type GridColDef } from "@mui/x-data-grid";
 import SearchIcon from "@mui/icons-material/Search";
 import PeopleIcon from "@mui/icons-material/People";
 import EditIcon from "@mui/icons-material/Edit";
+import { AUTH_TOKEN_KEY } from "../../constants/storageKeys";
 
 interface User {
 	id: number;
@@ -20,7 +21,7 @@ interface User {
 	email: string;
 	role: string;
 	phone_number: string;
-	region: string;
+	region_id: string;
 	city: string;
 	created_at: string;
 }
@@ -33,8 +34,20 @@ const VolunteersMeeting = () => {
 	useEffect(() => {
 		const fetchUsers = async () => {
 			try {
+				const token = localStorage.getItem(AUTH_TOKEN_KEY);
+				if (!token) {
+					localStorage.clear();
+					window.location.href = "/";
+					return;
+				}
 				const response = await fetch(
-					`${import.meta.env.VITE_API_URL}/api/users/`
+					`${import.meta.env.VITE_API_URL}/api/users/`,
+					{
+						headers: {
+							"Content-Type": "application/json",
+							Authorization: `Bearer ${token}`,
+						},
+					}
 				);
 				const data: User[] = await response.json();
 				const filteredData = data.filter(
@@ -60,7 +73,6 @@ const VolunteersMeeting = () => {
 					row.email.toLowerCase().includes(value) ||
 					row.role.toLowerCase().includes(value) ||
 					row.phone_number?.toLowerCase().includes(value) ||
-					row.region?.toLowerCase().includes(value) ||
 					row.city?.toLowerCase().includes(value))
 		);
 		setFilteredRows(filtered);
@@ -78,7 +90,7 @@ const VolunteersMeeting = () => {
 		{ field: "email", headerName: "Email", flex: 1.5 },
 		{ field: "role", headerName: "Role", flex: 1 },
 		{ field: "phone_number", headerName: "Phone", flex: 1 },
-		{ field: "region", headerName: "Region", flex: 1 },
+		{ field: "region_id", headerName: "Region ID", flex: 1 },
 		{ field: "city", headerName: "City", flex: 1 },
 		{
 			field: "actions",

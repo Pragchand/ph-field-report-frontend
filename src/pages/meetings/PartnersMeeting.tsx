@@ -27,7 +27,7 @@ interface Prtner {
 	partner_name: string;
 	email: string;
 	contact: string;
-	region_id: string;
+	region_id: number;
 	address: string;
 	created_at: string;
 }
@@ -107,16 +107,15 @@ const PartnersMeeting = () => {
 			(row) =>
 				row.partner_name.toLowerCase().includes(value) ||
 				row.email.toLowerCase().includes(value) ||
-				row.contact?.toLowerCase().includes(value) ||
-				row.region_id?.toLowerCase().includes(value)
+				row.contact?.toLowerCase().includes(value)
 		);
 		setFilteredRows(filtered);
 	};
 
-	const fetchManagers = async () => {
+	const fetchManagers = async (regionId: number) => {
 		try {
 			const token = localStorage.getItem(AUTH_TOKEN_KEY);
-			const res = await fetch(`${import.meta.env.VITE_API_URL}/api/users/managers?partner_id=${selectedPartnerId}`,{
+			const res = await fetch(`${import.meta.env.VITE_API_URL}/api/users/managers?region_id=${regionId}`,{
 				method: "GET",
 				headers: {
 					"Content-Type": "application/json",
@@ -133,9 +132,15 @@ const PartnersMeeting = () => {
 	const handleAssignClick = (partnerId: number) => {
 		if (!currentUser) return;
 
+		const partner = rows.find((row) => row.id === partnerId);
+		if (!partner || !partner.region_id) {
+			toast.error("Region not found for this partner");
+			return;
+		}
+
 		if (currentUser.role === "admin") {
 			setSelectedPartnerId(partnerId);
-			fetchManagers();
+			fetchManagers(partner.region_id);
 			setOpenAssignModal(true);
 			setAnchorEl(null);
 		} else if (currentUser.role === "manager") {
