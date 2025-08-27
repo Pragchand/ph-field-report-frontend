@@ -10,7 +10,6 @@ import {
 } from "@mui/material";
 import Sidebar from "../../layout/Sidebar";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
-import SearchIcon from "@mui/icons-material/Search";
 import PeopleIcon from "@mui/icons-material/People";
 import EditIcon from "@mui/icons-material/Edit";
 import { AUTH_TOKEN_KEY } from "../../constants/storageKeys";
@@ -97,7 +96,7 @@ const VolunteersMeeting = () => {
 			headerName: "Actions",
 			width: 120,
 			sortable: false,
-			renderCell: (params) => (
+			renderCell: () => (
 				<Box>
 					<IconButton size="small" color="primary">
 						<EditIcon />
@@ -161,20 +160,23 @@ const VolunteersMeeting = () => {
 								fullWidth
 								size="small"
 								variant="outlined"
-								InputProps={{
-									startAdornment: (
-										<InputAdornment position="start">
-											<SearchIcon />
-										</InputAdornment>
-									),
+								slotProps={{
+									input: {
+										startAdornment: (
+											<InputAdornment position="start">
+												<Box className="material-symbols-outlined">
+													search
+												</Box>
+											</InputAdornment>
+										),
+									},
 								}}
 							/>
 						</Box>
 						<Button
 							variant="contained"
 							onClick={() =>
-								(window.location.href =
-									"/admin/add-user")
+								(window.location.href = "/admin/add-user")
 							}
 							sx={{
 								backgroundColor: "#003f8a",
@@ -201,8 +203,8 @@ const VolunteersMeeting = () => {
 					<DataGrid
 						rows={filteredRows}
 						columns={columns}
-						pageSize={10}
-						rowsPerPageOptions={[]}
+						paginationModel={{ pageSize: 10, page: 0 }}
+						pageSizeOptions={[10]}
 						getRowId={(row) => row.id}
 						disableRowSelectionOnClick
 						sx={{

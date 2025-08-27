@@ -9,7 +9,6 @@ import {
 } from "@mui/material";
 import Sidebar from "../../layout/Sidebar";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
-import SearchIcon from "@mui/icons-material/Search";
 import GroupsIcon from "@mui/icons-material/Groups";
 import EditIcon from "@mui/icons-material/Edit";
 
@@ -53,7 +52,7 @@ const Individuals = () => {
 				row.contactNumber.toLowerCase().includes(value) ||
 				row.relationRole.toLowerCase().includes(value) ||
 				row.notes.toLowerCase().includes(value)
-    );
+		);
 		setFilteredRows(filtered);
 	};
 
@@ -75,7 +74,7 @@ const Individuals = () => {
 			headerName: "Actions",
 			width: 120,
 			sortable: false,
-			renderCell: (params) => (
+			renderCell: () => (
 				<Box>
 					<IconButton size="small" color="primary">
 						<EditIcon />
@@ -139,12 +138,16 @@ const Individuals = () => {
 								fullWidth
 								size="small"
 								variant="outlined"
-								InputProps={{
-									startAdornment: (
-										<InputAdornment position="start">
-											<SearchIcon />
-										</InputAdornment>
-									),
+								slotProps={{
+									input: {
+										startAdornment: (
+											<InputAdornment position="start">
+												<Box className="material-symbols-outlined">
+													search
+												</Box>
+											</InputAdornment>
+										),
+									},
 								}}
 							/>
 						</Box>
@@ -154,8 +157,8 @@ const Individuals = () => {
 					<DataGrid
 						rows={filteredRows}
 						columns={columns}
-						pageSize={10}
-						rowsPerPageOptions={[]}
+						paginationModel={{ pageSize: 10, page: 0 }}
+						pageSizeOptions={[10]}
 						getRowId={(row) => row.id}
 						disableRowSelectionOnClick
 						sx={{

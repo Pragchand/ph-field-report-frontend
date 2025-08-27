@@ -18,7 +18,7 @@ import {
 	DialogTitle
 } from "@mui/material";
 import Sidebar from "../../layout/Sidebar";
-import { DataGrid, type GridColDef } from "@mui/x-data-grid";
+import { DataGrid, type GridColDef, type GridRenderCellParams } from "@mui/x-data-grid";
 import { AUTH_TOKEN_KEY } from "../../constants/storageKeys";
 import toast from "react-hot-toast";
 import { format } from "date-fns";
@@ -204,7 +204,7 @@ const ImamsMeeting = () => {
 		}
 	};
 
-	const columns: GridColDef[] = [
+	const columns: GridColDef<Imam>[] = [
 		{
 			field: "counter",
 			headerName: "#",
@@ -249,7 +249,7 @@ const ImamsMeeting = () => {
 					headerName: "Actions",
 					width: 120,
 					sortable: false,
-					renderCell: (params) => (
+					renderCell: (params: GridRenderCellParams<Imam>) => (
 						<Box>
 							<IconButton
 								aria-label="more"
@@ -348,8 +348,8 @@ const ImamsMeeting = () => {
 					<DataGrid
 						rows={filteredRows}
 						columns={columns}
-						pageSize={10}
-						rowsPerPageOptions={[]}
+						paginationModel={{ pageSize: 10, page: 0 }}
+						pageSizeOptions={[10]}
 						getRowId={(row) => row.id}
 						disableRowSelectionOnClick
 						sx={{

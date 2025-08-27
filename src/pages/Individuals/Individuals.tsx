@@ -16,7 +16,7 @@ import {
 import Sidebar from "../../layout/Sidebar";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
 import { AUTH_TOKEN_KEY } from "../../constants/storageKeys";
-import MoreVertIcon from "@mui/icons-material/MoreVert"; // Import the 3-dot icon
+import MoreVertIcon from "@mui/icons-material/MoreVert";
 
 interface Individual {
 	id: number;
@@ -255,21 +255,23 @@ const Individuals = () => {
 					</Box>
 				</Box>
 				<Grid container spacing={2} mb={4}>
-					<Grid item xs={12}>
+					<Grid size={12}>
 						<TextField
 							placeholder="Search ..."
 							value={search}
 							onChange={handleSearch}
 							fullWidth
 							size="small"
-							InputProps={{
-								startAdornment: (
-									<InputAdornment position="start">
-										<Box className="material-symbols-outlined">
-											search
-										</Box>
-									</InputAdornment>
-								),
+							slotProps={{
+								input: {
+									startAdornment: (
+										<InputAdornment position="start">
+											<Box className="material-symbols-outlined">
+												search
+											</Box>
+										</InputAdornment>
+									),
+								},
 							}}
 						/>
 					</Grid>
@@ -278,8 +280,8 @@ const Individuals = () => {
 					<DataGrid
 						rows={filteredRows}
 						columns={columns}
-						pageSize={10}
-						rowsPerPageOptions={[]}
+						paginationModel={{ pageSize: 10, page: 0 }}
+						pageSizeOptions={[10]}
 						getRowId={(row) => row.id}
 						disableRowSelectionOnClick
 						sx={{

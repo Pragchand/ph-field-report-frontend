@@ -10,17 +10,16 @@ import {
 } from "@mui/material";
 import Sidebar from "../../layout/Sidebar";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
-import SearchIcon from "@mui/icons-material/Search";
 import MenuBookIcon from "@mui/icons-material/MenuBook";
 import EditIcon from "@mui/icons-material/Edit";
 
 interface Sermon {
-  id: number;
-  title: string;
-  speaker: string;
-  date: string;
-  location: string;
-  description: string;
+	id: number;
+	title: string;
+	speaker: string;
+	date: string;
+	location: string;
+	description: string;
 }
 
 const Sermon = () => {
@@ -53,7 +52,7 @@ const Sermon = () => {
 				row.title.toLowerCase().includes(value) ||
 				row.speaker.toLowerCase().includes(value) ||
 				row.location.toLowerCase().includes(value)
-    );
+		);
 		setFilteredRows(filtered);
 	};
 
@@ -75,7 +74,7 @@ const Sermon = () => {
 			headerName: "Actions",
 			width: 120,
 			sortable: false,
-			renderCell: (params) => (
+			renderCell: () => (
 				<Box>
 					<IconButton size="small" color="primary">
 						<EditIcon />
@@ -139,20 +138,23 @@ const Sermon = () => {
 								fullWidth
 								size="small"
 								variant="outlined"
-								InputProps={{
-									startAdornment: (
-										<InputAdornment position="start">
-											<SearchIcon />
-										</InputAdornment>
-									),
+								slotProps={{
+									input: {
+										startAdornment: (
+											<InputAdornment position="start">
+												<Box className="material-symbols-outlined">
+													search
+												</Box>
+											</InputAdornment>
+										),
+									},
 								}}
 							/>
 						</Box>
 						<Button
 							variant="contained"
 							onClick={() =>
-								(window.location.href =
-									"/sermons/new")
+								(window.location.href = "/sermons/new")
 							}
 							sx={{
 								backgroundColor: "#003f8a",
@@ -179,8 +181,8 @@ const Sermon = () => {
 					<DataGrid
 						rows={filteredRows}
 						columns={columns}
-						pageSize={10}
-						rowsPerPageOptions={[]}
+						paginationModel={{ pageSize: 10, page: 0 }}
+						pageSizeOptions={[10]}
 						getRowId={(row) => row.id}
 						disableRowSelectionOnClick
 						sx={{

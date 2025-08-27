@@ -167,15 +167,17 @@ import EventsList from "./EventsList";
 // 								fullWidth
 // 								size="small"
 // 								variant="outlined"
-// 								InputProps={{
-// 									startAdornment: (
-// 										<InputAdornment position="start">
-// 											<Box className="material-symbols-outlined">
-// 												search
-// 											</Box>
-// 										</InputAdornment>
-// 									),
-// 								}}
+								// slotProps={{
+								// 	input: {
+								// 		startAdornment: (
+								// 			<InputAdornment position="start">
+								// 				<Box className="material-symbols-outlined">
+								// 					search
+								// 				</Box>
+								// 			</InputAdornment>
+								// 		),
+								// 	},
+								// }}
 // 							/>
 // 						</Box>
 
