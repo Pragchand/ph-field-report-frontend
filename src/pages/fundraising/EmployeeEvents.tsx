@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import {
 	Box,
 	Typography,
@@ -14,62 +14,105 @@ import { DataGrid, type GridColDef } from "@mui/x-data-grid";
 import { AUTH_TOKEN_KEY } from "../../constants/storageKeys";
 import axios from "axios";
 import toast from "react-hot-toast";
+import FeedbackDialog from "../../components/FeedbackDialog";
 
 interface EmployeeEventRow {
 	id: number;
 	event_name: string;
 	month: string;
+	planned_value: number;
 	expected_amount_per_unit: number;
 	total_expected_amount: number;
 	actual_amount: number;
+	status: string;
 }
+
+const RoleBadge = ({ role }: { role?: string }) => {
+	if (!role) return null;
+	const formatted =
+		role.charAt(0).toUpperCase() + role.slice(1).toLowerCase();
+
+	let roleStyles = "";
+	switch (role.toLowerCase()) {
+		case "cancelled":
+			roleStyles = "bg-red-50 text-red-700 hover:bg-red-200";
+			break;
+		case "pending":
+			roleStyles = "bg-blue-50 text-blue-700 hover:bg-blue-200";
+			break;
+		case "completed":
+			roleStyles = "bg-green-50 text-green-700 hover:bg-green-200";
+			break;
+		case "in_progress":
+			roleStyles = "bg-yellow-50 text-yellow-700 hover:bg-yellow-200";
+			break;
+		default:
+			roleStyles = "bg-gray-100 text-gray-600 hover:bg-gray-200";
+	}
+
+	return (
+		<Typography
+			fontWeight={600}
+			fontSize={"0.75rem"}
+			className={`inline-flex items-center rounded-full border px-2.5 py-0.5 capitalize transition-colors border-transparent ${roleStyles}`}
+		>
+			{formatted}
+		</Typography>
+	);
+};
 
 const EmployeeEvents: React.FC = () => {
 	const [search, setSearch] = useState("");
 	const [rows, setRows] = useState<EmployeeEventRow[]>([]);
 	const [filteredRows, setFilteredRows] = useState<EmployeeEventRow[]>([]);
 
-	useEffect(() => {
-		const fetchEmployeeEvents = async () => {
-			try {
-				const token = localStorage.getItem(AUTH_TOKEN_KEY);
-				if (!token) {
-					localStorage.clear();
-					window.location.href = "/";
-					return;
-				}
+	const [feedbackOpen, setFeedbackOpen] = useState(false);
+	const [selectedAssignmentId, setSelectedAssignmentId] = useState<
+		number | null
+	>(null);
 
-				const response = await axios.get(
-					`${import.meta.env.VITE_API_URL}/api/employee-assignments`,
-					{
-						headers: {
-							Authorization: `Bearer ${token}`,
-						},
-					}
-				);
-
-				const data: EmployeeEventRow[] = response.data.map(
-					(assignment: any) => ({
-						id: assignment.assignment_id,
-						event_name: assignment.event_name,
-						month: assignment.month_name,
-						expected_amount_per_unit:
-							assignment.expected_amount_per_unit,
-						total_expected_amount: assignment.total_expected_amount,
-						actual_amount: assignment.actual_amount,
-					})
-				);
-
-				setRows(data);
-				setFilteredRows(data);
-			} catch (error) {
-				console.error("Failed to fetch employee assignments:", error);
-				toast.error("Failed to fetch your assigned events.");
+	const fetchEmployeeEvents = useCallback(async () => {
+		try {
+			const token = localStorage.getItem(AUTH_TOKEN_KEY);
+			if (!token) {
+				localStorage.clear();
+				window.location.href = "/";
+				return;
 			}
-		};
 
-		fetchEmployeeEvents();
+			const response = await axios.get(
+				`${import.meta.env.VITE_API_URL}/api/employee-assignments`,
+				{
+					headers: { Authorization: `Bearer ${token}` },
+				}
+			);
+
+			const data: EmployeeEventRow[] = response.data.map(
+				(assignment: any) => ({
+					id: assignment.assignment_id,
+					event_name: assignment.event_name,
+					month: assignment.month_name,
+					planned_value: assignment.planned_value,
+					expected_amount_per_unit:
+						assignment.expected_amount_per_unit ?? 0,
+					total_expected_amount:
+						assignment.total_expected_amount ?? 0,
+					actual_amount: assignment.actual_amount ?? 0,
+					status: assignment.status ?? "pending",
+				})
+			);
+
+			setRows(data);
+			setFilteredRows(data);
+		} catch (error) {
+			console.error("Failed to fetch employee assignments:", error);
+			toast.error("Failed to fetch your assigned events.");
+		}
 	}, []);
+
+	useEffect(() => {
+		fetchEmployeeEvents();
+	}, [fetchEmployeeEvents]);
 
 	const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
 		const value = e.target.value.toLowerCase();
@@ -86,32 +129,45 @@ const EmployeeEvents: React.FC = () => {
 		{ field: "event_name", headerName: "Event Name", flex: 1.5 },
 		{ field: "month", headerName: "Month", flex: 1 },
 		{
+			field: "planned_value",
+			headerName: "Planned Events",
+			width: 150,
+		},
+		{
 			field: "expected_amount_per_unit",
-			headerName: "Expected / Unit",
-			flex: 1,
+			headerName: "Expected Amount Per Person/Event",
+			flex: 1.5,
 		},
 		{
 			field: "total_expected_amount",
-			headerName: "Total Expected",
+			headerName: "Total Expected Amount",
 			flex: 1,
 		},
-		{ field: "actual_amount", headerName: "Actual Raised", flex: 1 },
+		{ field: "actual_amount", headerName: "Actual Raised Amount", flex: 1 },
+		{
+			field: "status",
+			headerName: "Status",
+			flex: 1,
+			renderCell: (params) => <RoleBadge role={params.value} />,
+		},
 		{
 			field: "actions",
 			headerName: "Actions",
-			width: 120,
+			width: 140,
 			sortable: false,
 			renderCell: (params) => {
 				const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(
 					null
 				);
-
-				const handleMenuOpen = (
-					event: React.MouseEvent<HTMLElement>
-				) => {
+				const handleMenuOpen = (event: React.MouseEvent<HTMLElement>) =>
 					setAnchorEl(event.currentTarget);
-				};
 				const handleMenuClose = () => setAnchorEl(null);
+
+				const handleOpenFeedback = () => {
+					setSelectedAssignmentId(params.row.id);
+					setFeedbackOpen(true);
+					handleMenuClose();
+				};
 
 				return (
 					<>
@@ -132,12 +188,7 @@ const EmployeeEvents: React.FC = () => {
 							>
 								View Details
 							</MenuItem>
-							<MenuItem
-								onClick={() => {
-									// Modal or Page?
-									console.log("Feedback for", params.row.id);
-								}}
-							>
+							<MenuItem onClick={handleOpenFeedback}>
 								Add Feedback
 							</MenuItem>
 						</Menu>
@@ -205,6 +256,7 @@ const EmployeeEvents: React.FC = () => {
 						/>
 					</Box>
 				</Box>
+
 				<Paper elevation={1} sx={{ height: 530, borderRadius: 2 }}>
 					<DataGrid
 						rows={filteredRows}
@@ -229,6 +281,19 @@ const EmployeeEvents: React.FC = () => {
 					/>
 				</Paper>
 			</Box>
+
+			<FeedbackDialog
+				assignmentId={selectedAssignmentId ?? 0}
+				open={feedbackOpen}
+				onClose={() => {
+					setFeedbackOpen(false);
+					setSelectedAssignmentId(null);
+				}}
+				onSubmitted={() => {
+					toast.success("Feedback submitted!");
+					fetchEmployeeEvents();
+				}}
+			/>
 		</Box>
 	);
 };
