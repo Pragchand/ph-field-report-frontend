@@ -10,7 +10,6 @@ import {
 } from "@mui/material";
 import Sidebar from "../../layout/Sidebar";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
-import SearchIcon from "@mui/icons-material/Search";
 import VolunteerActivismIcon from "@mui/icons-material/VolunteerActivism";
 import EditIcon from "@mui/icons-material/Edit";
 
@@ -54,7 +53,7 @@ const Donors = () => {
 				row.email.toLowerCase().includes(value) ||
 				row.phone.toLowerCase().includes(value) ||
 				row.purpose.toLowerCase().includes(value)
-    );
+		);
 		setFilteredRows(filtered);
 	};
 
@@ -76,7 +75,7 @@ const Donors = () => {
 			headerName: "Actions",
 			width: 120,
 			sortable: false,
-			renderCell: (params) => (
+			renderCell: () => (
 				<Box>
 					<IconButton size="small" color="primary">
 						<EditIcon />
@@ -140,20 +139,23 @@ const Donors = () => {
 								fullWidth
 								size="small"
 								variant="outlined"
-								InputProps={{
-									startAdornment: (
-										<InputAdornment position="start">
-											<SearchIcon />
-										</InputAdornment>
-									),
+								slotProps={{
+									input: {
+										startAdornment: (
+											<InputAdornment position="start">
+												<Box className="material-symbols-outlined">
+													search
+												</Box>
+											</InputAdornment>
+										),
+									},
 								}}
 							/>
 						</Box>
 						<Button
 							variant="contained"
 							onClick={() =>
-								(window.location.href =
-									"/donors/new")
+								(window.location.href = "/donors/new")
 							}
 							sx={{
 								backgroundColor: "#003f8a",
@@ -180,8 +182,8 @@ const Donors = () => {
 					<DataGrid
 						rows={filteredRows}
 						columns={columns}
-						pageSize={10}
-						rowsPerPageOptions={[]}
+						paginationModel={{ pageSize: 10, page: 0 }}
+						pageSizeOptions={[10]}
 						getRowId={(row) => row.id}
 						disableRowSelectionOnClick
 						sx={{

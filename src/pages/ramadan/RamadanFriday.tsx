@@ -9,19 +9,18 @@ import {
 } from "@mui/material";
 import Sidebar from "../../layout/Sidebar";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
-import SearchIcon from "@mui/icons-material/Search";
 import EventIcon from "@mui/icons-material/Event";
 import EditIcon from "@mui/icons-material/Edit";
 
 interface RamadanEvent {
-  id: number;
-  date: string;
-  masjid: string;
-  speaker: string;
-  attendees: number;
-  target_amount: number;
-  raised_amount: number;
-  notes: string;
+	id: number;
+	date: string;
+	masjid: string;
+	speaker: string;
+	attendees: number;
+	target_amount: number;
+	raised_amount: number;
+	notes: string;
 }
 
 const RamadanFriday = () => {
@@ -74,9 +73,13 @@ const RamadanFriday = () => {
 			headerName: "Actions",
 			width: 120,
 			sortable: false,
-			renderCell: (params) => (
+			renderCell: () => (
 				<Box>
-					<IconButton size="small" color="primary" onClick={() => console.log("Edit clicked")}>
+					<IconButton
+						size="small"
+						color="primary"
+						onClick={() => console.log("Edit clicked")}
+					>
 						<EditIcon />
 					</IconButton>
 				</Box>
@@ -138,12 +141,16 @@ const RamadanFriday = () => {
 								fullWidth
 								size="small"
 								variant="outlined"
-								InputProps={{
-									startAdornment: (
-										<InputAdornment position="start">
-											<SearchIcon />
-										</InputAdornment>
-									),
+								slotProps={{
+									input: {
+										startAdornment: (
+											<InputAdornment position="start">
+												<Box className="material-symbols-outlined">
+													search
+												</Box>
+											</InputAdornment>
+										),
+									},
 								}}
 							/>
 						</Box>
@@ -153,8 +160,8 @@ const RamadanFriday = () => {
 					<DataGrid
 						rows={filteredRows}
 						columns={columns}
-						pageSize={10}
-						rowsPerPageOptions={[]}
+						paginationModel={{ pageSize: 10, page: 0 }}
+						pageSizeOptions={[10]}
 						getRowId={(row) => row.id}
 						disableRowSelectionOnClick
 						sx={{

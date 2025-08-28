@@ -10,16 +10,15 @@ import {
 } from "@mui/material";
 import Sidebar from "../../layout/Sidebar";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
-import SearchIcon from "@mui/icons-material/Search";
 import VolunteerActivismIcon from "@mui/icons-material/VolunteerActivism";
 import EditIcon from "@mui/icons-material/Edit";
 
 interface Donation {
-  id: number;
-  donorName: string;
-  amount: number;
-  date: string;
-  method: string;
+	id: number;
+	donorName: string;
+	amount: number;
+	date: string;
+	method: string;
 }
 
 const Donations = () => {
@@ -51,7 +50,7 @@ const Donations = () => {
 			(row) =>
 				row.donorName.toLowerCase().includes(value) ||
 				row.method.toLowerCase().includes(value)
-			);
+		);
 		setFilteredRows(filtered);
 	};
 
@@ -72,7 +71,7 @@ const Donations = () => {
 			headerName: "Actions",
 			width: 120,
 			sortable: false,
-			renderCell: (params) => (
+			renderCell: () => (
 				<Box>
 					<IconButton size="small" color="primary">
 						<EditIcon />
@@ -118,7 +117,7 @@ const Donations = () => {
 							fontWeight="bold"
 							color="black"
 						>
-						 Donations
+							Donations
 						</Typography>
 					</Box>
 
@@ -136,12 +135,16 @@ const Donations = () => {
 								fullWidth
 								size="small"
 								variant="outlined"
-								InputProps={{
-									startAdornment: (
-										<InputAdornment position="start">
-											<SearchIcon />
-										</InputAdornment>
-									),
+								slotProps={{
+									input: {
+										startAdornment: (
+											<InputAdornment position="start">
+												<Box className="material-symbols-outlined">
+													search
+												</Box>
+											</InputAdornment>
+										),
+									},
 								}}
 							/>
 						</Box>
@@ -176,8 +179,8 @@ const Donations = () => {
 					<DataGrid
 						rows={filteredRows}
 						columns={columns}
-						pageSize={10}
-						rowsPerPageOptions={[]}
+						paginationModel={{ pageSize: 10, page: 0 }}
+						pageSizeOptions={[10]}
 						getRowId={(row) => row.id}
 						disableRowSelectionOnClick
 						sx={{
