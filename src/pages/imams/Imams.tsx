@@ -12,10 +12,15 @@ import {
 	MenuItem,
 	Chip,
 	Menu,
+	Dialog,
+	DialogTitle,
+	DialogContent,
+	DialogActions,
 } from "@mui/material";
 import Sidebar from "../../layout/Sidebar";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
 import { AUTH_TOKEN_KEY } from "../../constants/storageKeys";
+import toast from "react-hot-toast";
 
 interface Imam {
 	id: number;
@@ -38,6 +43,10 @@ const Imams = () => {
 	const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
 	const [selectedImamId, setSelectedImamId] = useState<number | null>(null);
 
+	const [openModal, setOpenModal] = useState(false);
+	const [reachoutDate, setReachoutDate] = useState("");
+	const [reachoutAmount, setReachoutAmount] = useState("");
+
 	const handleMenuClick = (
 		event: React.MouseEvent<HTMLElement>,
 		id: number
@@ -48,7 +57,58 @@ const Imams = () => {
 
 	const handleMenuClose = () => {
 		setAnchorEl(null);
+		// setSelectedImamId(null);
+	};
+
+	const handleOpenModal = (imamId: number) => {
+		setSelectedImamId(imamId);
+		setOpenModal(true);
+	};
+
+	const handleCloseModal = () => {
+		setOpenModal(false);
+		setReachoutDate("");
+		setReachoutAmount("");
 		setSelectedImamId(null);
+	};
+
+	const handleSaveReachout = async () => {
+		if (!selectedImamId) return;
+		console.log("Reachout for Imam ID:", selectedImamId, {
+			reach_date: reachoutDate,
+			amount: reachoutAmount,
+			imam_id: selectedImamId,
+		});
+		try {
+			const token = localStorage.getItem(AUTH_TOKEN_KEY);
+			const res = await fetch(
+				`${import.meta.env.VITE_API_URL}/api/imams/${selectedImamId}`,
+				{
+					method: "PUT",
+					headers: {
+						"Content-Type": "application/json",
+						Authorization: `Bearer ${token}`,
+					},
+					body: JSON.stringify({
+						imam_id: selectedImamId,
+						reach_date: reachoutDate,
+						amount: reachoutAmount,
+					}),
+				}
+			);
+			console.log("Response status:", res.status);
+
+			if (!res.ok) {
+				throw new Error("Failed to add reachout");
+			}
+
+			// const data = await res.json();
+			toast.success(" Imam reachout added successfully:");
+		} catch (err) {
+			console.error(" Error add reachout:", err);
+		} finally {
+			handleCloseModal();
+		}
 	};
 
 	useEffect(() => {
@@ -177,16 +237,16 @@ const Imams = () => {
 					>
 						<MenuItem
 							onClick={() => {
-								navigate(`/imams/${params.row.id}`);
+								navigate(`/imams/detail/${params.row.id}`);
 								handleMenuClose();
 							}}
 						>
 							Edit
 						</MenuItem>
 						<MenuItem
-							onClick={() => {
-								handleMenuClose();
-							}}
+							onClick={() => 
+								handleOpenModal(params.row.id)
+							}
 						>
 							Reach Outs
 						</MenuItem>
@@ -314,6 +374,71 @@ const Imams = () => {
 					/>
 				</Paper>
 			</Box>
+			<Dialog open={openModal} onClose={handleCloseModal} maxWidth="sm" fullWidth>
+				<DialogTitle>Reach Out</DialogTitle>
+				<DialogContent dividers>
+					<Box display="flex" flexDirection="column" gap={2} mt={1}>
+						<TextField
+							label="Date"
+							type="date"
+							value={reachoutDate}
+							onChange={(e) => setReachoutDate(e.target.value)}
+							InputLabelProps={{ shrink: true }}
+							fullWidth
+						/>
+						<TextField
+							label="Amount"
+							type="number"
+							value={reachoutAmount}
+							onChange={(e) => setReachoutAmount(e.target.value)}
+							fullWidth
+							InputProps={{
+								startAdornment: <InputAdornment position="start">$</InputAdornment>,
+							}}
+						/>
+					</Box>
+				</DialogContent>
+				<DialogActions>
+					<Button 
+						onClick={handleCloseModal}
+						sx={{
+                                backgroundColor: "#e9ecef",
+                                color: "#003f8a",
+                                fontWeight: 600,
+                                paddingY: 1,
+                                paddingX: 3,
+                                textTransform: "none",
+                                borderRadius: 5,
+                                "&:hover": {
+                                    backgroundColor: "#ced4da",
+                                },
+                            }}
+					>
+						Cancel
+					</Button>
+					<Button 
+						onClick={() => {
+							handleSaveReachout();
+							handleCloseModal();
+						}}
+						variant="contained"
+						disabled={!selectedImamId}
+						sx={{
+                                backgroundColor: "#003f8a",
+                                fontWeight: 600,
+                                paddingY: 1,
+                                paddingX: 3,
+                                textTransform: "none",
+                                borderRadius: 5,
+                                "&:hover": {
+                                    backgroundColor: "#002e6b",
+                                },
+                            }}
+					>
+						Save
+					</Button>
+				</DialogActions>
+			</Dialog>
 		</Box>
 	);
 };

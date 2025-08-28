@@ -61,7 +61,7 @@ const GroupsReachout = () => {
 
 	const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
 		const value = e.target.value.toLowerCase();
-		setSearch(value);
+		setSearch(value); 
 		const filtered = rows.filter(
 			(row) =>
 				row.group_name.toLowerCase().includes(value) ||
