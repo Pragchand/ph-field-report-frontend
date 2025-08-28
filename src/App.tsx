@@ -53,6 +53,7 @@ import NewGroup from "./pages/groups/NewGroup";
 import Groups from "./pages/groups/Groups";
 import Imams from "./pages/imams/Imams";
 import NewImam from "./pages/imams/NewImam";
+import ImamDetail from "./pages/imams/ImamDetail"
 import Individuals from "./pages/Individuals/Individuals";
 import NewIndividual from "./pages/Individuals/NewIndividual";
 import Teams from "./pages/teams/Teams";
@@ -673,6 +674,14 @@ export default function App() {
 						element={
 							<ProtectedRoute>
 								<NewImam />
+							</ProtectedRoute>
+						}
+					/>
+					<Route
+						path="/imams/detail/:id"
+						element={
+							<ProtectedRoute>
+								<ImamDetail />
 							</ProtectedRoute>
 						}
 					/>

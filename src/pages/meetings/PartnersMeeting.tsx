@@ -300,8 +300,12 @@ const PartnersMeeting = () => {
 					<DataGrid
 						rows={filteredRows}
 						columns={columns}
-						pageSize={10}
-						rowsPerPageOptions={[]}
+						initialState={{
+							pagination: {
+							paginationModel: { pageSize: 10 },
+							},
+						}}
+						pageSizeOptions={[10, 25, 50, 100]}
 						getRowId={(row) => row.id}
 						disableRowSelectionOnClick
 						sx={{
