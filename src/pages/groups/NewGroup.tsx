@@ -37,7 +37,7 @@ interface MemberOption {
 
 interface GroupMemberData {
 	group_name: string;
-	members: MemberOption[];
+	members: Pick<MemberOption, "id" | "type">[];
 }
 
 const NewGroup = () => {
@@ -86,14 +86,19 @@ const NewGroup = () => {
 	};
 
 	const handleMembersChange = (e: any) => {
-		const selectedMemberIds = e.target.value;
-		const selectedMembers = selectedMemberIds.map((id: number) => {
-			const member = allMembers.find((m) => m.id === id);
-			return {
-				id: member.id,
-				type: member.type,
-			};
-		});
+		// const selectedMemberIds = e.target.value;
+		const selectedMemberIds: number[] = e.target.value;
+		const selectedMembers = selectedMemberIds
+			.map((id) => {
+				const member = allMembers.find((m) => m.id === id);
+				return member
+					? {
+							id: member.id,
+							type: member.type,
+					  }
+					: null;
+			})
+			.filter((m): m is Pick<MemberOption, "id" | "type"> => m !== null);
 
 		setFormData((prev) => ({
 			...prev,
@@ -136,16 +141,20 @@ const NewGroup = () => {
 	};
 
 	const allMembers: MemberOption[] = [
-		...individuals.map((ind) => ({
-			...ind,
-			name: ind.individual_name,
-			type: "Individual",
-		})),
-		...imams.map((imam) => ({
-			...imam,
-			name: imam.imam_name,
-			type: "Imam",
-		})),
+		...individuals.map(
+			(ind): MemberOption => ({
+				id: ind.id,
+				name: ind.individual_name,
+				type: "Individual",
+			})
+		),
+		...imams.map(
+			(imam): MemberOption => ({
+				id: imam.id,
+				name: imam.imam_name,
+				type: "Imam",
+			})
+		),
 	];
 
 	const getMemberNameById = (id: number) => {

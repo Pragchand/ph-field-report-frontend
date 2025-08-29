@@ -13,11 +13,14 @@ import {
 	DialogActions,
 	Button,
 	Dialog,
-	DialogTitle
+	DialogTitle,
 } from "@mui/material";
 import Sidebar from "../../layout/Sidebar";
-import { DataGrid, type GridColDef } from "@mui/x-data-grid";
-import SearchIcon from "@mui/icons-material/Search";
+import {
+	DataGrid,
+	type GridColDef,
+	type GridRenderCellParams,
+} from "@mui/x-data-grid";
 import PeopleIcon from "@mui/icons-material/People";
 import { AUTH_TOKEN_KEY } from "../../constants/storageKeys";
 import toast from "react-hot-toast";
@@ -44,7 +47,9 @@ const PartnersMeeting = () => {
 	const [rows, setRows] = useState<Prtner[]>([]);
 	const [filteredRows, setFilteredRows] = useState<Prtner[]>([]);
 	const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-	const [selectedPartnerId, setSelectedPartnerId] = useState<number | null>(null);
+	const [selectedPartnerId, setSelectedPartnerId] = useState<number | null>(
+		null
+	);
 
 	const [currentUser, setCurrentUser] = useState<User | null>(null);
 	const [managers, setManagers] = useState<User[]>([]);
@@ -115,13 +120,18 @@ const PartnersMeeting = () => {
 	const fetchManagers = async (regionId: number) => {
 		try {
 			const token = localStorage.getItem(AUTH_TOKEN_KEY);
-			const res = await fetch(`${import.meta.env.VITE_API_URL}/api/users/managers?region_id=${regionId}`,{
-				method: "GET",
-				headers: {
-					"Content-Type": "application/json",
-					Authorization: `Bearer ${token}`,
-				},
-			});
+			const res = await fetch(
+				`${
+					import.meta.env.VITE_API_URL
+				}/api/users/managers?region_id=${regionId}`,
+				{
+					method: "GET",
+					headers: {
+						"Content-Type": "application/json",
+						Authorization: `Bearer ${token}`,
+					},
+				}
+			);
 			const data = await res.json();
 			setManagers(Array.isArray(data) ? data : data.managers || []);
 		} catch (err) {
@@ -154,7 +164,9 @@ const PartnersMeeting = () => {
 		try {
 			const token = localStorage.getItem(AUTH_TOKEN_KEY);
 			const res = await fetch(
-				`${import.meta.env.VITE_API_URL}/api/partners/${selectedPartnerId}`,
+				`${
+					import.meta.env.VITE_API_URL
+				}/api/partners/${selectedPartnerId}`,
 				{
 					method: "PUT",
 					headers: {
@@ -180,7 +192,7 @@ const PartnersMeeting = () => {
 			setOpenAssignModal(false);
 		}
 	};
-	const columns: GridColDef[] = [
+	const columns: GridColDef<Prtner>[] = [
 		{
 			field: "counter",
 			headerName: "#",
@@ -195,39 +207,43 @@ const PartnersMeeting = () => {
 		{ field: "address", headerName: "Address", flex: 1 },
 		...(currentUser?.role === "admin" || currentUser?.role === "manager"
 			? [
-		{
-			field: "actions",
-			headerName: "Actions",
-			width: 120,
-			sortable: false,
-			renderCell: (params) => (
-				<Box>
-					<IconButton
-						aria-label="more"
-						onClick={(e) => handleMenuClick(e, params.row.id)}
-					>
-						<span className="material-symbols-outlined">more_vert</span>
-					</IconButton>
-					<Menu
-						anchorEl={anchorEl}
-						open={
-							Boolean(anchorEl) &&
-							selectedPartnerId === params.row.id
-						}
-						onClose={handleMenuClose}
-					>
-						<MenuItem
-							onClick={() => {
-								handleAssignClick(params.row.id);
-							}}
-						>
-							Assign
-						</MenuItem>
-					</Menu>
-				</Box>
-			),
-		},
-		]
+					{
+						field: "actions",
+						headerName: "Actions",
+						width: 120,
+						sortable: false,
+						renderCell: (params: GridRenderCellParams<Prtner>) => (
+							<Box>
+								<IconButton
+									aria-label="more"
+									onClick={(e) =>
+										handleMenuClick(e, params.row.id)
+									}
+								>
+									<span className="material-symbols-outlined">
+										more_vert
+									</span>
+								</IconButton>
+								<Menu
+									anchorEl={anchorEl}
+									open={
+										Boolean(anchorEl) &&
+										selectedPartnerId === params.row.id
+									}
+									onClose={handleMenuClose}
+								>
+									<MenuItem
+										onClick={() => {
+											handleAssignClick(params.row.id);
+										}}
+									>
+										Assign
+									</MenuItem>
+								</Menu>
+							</Box>
+						),
+					},
+			  ]
 			: []),
 	];
 
@@ -285,12 +301,16 @@ const PartnersMeeting = () => {
 								fullWidth
 								size="small"
 								variant="outlined"
-								InputProps={{
-									startAdornment: (
-										<InputAdornment position="start">
-											<SearchIcon />
-										</InputAdornment>
-									),
+								slotProps={{
+									input: {
+										startAdornment: (
+											<InputAdornment position="start">
+												<Box className="material-symbols-outlined">
+													search
+												</Box>
+											</InputAdornment>
+										),
+									},
 								}}
 							/>
 						</Box>
@@ -300,6 +320,7 @@ const PartnersMeeting = () => {
 					<DataGrid
 						rows={filteredRows}
 						columns={columns}
+
 						initialState={{
 							pagination: {
 							paginationModel: { pageSize: 10 },
@@ -326,7 +347,10 @@ const PartnersMeeting = () => {
 				</Paper>
 			</Box>
 			{/* Assign Modal for Admin */}
-			<Dialog open={openAssignModal} onClose={() => setOpenAssignModal(false)}>
+			<Dialog
+				open={openAssignModal}
+				onClose={() => setOpenAssignModal(false)}
+			>
 				<DialogTitle>Assign Imam to Manager</DialogTitle>
 				<DialogContent>
 					<TextField
@@ -334,18 +358,23 @@ const PartnersMeeting = () => {
 						label="Select Manager"
 						fullWidth
 						value={selectedManager}
-						onChange={(e) => setSelectedManager(Number(e.target.value))}
+						onChange={(e) =>
+							setSelectedManager(Number(e.target.value))
+						}
 						sx={{ mt: 2 }}
 					>
-						{Array.isArray(managers) && managers.map((m) => (
-							<MenuItem key={m.id} value={m.id}>
-								{m.name}
-							</MenuItem>
-						))}
+						{Array.isArray(managers) &&
+							managers.map((m) => (
+								<MenuItem key={m.id} value={m.id}>
+									{m.name}
+								</MenuItem>
+							))}
 					</TextField>
 				</DialogContent>
 				<DialogActions>
-					<Button onClick={() => setOpenAssignModal(false)}>Cancel</Button>
+					<Button onClick={() => setOpenAssignModal(false)}>
+						Cancel
+					</Button>
 					<Button
 						onClick={() => {
 							assignManager();

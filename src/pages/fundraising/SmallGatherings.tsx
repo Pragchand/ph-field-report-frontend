@@ -193,8 +193,8 @@ import EventsList from "./EventsList";
 // 					<DataGrid
 // 						rows={filteredRows}
 // 						columns={columns}
-// 						pageSize={10}
-// 						rowsPerPageOptions={[]}
+						// paginationModel={{ pageSize: 10, page: 0 }}
+						// pageSizeOptions={[10]}
 // 						getRowId={(row) => row.id}
 // 						disableRowSelectionOnClick
 // 						sx={{

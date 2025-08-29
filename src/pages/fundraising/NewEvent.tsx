@@ -117,6 +117,7 @@ const NewEvent = () => {
 					]);
 
 				setRegions(regionsResponse.data);
+				console.log(regions);
 				setManagers(managersResponse.data);
 				setEventTypes(eventTypesResponse.data);
 			} catch (error) {

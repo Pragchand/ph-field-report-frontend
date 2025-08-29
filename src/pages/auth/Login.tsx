@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { useNavigate, Link as RouterLink } from "react-router-dom";
-import { Box, TextField, Typography, Paper, Button, Link } from "@mui/material";
+import { useNavigate } from "react-router-dom";
+import { Box, TextField, Typography, Paper, Button } from "@mui/material";
 import axios from "axios";
 import { AUTH_TOKEN_KEY, AUTH_USER_KEY } from "../../constants/storageKeys";
 
@@ -128,12 +128,12 @@ const Login = () => {
 					Login
 				</Button>
 
-				<Typography mt={3} fontSize={14}>
+				{/* <Typography mt={3} fontSize={14}>
 					Not registered?{" "}
 					<Link component={RouterLink} to="/signup">
 						Click here to register
 					</Link>
-				</Typography>
+				</Typography> */}
 			</Paper>
 		</Box>
 	);
