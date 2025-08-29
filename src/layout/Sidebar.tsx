@@ -9,18 +9,26 @@ import {
 	useTheme,
 	Button,
 	ListItemButton,
+	Drawer,
+	IconButton,
+	useMediaQuery,
 } from "@mui/material";
+import MenuIcon from "@mui/icons-material/Menu";
 import { AUTH_TOKEN_KEY, AUTH_USER_KEY } from "../constants/storageKeys";
+import { useSidebar } from "../context/SidebarContext";
 
 const Sidebar: React.FC = () => {
 	const [panelTitle, setPanelTitle] = useState("Dashboard");
 	const [userRole, setUserRole] = useState<string>("");
-	const isActive = (path: string) => location.pathname === path;
-
+	// const [mobileOpen, setMobileOpen] = useState(false);
+	const { isMobileOpen, isExpanded, toggleSidebar, toggleMobileSidebar } = useSidebar();
+	
 	const theme = useTheme();
 	const navigate = useNavigate();
 	const location = useLocation();
-
+	const isMobile = useMediaQuery(theme.breakpoints.down(768));
+	const isActive = (path: string) => location.pathname === path;
+	
 	useEffect(() => {
 		const token = localStorage.getItem(AUTH_TOKEN_KEY);
 		if (!token) {
@@ -196,7 +204,8 @@ const Sidebar: React.FC = () => {
 		section.roles.includes(userRole)
 	);
 
-	return (
+	// return (
+		const drawerContent = (
 		<Box
 			className={`fixed top-0 left-0 h-screen border-r bg-gray-100 px-2 transition-all duration-300 z-50 font-arial w-[260px]`}
 			sx={{
@@ -206,6 +215,9 @@ const Sidebar: React.FC = () => {
 				display: "flex",
 				flexDirection: "column",
 				// overflow: "hidden",
+				width: isExpanded ? "260px" : "190px",
+                overflow: "hidden",
+                transition: "width 0.3s ease-in-out",
 			}}
 		>
 			<Box display="flex" flexDirection="column" gap={0.5} mb={3}>
@@ -244,7 +256,7 @@ const Sidebar: React.FC = () => {
 							fontWeight="bold"
 							sx={{ px: 2, mt: 2 }}
 						>
-							{section.title}
+							{isExpanded && section.title}
 						</Typography>
 						{section.items.map((item, i) => (
 							<ListItemButton
@@ -297,7 +309,46 @@ const Sidebar: React.FC = () => {
 				</Button>
 			</Box>
 		</Box>
-	);
+		);
+	return (
+    <>
+      {/* Hamburger Button only on Mobile */}
+      {isMobile && (
+        <IconButton
+          color="inherit"
+          onClick={toggleMobileSidebar}
+          sx={{ position: "fixed", top: 10, left: 10, zIndex: 2000 }}
+        >
+          <MenuIcon />
+        </IconButton>
+      )}
+
+      {/* Mobile Drawer */}
+      <Drawer
+        open={isMobileOpen}
+        onClose={toggleMobileSidebar}
+        variant="temporary"
+        ModalProps={{ keepMounted: true }}
+      >
+        {drawerContent}
+      </Drawer>
+
+      {/* Desktop Permanent Sidebar */}
+      {!isMobile && (
+        <Box
+          sx={{
+            position: "fixed",
+            top: 0,
+            left: 0,
+            height: "100vh",
+            zIndex: 1200,
+          }}
+        >
+          {drawerContent}
+        </Box>
+      )}
+    </>
+  );
 };
 
 export default Sidebar;

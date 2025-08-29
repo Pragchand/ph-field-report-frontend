@@ -94,7 +94,7 @@ export default function App() {
 							</PublicRoute>
 						}
 					/>
-					<Route element={<Layout />}></Route>
+					<Route element={<Layout />}>
 					<Route
 						path="/dashboard"
 						element={
@@ -735,7 +735,7 @@ export default function App() {
 							</ProtectedRoute>
 						}
 					/>
-
+					</Route>
 					{/* Fallback Route */}
 					{/* 404 Not Found Route */}
 					<Route path="*" element={<NotFound />} />
