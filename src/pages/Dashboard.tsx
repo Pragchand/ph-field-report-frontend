@@ -1,5 +1,4 @@
-import { Box, Typography, Paper } from "@mui/material";
-import Sidebar from "../layout/Sidebar";
+import { Box, Typography } from "@mui/material";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from "recharts";
 
 const barData = [
@@ -19,28 +18,15 @@ const COLORS = ["#0088FE", "#00C49F", "#FFBB28"];
 
 const Dashboard = () => {
   return (
-    <Box sx={{  minHeight: "100vh", bgcolor: "#f5f5f5",}}>
-      <Sidebar />
-      <Box
-        sx={{
-          bgcolor: "#f5f5f5",
-          px: 2,
-          py: 2,
-          position: "absolute",
-          top: 0,
-          left: "260px",        
-          right: 0,              
-          minHeight: "100vh",  
-        }}
-      >
-        <Paper elevation={3} sx={{ mt: 4, p: 3, mb: 4, borderRadius: 2 }}>
+      <Box>
+        <Box sx={{ mt: 4, p: 3, mb: 4, borderRadius: 2, boxShadow: 3 }}>
           <Typography variant="h4" fontWeight="bold" color="text.primary">
             Pure Hands Field Report
           </Typography>
           <Typography variant="body2" color="text.secondary">
             Welcome back! Here's an overview of your activities.
           </Typography>
-        </Paper>
+        </Box>
 
         <Box
           sx={{
@@ -49,32 +35,32 @@ const Dashboard = () => {
             gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr", md: "repeat(3, 1fr)" },
           }}
         >
-          <Paper elevation={2} sx={{ p: 3, borderRadius: 2, "&:hover": { boxShadow: 6 } }}>
+          <Box sx={{ p: 3, borderRadius: 2, boxShadow: 2, "&:hover": { boxShadow: 6 } }}>
             <Typography variant="h6" color="text.primary">
               Total Donations
             </Typography>
             <Typography variant="h4" fontWeight="bold" color="success.main" mt={1}>
               $5,200
             </Typography>
-          </Paper>
+          </Box>
 
-          <Paper elevation={2} sx={{ p: 3, borderRadius: 2, "&:hover": { boxShadow: 6 } }}>
+          <Box sx={{ p: 3, borderRadius: 2, boxShadow: 2, "&:hover": { boxShadow: 6 } }}>
             <Typography variant="h6" color="text.primary">
               Active Campaigns
             </Typography>
             <Typography variant="h4" fontWeight="bold" color="primary.main" mt={1}>
               12
             </Typography>
-          </Paper>
+          </Box>
 
-          <Paper elevation={2} sx={{ p: 3, borderRadius: 2, "&:hover": { boxShadow: 6 } }}>
+          <Box sx={{ p: 3, borderRadius: 2, boxShadow: 2, "&:hover": { boxShadow: 6 } }}>
             <Typography variant="h6" color="text.primary">
               Volunteers
             </Typography>
             <Typography variant="h4" fontWeight="bold" color="secondary.main" mt={1}>
               34
             </Typography>
-          </Paper>
+          </Box>
         </Box>
 
         <Box
@@ -85,7 +71,7 @@ const Dashboard = () => {
             mt: 4,
           }}
         >
-          <Paper sx={{ p: 3, borderRadius: 2 }}>
+          <Box sx={{ p: 3, borderRadius: 2, boxShadow: 2 }}>
             <Typography variant="h6" mb={2}>
               Donations Over Time
             </Typography>
@@ -97,9 +83,9 @@ const Dashboard = () => {
                 <Bar dataKey="donations" fill="#8884d8" />
               </BarChart>
             </ResponsiveContainer>
-          </Paper>
+          </Box>
 
-          <Paper sx={{ p: 3, borderRadius: 2 }}>
+          <Box sx={{ p: 3, borderRadius: 2, boxShadow: 2 }}>
             <Typography variant="h6" mb={2}>
               Campaign Distribution
             </Typography>
@@ -121,10 +107,9 @@ const Dashboard = () => {
                 <Tooltip />
               </PieChart>
             </ResponsiveContainer>
-          </Paper>
+          </Box>
         </Box>
       </Box>
-    </Box>
   );
 };
 
