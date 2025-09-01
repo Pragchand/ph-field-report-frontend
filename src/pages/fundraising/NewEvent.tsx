@@ -11,7 +11,6 @@ import {
 	Checkbox,
 	FormControlLabel,
 } from "@mui/material";
-import Sidebar from "../../layout/Sidebar";
 import toast from "react-hot-toast";
 import axios from "axios";
 import { AUTH_TOKEN_KEY } from "../../constants/storageKeys";
@@ -297,226 +296,212 @@ const NewEvent = () => {
 	};
 
 	return (
-		<Box sx={{ minHeight: "100vh", bgcolor: "#f5f5f5", display: "flex" }}>
-			<Sidebar />
-
-			<Box
-				sx={{
-					bgcolor: "#f5f5f5",
-					position: "absolute",
-					top: 0,
-					right: 0,
-					left: "260px",
-					minHeight: "100vh",
-					p: 2,
-				}}
+		<Box>
+			<Typography variant="h4" gutterBottom sx={{ mb: 2, mt: 4 }}>
+				New Event
+			</Typography>
+			<Paper
+				elevation={4}
+				sx={{ p: 4, borderRadius: 4, maxWidth: 800, m: 4 }}
 			>
-				<Typography variant="h4" gutterBottom sx={{ mb: 2, mt: 4 }}>
-					New Event
-				</Typography>
-				<Paper
-					elevation={4}
-					sx={{ p: 4, borderRadius: 4, width: 800, m: 4 }}
-				>
-					<form onSubmit={handleSubmit}>
-						<Grid container spacing={4}>
-							<Grid size={{ xs: 12, sm: 6 }}>
-								<TextField
-									select
-									fullWidth
-									label="Event Type"
-									name="event_type_name"
-									value={formData.event_type_name}
-									onChange={handleMainChange}
-									required
-								>
-									{eventTypes.map((eventType: any) => (
-										<MenuItem
-											key={eventType.event_type_id}
-											value={eventType.event_type_name}
-										>
-											{eventType.event_type_name}
-										</MenuItem>
-									))}
-								</TextField>
-							</Grid>
-							<Grid size={{ xs: 12, sm: 6 }}>
-								<TextField
-									select
-									fullWidth
-									label="Assign To"
-									name="manager_id"
-									value={formData.manager_id || ""}
-									onChange={handleManagerChange}
-									required
-								>
-									{managers.map((manager: any) => (
-										<MenuItem
-											key={manager.id}
-											value={manager.id}
-										>
-											{manager.name}{" "}
-										</MenuItem>
-									))}
-								</TextField>
-							</Grid>
-							<Grid size={{ xs: 12, sm: 6 }}>
-								<TextField
-									fullWidth
-									label="Region"
-									name="region_id"
-									value={formData.region_name || ""}
-									slotProps={{
-										input: {
-											readOnly: true,
-										},
-									}}
-								/>
-							</Grid>
-							<Grid size={{ xs: 12, sm: 6 }}>
-								<TextField
-									fullWidth
-									label="Total Number of events or people"
-									name="num_events_or_people"
-									type="number"
-									value={formData.num_events_or_people}
-									slotProps={{
-										input: {
-											readOnly: true,
-										},
-									}}
-								/>
-							</Grid>
-							<Grid size={{ xs: 12, sm: 6 }}>
-								<TextField
-									fullWidth
-									label="Expected $/event/person"
-									name="expected_amount_per_unit"
-									type="number"
-									value={formData.expected_amount_per_unit}
-									onChange={handleMainChange}
-									required
-								/>
-							</Grid>
-							<Grid size={{ xs: 12, sm: 6 }}>
-								<TextField
-									fullWidth
-									label="Total Amount Expected"
-									name="total_expected_amount"
-									type="number"
-									value={formData.total_expected_amount}
-									slotProps={{
-										input: {
-											readOnly: true,
-										},
-									}}
-								/>
-							</Grid>
-
-							{/* Render extra fields based on selected event type */}
-							{getExtraFields()}
-
-							<Grid size={12}>
-								<Typography variant="h6" gutterBottom>
-									Schedule
-								</Typography>
-								<Grid container spacing={2}>
-									{months.map((month) => (
-										<Grid size={2} key={month}>
-											<FormControlLabel
-												control={
-													<Checkbox
-														checked={selectedMonths.includes(
-															month
-														)}
-														onChange={
-															handleMonthCheckboxChange
-														}
-														name={month}
-													/>
-												}
-												label={month}
-											/>
-											{selectedMonths.includes(month) && (
-												<TextField
-													fullWidth
-													label="Value"
-													type="number"
-													value={
-														formData.monthly_schedule.find(
-															(m) =>
-																m.month_name ===
-																month
-														)?.planned_value ?? ""
-													}
-													onChange={(e) =>
-														handleMonthlyChange(
-															e as React.ChangeEvent<HTMLInputElement>,
-															month
-														)
-													}
-												/>
-											)}
-										</Grid>
-									))}
-								</Grid>
-							</Grid>
-							<Grid size={12}>
-								<TextField
-									fullWidth
-									label="Notes"
-									name="notes"
-									multiline
-									rows={4}
-									value={formData.notes}
-									onChange={handleMainChange}
-								/>
-							</Grid>
+				<form onSubmit={handleSubmit}>
+					<Grid container spacing={4}>
+						<Grid size={{ xs: 12, sm: 6 }}>
+							<TextField
+								select
+								fullWidth
+								label="Event Type"
+								name="event_type_name"
+								value={formData.event_type_name}
+								onChange={handleMainChange}
+								required
+							>
+								{eventTypes.map((eventType: any) => (
+									<MenuItem
+										key={eventType.event_type_id}
+										value={eventType.event_type_name}
+									>
+										{eventType.event_type_name}
+									</MenuItem>
+								))}
+							</TextField>
+						</Grid>
+						<Grid size={{ xs: 12, sm: 6 }}>
+							<TextField
+								select
+								fullWidth
+								label="Assign To"
+								name="manager_id"
+								value={formData.manager_id || ""}
+								onChange={handleManagerChange}
+								required
+							>
+								{managers.map((manager: any) => (
+									<MenuItem
+										key={manager.id}
+										value={manager.id}
+									>
+										{manager.name}{" "}
+									</MenuItem>
+								))}
+							</TextField>
+						</Grid>
+						<Grid size={{ xs: 12, sm: 6 }}>
+							<TextField
+								fullWidth
+								label="Region"
+								name="region_id"
+								value={formData.region_name || ""}
+								slotProps={{
+									input: {
+										readOnly: true,
+									},
+								}}
+							/>
+						</Grid>
+						<Grid size={{ xs: 12, sm: 6 }}>
+							<TextField
+								fullWidth
+								label="Total Number of events or people"
+								name="num_events_or_people"
+								type="number"
+								value={formData.num_events_or_people}
+								slotProps={{
+									input: {
+										readOnly: true,
+									},
+								}}
+							/>
+						</Grid>
+						<Grid size={{ xs: 12, sm: 6 }}>
+							<TextField
+								fullWidth
+								label="Expected $/event/person"
+								name="expected_amount_per_unit"
+								type="number"
+								value={formData.expected_amount_per_unit}
+								onChange={handleMainChange}
+								required
+							/>
+						</Grid>
+						<Grid size={{ xs: 12, sm: 6 }}>
+							<TextField
+								fullWidth
+								label="Total Amount Expected"
+								name="total_expected_amount"
+								type="number"
+								value={formData.total_expected_amount}
+								slotProps={{
+									input: {
+										readOnly: true,
+									},
+								}}
+							/>
 						</Grid>
 
-						<Box
+						{/* Render extra fields based on selected event type */}
+						{getExtraFields()}
+
+						<Grid size={12}>
+							<Typography variant="h6" gutterBottom>
+								Schedule
+							</Typography>
+							<Grid container spacing={2}>
+								{months.map((month) => (
+									<Grid size={2} key={month}>
+										<FormControlLabel
+											control={
+												<Checkbox
+													checked={selectedMonths.includes(
+														month
+													)}
+													onChange={
+														handleMonthCheckboxChange
+													}
+													name={month}
+												/>
+											}
+											label={month}
+										/>
+										{selectedMonths.includes(month) && (
+											<TextField
+												fullWidth
+												label="Value"
+												type="number"
+												value={
+													formData.monthly_schedule.find(
+														(m) =>
+															m.month_name ===
+															month
+													)?.planned_value ?? ""
+												}
+												onChange={(e) =>
+													handleMonthlyChange(
+														e as React.ChangeEvent<HTMLInputElement>,
+														month
+													)
+												}
+											/>
+										)}
+									</Grid>
+								))}
+							</Grid>
+						</Grid>
+						<Grid size={12}>
+							<TextField
+								fullWidth
+								label="Notes"
+								name="notes"
+								multiline
+								rows={4}
+								value={formData.notes}
+								onChange={handleMainChange}
+							/>
+						</Grid>
+					</Grid>
+
+					<Box
+						sx={{
+							display: "flex",
+							justifyContent: "flex-end",
+							gap: 2,
+							mt: 4,
+						}}
+					>
+						<Button
+							variant="contained"
+							onClick={() => navigate(-1)}
 							sx={{
-								display: "flex",
-								justifyContent: "flex-end",
-								gap: 2,
-								mt: 4,
+								backgroundColor: "#e9ecef",
+								color: "#003f8a",
+								fontWeight: 600,
+								paddingY: 1,
+								paddingX: 3,
+								textTransform: "none",
+								borderRadius: 5,
+								"&:hover": { backgroundColor: "#ced4da" },
 							}}
 						>
-							<Button
-								variant="contained"
-								onClick={() => navigate(-1)}
-								sx={{
-									backgroundColor: "#e9ecef",
-									color: "#003f8a",
-									fontWeight: 600,
-									paddingY: 1,
-									paddingX: 3,
-									textTransform: "none",
-									borderRadius: 5,
-									"&:hover": { backgroundColor: "#ced4da" },
-								}}
-							>
-								Cancel
-							</Button>
-							<Button
-								variant="contained"
-								type="submit"
-								sx={{
-									backgroundColor: "#003f8a",
-									fontWeight: 600,
-									paddingY: 1,
-									paddingX: 3,
-									textTransform: "none",
-									borderRadius: 5,
-									"&:hover": { backgroundColor: "#002e6b" },
-								}}
-							>
-								Create Event
-							</Button>
-						</Box>
-					</form>
-				</Paper>
-			</Box>
+							Cancel
+						</Button>
+						<Button
+							variant="contained"
+							type="submit"
+							sx={{
+								backgroundColor: "#003f8a",
+								fontWeight: 600,
+								paddingY: 1,
+								paddingX: 3,
+								textTransform: "none",
+								borderRadius: 5,
+								"&:hover": { backgroundColor: "#002e6b" },
+							}}
+						>
+							Create Event
+						</Button>
+					</Box>
+				</form>
+			</Paper>
 		</Box>
 	);
 };

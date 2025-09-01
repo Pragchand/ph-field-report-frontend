@@ -16,11 +16,20 @@ import {
 import MenuIcon from "@mui/icons-material/Menu";
 import { AUTH_TOKEN_KEY, AUTH_USER_KEY } from "../constants/storageKeys";
 import { useSidebar } from "../context/SidebarContext";
+import { jwtDecode } from "jwt-decode";
+
+interface DecodedToken {
+  name: string;
+  role: string;
+  email: string;
+  sub: string;
+  exp: number;
+}
 
 const Sidebar: React.FC = () => {
 	const [panelTitle, setPanelTitle] = useState("Dashboard");
+	const [userData, setUserData] = useState<{ name: string; role: string; region: string } | null>(null);
 	const [userRole, setUserRole] = useState<string>("");
-	// const [mobileOpen, setMobileOpen] = useState(false);
 	const { isMobileOpen, isExpanded, toggleSidebar, toggleMobileSidebar } = useSidebar();
 	
 	const theme = useTheme();
@@ -36,12 +45,24 @@ const Sidebar: React.FC = () => {
 			return;
 		}
 
-		const role = localStorage.getItem(AUTH_USER_KEY)?.toLowerCase();
-		if (role) {
-			setUserRole(role);
-			setPanelTitle(
-				`${role.charAt(0).toUpperCase() + role.slice(1)} Panel`
-			);
+		// const role = localStorage.getItem(AUTH_USER_KEY)?.toLowerCase();
+		// if (role) {
+		// 	setUserRole(role);
+		// 	setPanelTitle(
+		// 		`${role.charAt(0).toUpperCase() + role.slice(1)} Panel`
+		// 	);
+		// }
+		try {
+			const decoded = jwtDecode<DecodedToken>(token);
+			setUserData({
+				name: decoded.name,
+				role: decoded.role.charAt(0).toUpperCase() + decoded.role.slice(1),
+				region: "North Region",
+			});
+			setUserRole(decoded.role.toLowerCase());
+			setPanelTitle(`${decoded.role.charAt(0).toUpperCase() + decoded.role.slice(1)} Panel`);
+			} catch (err) {
+			console.error("Invalid token format", err);
 		}
 	}, [navigate]);
 
@@ -62,142 +83,163 @@ const Sidebar: React.FC = () => {
 			roles: ["admin", "manager", "employee"],
 		},
 		{
-			title: "Fundraising Events",
+			// title: "Donors",
 			items: [
 				{
-					text: "New Event",
+					text: "Donors",
+					path: "/donors",
+				},
+			],
+			roles: ["admin", "manager"],
+		},
+		{
+			title: "Fundraising",
+			items: [
+				{
+					// text: "New Event",
 					path: "/fundraising/events/new",
 					roles: ["admin"],
 				},
 				{
-					text: "Dinners",
+					text: "Fundraising Dinner",
 					path: "/fundraising/events/fundraising-dinner",
 				},
 				{
-					text: "Emergency",
+					text: "Emergency Fundraising",
 					path: "/fundraising/events/emergency-fundraising",
 				},
 				{
-					text: "Sisters Fundraising",
-					path: "/fundraising/events/sisters-fundraising",
+					text: "Special Projects",
+					path: "/fundraising/events/emergency-fundraising",
 				},
 				{
 					text: "Small Gatherings",
 					path: "/fundraising/events/small-gathering",
 				},
 				{
-					text: "Masjid Gatherings",
-					path: "/fundraising/events/masjid-gathering",
+					text: "Sisters Fundraising",
+					path: "/fundraising/events/sisters-fundraising",
 				},
-				{
-					text: "Donation Boxes",
-					path: "/fundraising/events/donation-box",
-				},
-				{
-					text: "Orphanage",
-					path: "/fundraising/events/orphans-sponsorship",
-				},
-				{
-					text: "Solicit Sponsorship",
-					path: "/fundraising/events/solicit-sponsorship",
-				},
+				// {
+				// 	text: "Masjid Gatherings",
+				// 	path: "/fundraising/events/masjid-gathering",
+				// },
+				// {
+				// 	text: "Donation Boxes",
+				// 	path: "/fundraising/events/donation-box",
+				// },
+				// {
+				// 	text: "Orphanage",
+				// 	path: "/fundraising/events/orphans-sponsorship",
+				// },
+				// {
+				// 	text: "Solicit Sponsorship",
+				// 	path: "/fundraising/events/solicit-sponsorship",
+				// },
 			].filter((item) => !item.roles || item.roles.includes(userRole)),
 			roles: ["admin", "manager"],
 		},
 		{
-			title: "My Assignments",
-			items: [{ text: "My Events", path: "/my-events" }],
-			roles: ["employee", "volunteer"],
-		},
-		{
-			title: "Reach Out",
+			title: "Masajid",
 			items: [
-				{ text: "Imams", path: "/reachout/imams" },
-				{ text: "Partners", path: "/reachout/partners" },
-				{ text: "Volunteers", path: "/reachout/volunteers" },
-				{ text: "Groups", path: "/reachout/groups" },
-				{ text: "Individuals", path: "/reachout/individuals" },
-				{ text: "Sisters", path: "/reachout/sisters" },
+				{ text: "Jummah Prayer", path: "/my-events" },
+				{ text: "Zakah & Sadaqah", path: "/my-events" },
+				{ text: "Zakatul Fitr", path: "/my-events" }
 			],
-			roles: ["admin"],
+			roles: ["admin", "manager"],
 		},
-		{
-			title: "Meetings",
-			items: [
-				// { text: "Imams", path: "/meetings/imams" },
-				{
-					text: "Imams",
-					path:
-						userRole === "employee"
-							? "/meetings/imams/employee"
-							: "/meetings/imams",
-				},
-				// { text: "Partners", path: "/meetings/partners" },
-				{
-					text: "Partners",
-					path: userRole === "employee" ? "/meetings/partners/employee" : "/meetings/partners"
-				},
-				{ text: "Volunteers", path: "/meetings/volunteers" },
-				{ text: "Groups", path: "/meetings/groups" },
-				{ text: "Individuals", path: "/meetings/individuals" },
-				{ text: "Workshops", path: "/meetings/workshops" },
-			],
-			roles: ["admin", "manager", "employee", "volunteer"],
-		},
-		{
-			title: "Ramadan",
-			items: [
-				{ text: "Ramadan Friday", path: "/ramadan/ramadan-friday" },
-				{
-					text: "Iftar Fundraising",
-					path: "/ramadan/iftar-fundraising",
-				},
-				{ text: "Taraweeh", path: "/ramadan/taraweeh" },
-				{ text: "Quran Night", path: "/ramadan/quran-night" },
-				{ text: "Others", path: "/ramadan/others" },
-			],
-			roles: ["admin"],
-		},
-		{
-			items: [
-				{ text: "Donations", path: "/fundraising/online/donations" },
-			],
-			roles: ["admin"],
-		},
-		{
-			items: [{ text: "Sermons", path: "/sermons" }],
-			roles: ["admin"],
-		},
-		{
-			items: [{ text: "Reports", path: "/reports" }],
-			roles: ["admin"],
-		},
-		{
-			items: [{ text: "Donors", path: "/donors" }],
-			roles: ["admin"],
-		},
-		{
-			title: "Members",
-			items: [
-				{ text: "Imams", path: "/imams" },
-				{ text: "Partners", path: "/partners" },
-				{ text: "Volunteers", path: "/volunteers" },
-				{ text: "Groups", path: "/groups" },
-				{ text: "Individuals", path: "/individuals" },
-				{ text: "Sisters", path: "/sisters" },
-				{ text: "Influencers", path: "/influencers" },
-			],
-			roles: ["admin"],
-		},
-		{
-			items: [{ text: "Leaves", path: "/leaves" }],
-			roles: ["admin", "manager", "employee", "volunteer"],
-		},
-		{
-			title: "Roles",
-			items: [{ text: "Users", path: "/users" }],
-			roles: ["admin"],
-		},
+		// {
+		// 	title: "My Assignments",
+		// 	items: [{ text: "My Events", path: "/my-events" }],
+		// 	roles: ["employee", "volunteer"],
+		// },
+		// {
+		// 	title: "Reach Out",
+		// 	items: [
+		// 		{ text: "Imams", path: "/reachout/imams" },
+		// 		{ text: "Partners", path: "/reachout/partners" },
+		// 		{ text: "Volunteers", path: "/reachout/volunteers" },
+		// 		{ text: "Groups", path: "/reachout/groups" },
+		// 		{ text: "Individuals", path: "/reachout/individuals" },
+		// 		{ text: "Sisters", path: "/reachout/sisters" },
+		// 	],
+		// 	roles: ["admin"],
+		// },
+		// {
+		// 	title: "Meetings",
+		// 	items: [
+		// 		{
+		// 			text: "Imams",
+		// 			path:
+		// 				userRole === "employee"
+		// 					? "/meetings/imams/employee"
+		// 					: "/meetings/imams",
+		// 		},
+		// 		{
+		// 			text: "Partners",
+		// 			path: userRole === "employee" ? "/meetings/partners/employee" : "/meetings/partners"
+		// 		},
+		// 		{ text: "Volunteers", path: "/meetings/volunteers" },
+		// 		{ text: "Groups", path: "/meetings/groups" },
+		// 		{ text: "Individuals", path: "/meetings/individuals" },
+		// 		{ text: "Workshops", path: "/meetings/workshops" },
+		// 	],
+		// 	roles: ["admin", "manager", "employee", "volunteer"],
+		// },
+		// {
+		// 	title: "Ramadan",
+		// 	items: [
+		// 		{ text: "Ramadan Friday", path: "/ramadan/ramadan-friday" },
+		// 		{
+		// 			text: "Iftar Fundraising",
+		// 			path: "/ramadan/iftar-fundraising",
+		// 		},
+		// 		{ text: "Taraweeh", path: "/ramadan/taraweeh" },
+		// 		{ text: "Quran Night", path: "/ramadan/quran-night" },
+		// 		{ text: "Others", path: "/ramadan/others" },
+		// 	],
+		// 	roles: ["admin"],
+		// },
+		// {
+		// 	items: [
+		// 		{ text: "Donations", path: "/fundraising/online/donations" },
+		// 	],
+		// 	roles: ["admin"],
+		// },
+		// {
+		// 	items: [{ text: "Sermons", path: "/sermons" }],
+		// 	roles: ["admin"],
+		// },
+		// {
+		// 	items: [{ text: "Reports", path: "/reports" }],
+		// 	roles: ["admin"],
+		// },
+		// {
+		// 	items: [{ text: "Donors", path: "/donors" }],
+		// 	roles: ["admin"],
+		// },
+		// {
+		// 	title: "Members",
+		// 	items: [
+		// 		{ text: "Imams", path: "/imams" },
+		// 		{ text: "Partners", path: "/partners" },
+		// 		{ text: "Volunteers", path: "/volunteers" },
+		// 		{ text: "Groups", path: "/groups" },
+		// 		{ text: "Individuals", path: "/individuals" },
+		// 		{ text: "Sisters", path: "/sisters" },
+		// 		{ text: "Influencers", path: "/influencers" },
+		// 	],
+		// 	roles: ["admin"],
+		// },
+		// {
+		// 	items: [{ text: "Leaves", path: "/leaves" }],
+		// 	roles: ["admin", "manager", "employee", "volunteer"],
+		// },
+		// {
+		// 	title: "Roles",
+		// 	items: [{ text: "Users", path: "/users" }],
+		// 	roles: ["admin"],
+		// },
 	];
 
 	const filteredSections = allSections.filter((section) =>
@@ -235,9 +277,22 @@ const Sidebar: React.FC = () => {
 						PH Field Reporting
 					</Typography>
 				</Box>
-				<Typography variant="subtitle2" noWrap sx={{ mt: 2 }}>
+				{/* <Typography variant="subtitle2" noWrap sx={{ mt: 2 }}>
 					{panelTitle}
-				</Typography>
+				</Typography> */}
+				{userData && (
+					<Box mt={2} p={1.5} borderRadius={2} bgcolor="#f5f5f5">
+						<Typography variant="body2" fontWeight="bold">
+							Welcom {userData.name}
+						</Typography>
+						<Typography variant="caption" display="block">
+							{userData.role}
+						</Typography>
+						<Typography variant="caption" display="block">
+							{userData.region}
+						</Typography>
+					</Box>
+				)}
 			</Box>
 			<Divider />
 			<List
