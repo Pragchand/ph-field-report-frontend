@@ -109,16 +109,16 @@ const Sidebar: React.FC = () => {
 					path: "/fundraising/events/emergency-fundraising",
 				},
 				{
+					text: "Sisters Fundraising",
+					path: "/fundraising/events/sisters-fundraising",
+				},
+				{
 					text: "Special Projects",
 					path: "/fundraising/events/emergency-fundraising",
 				},
 				{
 					text: "Small Gatherings",
 					path: "/fundraising/events/small-gathering",
-				},
-				{
-					text: "Sisters Fundraising",
-					path: "/fundraising/events/sisters-fundraising",
 				},
 				// {
 				// 	text: "Masjid Gatherings",
@@ -231,15 +231,15 @@ const Sidebar: React.FC = () => {
 		// 	],
 		// 	roles: ["admin"],
 		// },
-		// {
-		// 	items: [{ text: "Leaves", path: "/leaves" }],
-		// 	roles: ["admin", "manager", "employee", "volunteer"],
-		// },
-		// {
-		// 	title: "Roles",
-		// 	items: [{ text: "Users", path: "/users" }],
-		// 	roles: ["admin"],
-		// },
+		{
+			items: [{ text: "Leaves", path: "/leaves" }],
+			roles: ["admin", "manager", "employee", "volunteer"],
+		},
+		{
+			title: "Roles",
+			items: [{ text: "Users", path: "/users" }],
+			roles: ["admin"],
+		},
 	];
 
 	const filteredSections = allSections.filter((section) =>
@@ -277,20 +277,22 @@ const Sidebar: React.FC = () => {
 						PH Field Reporting
 					</Typography>
 				</Box>
-				{/* <Typography variant="subtitle2" noWrap sx={{ mt: 2 }}>
+				<Typography variant="subtitle2" noWrap sx={{ mt: 2 }}>
 					{panelTitle}
-				</Typography> */}
+				</Typography>
 				{userData && (
 					<Box mt={2} p={1.5} borderRadius={2} bgcolor="#f5f5f5">
 						<Typography variant="body2" fontWeight="bold">
-							Welcom {userData.name}
+							Welcome, {userData.name}
 						</Typography>
-						<Typography variant="caption" display="block">
-							{userData.role}
+						<Typography variant="caption" display="block" fontWeight={600}>
+							{userData.role} Panel
 						</Typography>
-						<Typography variant="caption" display="block">
+						{userRole !== "admin" && (
+						<Typography variant="caption" display="block" fontWeight={600}>
 							{userData.region}
 						</Typography>
+						)}
 					</Box>
 				)}
 			</Box>
