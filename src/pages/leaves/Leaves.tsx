@@ -32,6 +32,35 @@ interface Leaves {
 	current_date: string;
 }
 
+const StatusBadge = ({ status }: { status: string }) => {
+  const formatted =
+    status.charAt(0).toUpperCase() + status.slice(1).toLowerCase();
+
+  let statusStyles = "";
+
+  switch (status.toLowerCase()) {
+    case "approved":
+      statusStyles = "bg-green-50 text-green-700 border-green-200  hover:bg-green-200";
+      break;
+    case "reject":
+    case "rejected":
+      statusStyles = "bg-red-50 text-red-700 border-red-200 hover:bg-red-200";
+      break;
+    default:
+      statusStyles = "bg-gray-100 text-gray-600 border-gray-200 hover:bg-gray-200";
+  }
+
+  return (
+    <Typography
+      fontWeight={600}
+      fontSize={"0.75rem"}
+      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 capitalize ${statusStyles}`}
+    >
+      {formatted}
+    </Typography>
+  );
+};
+
 const Leaves = () => {
 	const [search, setSearch] = useState("");
 	const [rows, setRows] = useState<Leaves[]>([]);
@@ -41,6 +70,8 @@ const Leaves = () => {
 	const [selectedRowId, setSelectedRowId] = useState<number | null>(null);
 	const [openRejectModal, setOpenRejectModal] = useState(false);
 	const [rejectReason, setRejectReason] = useState("");
+	const [openDialog, setOpenDialog] = useState(false);
+  	const [reason, setReason] = useState("");
 
 	useEffect(() => {
 		const role = localStorage.getItem("AUTH_USER");
@@ -176,24 +207,25 @@ const Leaves = () => {
 					? params.value.charAt(0).toUpperCase() + params.value.slice(1)
 					: "",
 		},
-		{ field: "reason", headerName: "Reason", flex: 1.5 },
-		{ field: "reject_reason", headerName: "Reject Reason", flex: 1.5 },
+		// { field: "reason", headerName: "Reason", flex: 1.5 },
+		// { field: "reject_reason", headerName: "Reject Reason", flex: 1.5 },
 		{ field: "start_date", headerName: "Request Date", flex: 1.5,
 			renderCell: (params) => {
 				const date = params.value;
 				if (!date) return "-";
-				return format(new Date(date), "dd-MM-yyyy"); 
+				return format(new Date(date), "dd-MMM-yyyy"); 
 			},
 		},
 		{ field: "end_date", headerName: "To Date", flex: 1,
 			renderCell: (params) => {
 				const date = params.value;
 				if (!date) return "-";
-				return format(new Date(date), "dd-MM-yyyy"); 
+				return format(new Date(date), "dd-MMM-yyyy"); 
 			},
 		},
-		// { field: "created_at", headerName: "Current Date", flex: 1 },
-		{ field: "status", headerName: "Status", flex: 1 },
+		{ field: "status", headerName: "Status", flex: 1,
+			renderCell: (params) => <StatusBadge status={params.value} />,
+		 },
 		{
 			field: "actions",
 			headerName: "Actions",
@@ -250,16 +282,35 @@ const Leaves = () => {
 							</span>
 						</IconButton>
 					) : (
-					<IconButton
-						size="small"
-						color="primary"
-						onClick={() =>
-							(window.location.href = `/leaves/${params.row.id}`)
-						}
-					>
-						<span className="material-symbols-outlined">edit</span>
-					</IconButton>
-					)}
+					<>
+						<IconButton
+							size="small"
+							onClick={(e) => {
+							setAnchorEl(e.currentTarget);
+							setSelectedRowId(params.row.id);
+							}}
+						>
+							<MoreVertIcon />
+						</IconButton>
+						<Menu
+							anchorEl={anchorEl}
+							open={Boolean(anchorEl) && selectedRowId === params.row.id}
+							onClose={() => setAnchorEl(null)}
+						>
+						<MenuItem
+							onClick={() => {
+								setReason(
+								params.row.reject_reason
+									? params.row.reject_reason
+									: "No reject reason provided"
+								);
+								setOpenDialog(true);
+								setAnchorEl(null);
+							}}
+							>Leave Reason</MenuItem>
+						</Menu>
+						</>
+						)}
 				</Box>
 			),
 		},
@@ -419,6 +470,13 @@ const Leaves = () => {
 					</DialogActions>
 				</Dialog>
 			</Box>
+			<Dialog open={openDialog} onClose={() => setOpenDialog(false)}>
+				<DialogTitle>Leave Reason</DialogTitle>
+				<DialogContent>{reason}</DialogContent>
+				<DialogActions>
+				<Button onClick={() => setOpenDialog(false)}>Close</Button>
+				</DialogActions>
+			</Dialog>
 		</Box>
 	);
 };

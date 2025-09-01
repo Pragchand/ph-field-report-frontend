@@ -277,9 +277,9 @@ const Sidebar: React.FC = () => {
 						PH Field Reporting
 					</Typography>
 				</Box>
-				<Typography variant="subtitle2" noWrap sx={{ mt: 2 }}>
+				{/* <Typography variant="subtitle2" noWrap sx={{ mt: 2 }}>
 					{panelTitle}
-				</Typography>
+				</Typography> */}
 				{userData && (
 					<Box mt={2} p={1.5} borderRadius={2} bgcolor="#f5f5f5">
 						<Typography variant="body2" fontWeight="bold">
