@@ -18,6 +18,8 @@ import Sidebar from "../../layout/Sidebar";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
 import SearchIcon from "@mui/icons-material/Search";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
+import toast from "react-hot-toast";
+import { format } from "date-fns";
 interface Leaves {
 	id: number;
 	user_id: string;
@@ -101,6 +103,7 @@ const Leaves = () => {
 
 			if (!response.ok) throw new Error("Failed to approve leave");
 
+			toast.success("Leave approved successfully.");
 			setRows((prev) =>
 				prev.map((row) =>
 					row.id === id ? { ...row, status: "approved" } : row
@@ -113,6 +116,7 @@ const Leaves = () => {
 			);
 		} catch (error) {
 			console.error(error);
+			toast.error("Error approving leave.");
 		}
 	};
 
@@ -136,6 +140,8 @@ const Leaves = () => {
 
 			if (!response.ok) throw new Error("Failed to reject leave");
 
+			toast.success("Leave rejected.");
+
 			setRows((prev) =>
 				prev.map((row) =>
 					row.id === id ? { ...row, status: "reject" } : row
@@ -148,6 +154,7 @@ const Leaves = () => {
 			);
 		} catch (error) {
 			console.error(error);
+			toast.error("Error rejecting leave.");
 		}
 	};
 
@@ -160,11 +167,32 @@ const Leaves = () => {
 				params.api.getAllRowIds().indexOf(params.id) + 1,
 		},
 		{ field: "user_name", headerName: "User Name", flex: 1 },
-		{ field: "leave_type", headerName: "Leave type", flex: 1 },
+		{
+			field: "leave_type",
+			headerName: "Leave type",
+			flex: 1,
+			renderCell: (params) =>
+				params.value
+					? params.value.charAt(0).toUpperCase() + params.value.slice(1)
+					: "",
+		},
 		{ field: "reason", headerName: "Reason", flex: 1.5 },
 		{ field: "reject_reason", headerName: "Reject Reason", flex: 1.5 },
-		{ field: "start_date", headerName: "Requested Date", flex: 1.5 },
-		{ field: "created_at", headerName: "Current Date", flex: 1 },
+		{ field: "start_date", headerName: "Request Date", flex: 1.5,
+			renderCell: (params) => {
+				const date = params.value;
+				if (!date) return "-";
+				return format(new Date(date), "dd-MM-yyyy"); 
+			},
+		},
+		{ field: "end_date", headerName: "To Date", flex: 1,
+			renderCell: (params) => {
+				const date = params.value;
+				if (!date) return "-";
+				return format(new Date(date), "dd-MM-yyyy"); 
+			},
+		},
+		// { field: "created_at", headerName: "Current Date", flex: 1 },
 		{ field: "status", headerName: "Status", flex: 1 },
 		{
 			field: "actions",
@@ -173,7 +201,7 @@ const Leaves = () => {
 			sortable: false,
 			renderCell: (params) => (
 				<Box>
-					{userRole === "manager" || userRole === "admin" ? (
+					{userRole === "manager" ? (
 						<>
 							<IconButton
 								size="small"
@@ -209,18 +237,28 @@ const Leaves = () => {
 								</MenuItem>
 							</Menu>
 						</>
-					) : (
+					) : userRole === "admin" ? (
 						<IconButton
 							size="small"
 							color="primary"
-							onClick={() =>
-								(window.location.href = `/leaves/${params.row.id}`)
-							}
+							// onClick={() =>
+							// 	(window.location.href = `/leaves/${params.row.id}`)
+							// }
 						>
 							<span className="material-symbols-outlined">
-								edit
+								visibility
 							</span>
 						</IconButton>
+					) : (
+					<IconButton
+						size="small"
+						color="primary"
+						onClick={() =>
+							(window.location.href = `/leaves/${params.row.id}`)
+						}
+					>
+						<span className="material-symbols-outlined">edit</span>
+					</IconButton>
 					)}
 				</Box>
 			),
