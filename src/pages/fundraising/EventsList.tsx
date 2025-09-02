@@ -209,7 +209,7 @@ const EventsList = ({
 							/>
 						</Box>
 
-						{userRole === "admin" && (
+						{userRole === "manager" && (
 							<Button
 								variant="contained"
 								onClick={() =>

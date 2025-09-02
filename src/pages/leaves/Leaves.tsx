@@ -224,8 +224,11 @@ const Leaves = () => {
 			},
 		},
 		{ field: "status", headerName: "Status", flex: 1,
-			renderCell: (params) => <StatusBadge status={params.value} />,
-		 },
+			renderCell: (params) => {
+				const value = params.value === "reject" ? "rejected" : params.value;
+				return <StatusBadge status={value} />;
+			},
+		},
 		{
 			field: "actions",
 			headerName: "Actions",
