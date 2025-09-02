@@ -331,7 +331,7 @@ const Sidebar: React.FC = () => {
 				{userData && (
 					<Box mt={2} p={1.5} borderRadius={2} bgcolor="#f5f5f5">
 						<Typography variant="body2" fontWeight="bold">
-							Welcome, &nbsp; {userData.name}
+							Welcome, &nbsp;{userData.name}
 						</Typography>
 						<Typography
 							variant="caption"
