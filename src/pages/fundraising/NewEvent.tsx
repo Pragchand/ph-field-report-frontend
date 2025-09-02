@@ -102,7 +102,7 @@ const NewEvent = () => {
 						axios.get(
 							`${
 								import.meta.env.VITE_API_URL
-							}/api/users/managers`,
+							}/api/users/employees`,
 							{
 								headers: { Authorization: `Bearer ${token}` },
 							}

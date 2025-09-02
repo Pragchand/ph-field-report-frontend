@@ -16,7 +16,7 @@ import {
 	Paper,
 	Button,
 } from "@mui/material";
-import Sidebar from "../../layout/Sidebar";
+// import Sidebar from "../../layout/Sidebar";
 import toast from "react-hot-toast";
 import axios from "axios";
 import { AUTH_TOKEN_KEY } from "../../constants/storageKeys";
@@ -120,15 +120,17 @@ const EventDetails = () => {
 	}
 
 	return (
-		<Box sx={{ display: "flex", minHeight: "100vh", bgcolor: "#f5f5f5" }}>
-			<Sidebar />
-			<Box
+		<Box>
+		{/* // <Box sx={{ display: "flex", minHeight: "100vh", bgcolor: "#f5f5f5" }}> */}
+			{/* <Sidebar /> */}
+			{/* <Box
 				sx={{
 					flexGrow: 1,
 					p: 4,
 					ml: "260px",
 				}}
-			>
+			> */}
+			<Box>
 				<Typography
 					variant="h4"
 					gutterBottom

@@ -140,7 +140,7 @@ export default function App() {
 					<Route
 						path="/fundraising/events/new"
 						element={
-							<ProtectedRoute allowedRoles={["admin"]}>
+							<ProtectedRoute allowedRoles={["manager"]}>
 								<NewEvent />
 							</ProtectedRoute>
 						}
