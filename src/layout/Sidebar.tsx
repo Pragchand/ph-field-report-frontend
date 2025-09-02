@@ -14,7 +14,7 @@ import {
 	useMediaQuery,
 } from "@mui/material";
 import MenuIcon from "@mui/icons-material/Menu";
-import { AUTH_TOKEN_KEY, AUTH_USER_KEY } from "../constants/storageKeys";
+import { AUTH_TOKEN_KEY } from "../constants/storageKeys";
 import { useSidebar } from "../context/SidebarContext";
 import { jwtDecode } from "jwt-decode";
 
@@ -27,10 +27,10 @@ interface DecodedToken {
 }
 
 const Sidebar: React.FC = () => {
-	const [panelTitle, setPanelTitle] = useState("Dashboard");
-	const [userData, setUserData] = useState<{ name: string; role: string; region: string } | null>(null);
+	// const [panelTitle, setPanelTitle] = useState("Dashboard");
+	const [userData, setUserData] = useState<{ name: string; role: string; region_id: number; region_name?: string; } | null>(null);
 	const [userRole, setUserRole] = useState<string>("");
-	const { isMobileOpen, isExpanded, toggleSidebar, toggleMobileSidebar } = useSidebar();
+	const { isMobileOpen, isExpanded, toggleMobileSidebar } = useSidebar();
 	
 	const theme = useTheme();
 	const navigate = useNavigate();
@@ -57,10 +57,38 @@ const Sidebar: React.FC = () => {
 			setUserData({
 				name: decoded.name,
 				role: decoded.role.charAt(0).toUpperCase() + decoded.role.slice(1),
-				region: "North Region",
+				region_id: 0,
 			});
 			setUserRole(decoded.role.toLowerCase());
-			setPanelTitle(`${decoded.role.charAt(0).toUpperCase() + decoded.role.slice(1)} Panel`);
+			// setPanelTitle(`${decoded.role.charAt(0).toUpperCase() + decoded.role.slice(1)} Panel`);
+			(async () => {
+				try {
+					const token = localStorage.getItem("AUTH_TOKEN");
+					const res = await fetch(`${import.meta.env.VITE_API_URL}/api/regions/`,
+						{
+							headers: {
+								Authorization: `Bearer ${token}`,
+								"Content-Type": "application/json",
+							},
+						}
+					);
+					if (res.ok) {
+						const data = await res.json();
+						const region = Array.isArray(data) && data.length > 0 ? data[0] : null;
+						if (region) {
+							setUserData((prev) =>
+								prev
+									? { ...prev, region_id: region.region_id, region_name: region.region_name }
+									: { name: "", role: "", region_id: region.region_id, region_name: region.region_name }
+							);
+						}
+					} else {
+						console.error("Failed to fetch region");
+					}
+				} catch (error) {
+					console.error("Error fetching region", error);
+				}
+			})();
 			} catch (err) {
 			console.error("Invalid token format", err);
 		}
@@ -247,7 +275,7 @@ const Sidebar: React.FC = () => {
 	);
 
 	// return (
-		const drawerContent = (
+	const drawerContent = (
 		<Box
 			className={`fixed top-0 left-0 h-screen border-r bg-gray-100 px-2 transition-all duration-300 z-50 font-arial w-[260px]`}
 			sx={{
@@ -283,14 +311,14 @@ const Sidebar: React.FC = () => {
 				{userData && (
 					<Box mt={2} p={1.5} borderRadius={2} bgcolor="#f5f5f5">
 						<Typography variant="body2" fontWeight="bold">
-							Welcome, {userData.name}
+							Welcome, &nbsp; {userData.name}
 						</Typography>
 						<Typography variant="caption" display="block" fontWeight={600}>
 							{userData.role} Panel
 						</Typography>
 						{userRole !== "admin" && (
 						<Typography variant="caption" display="block" fontWeight={600}>
-							{userData.region}
+							{userData.region_name}
 						</Typography>
 						)}
 					</Box>
