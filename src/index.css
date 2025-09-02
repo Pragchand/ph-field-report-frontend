@@ -14,7 +14,7 @@
 }
 
 @import "tailwindcss";
-@import 'material-symbols';
+/* @import 'material-symbols/outlined.css'; */
 
 a {
 	font-weight: 500;

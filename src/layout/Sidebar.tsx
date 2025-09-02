@@ -19,25 +19,30 @@ import { useSidebar } from "../context/SidebarContext";
 import { jwtDecode } from "jwt-decode";
 
 interface DecodedToken {
-  name: string;
-  role: string;
-  email: string;
-  sub: string;
-  exp: number;
+	name: string;
+	role: string;
+	email: string;
+	sub: string;
+	exp: number;
 }
 
 const Sidebar: React.FC = () => {
 	// const [panelTitle, setPanelTitle] = useState("Dashboard");
-	const [userData, setUserData] = useState<{ name: string; role: string; region_id: number; region_name?: string; } | null>(null);
+	const [userData, setUserData] = useState<{
+		name: string;
+		role: string;
+		region_id: number;
+		region_name?: string;
+	} | null>(null);
 	const [userRole, setUserRole] = useState<string>("");
 	const { isMobileOpen, isExpanded, toggleMobileSidebar } = useSidebar();
-	
+
 	const theme = useTheme();
 	const navigate = useNavigate();
 	const location = useLocation();
 	const isMobile = useMediaQuery(theme.breakpoints.down(768));
 	const isActive = (path: string) => location.pathname === path;
-	
+
 	useEffect(() => {
 		const token = localStorage.getItem(AUTH_TOKEN_KEY);
 		if (!token) {
@@ -56,7 +61,9 @@ const Sidebar: React.FC = () => {
 			const decoded = jwtDecode<DecodedToken>(token);
 			setUserData({
 				name: decoded.name,
-				role: decoded.role.charAt(0).toUpperCase() + decoded.role.slice(1),
+				role:
+					decoded.role.charAt(0).toUpperCase() +
+					decoded.role.slice(1),
 				region_id: 0,
 			});
 			setUserRole(decoded.role.toLowerCase());
@@ -64,7 +71,8 @@ const Sidebar: React.FC = () => {
 			(async () => {
 				try {
 					const token = localStorage.getItem("AUTH_TOKEN");
-					const res = await fetch(`${import.meta.env.VITE_API_URL}/api/regions/`,
+					const res = await fetch(
+						`${import.meta.env.VITE_API_URL}/api/regions/`,
 						{
 							headers: {
 								Authorization: `Bearer ${token}`,
@@ -74,12 +82,24 @@ const Sidebar: React.FC = () => {
 					);
 					if (res.ok) {
 						const data = await res.json();
-						const region = Array.isArray(data) && data.length > 0 ? data[0] : null;
+						const region =
+							Array.isArray(data) && data.length > 0
+								? data[0]
+								: null;
 						if (region) {
 							setUserData((prev) =>
 								prev
-									? { ...prev, region_id: region.region_id, region_name: region.region_name }
-									: { name: "", role: "", region_id: region.region_id, region_name: region.region_name }
+									? {
+											...prev,
+											region_id: region.region_id,
+											region_name: region.region_name,
+									  }
+									: {
+											name: "",
+											role: "",
+											region_id: region.region_id,
+											region_name: region.region_name,
+									  }
 							);
 						}
 					} else {
@@ -89,7 +109,7 @@ const Sidebar: React.FC = () => {
 					console.error("Error fetching region", error);
 				}
 			})();
-			} catch (err) {
+		} catch (err) {
 			console.error("Invalid token format", err);
 		}
 	}, [navigate]);
@@ -172,7 +192,7 @@ const Sidebar: React.FC = () => {
 			items: [
 				{ text: "Jummah Prayer", path: "/my-events" },
 				{ text: "Zakah & Sadaqah", path: "/my-events" },
-				{ text: "Zakatul Fitr", path: "/my-events" }
+				{ text: "Zakatul Fitr", path: "/my-events" },
 			],
 			roles: ["admin", "manager"],
 		},
@@ -286,8 +306,8 @@ const Sidebar: React.FC = () => {
 				flexDirection: "column",
 				// overflow: "hidden",
 				width: isExpanded ? "260px" : "190px",
-                overflow: "hidden",
-                transition: "width 0.3s ease-in-out",
+				overflow: "hidden",
+				transition: "width 0.3s ease-in-out",
 			}}
 		>
 			<Box display="flex" flexDirection="column" gap={0.5} mb={3}>
@@ -313,13 +333,21 @@ const Sidebar: React.FC = () => {
 						<Typography variant="body2" fontWeight="bold">
 							Welcome, &nbsp; {userData.name}
 						</Typography>
-						<Typography variant="caption" display="block" fontWeight={600}>
+						<Typography
+							variant="caption"
+							display="block"
+							fontWeight={600}
+						>
 							{userData.role} Panel
 						</Typography>
 						{userRole !== "admin" && (
-						<Typography variant="caption" display="block" fontWeight={600}>
-							{userData.region_name}
-						</Typography>
+							<Typography
+								variant="caption"
+								display="block"
+								fontWeight={600}
+							>
+								{userData.region_name}
+							</Typography>
 						)}
 					</Box>
 				)}
@@ -394,46 +422,46 @@ const Sidebar: React.FC = () => {
 				</Button>
 			</Box>
 		</Box>
-		);
+	);
 	return (
-    <>
-      {/* Hamburger Button only on Mobile */}
-      {isMobile && (
-        <IconButton
-          color="inherit"
-          onClick={toggleMobileSidebar}
-          sx={{ position: "fixed", top: 10, left: 10, zIndex: 2000 }}
-        >
-          <MenuIcon />
-        </IconButton>
-      )}
+		<>
+			{/* Hamburger Button only on Mobile */}
+			{isMobile && (
+				<IconButton
+					color="inherit"
+					onClick={toggleMobileSidebar}
+					sx={{ position: "fixed", top: 10, left: 10, zIndex: 2000 }}
+				>
+					<MenuIcon />
+				</IconButton>
+			)}
 
-      {/* Mobile Drawer */}
-      <Drawer
-        open={isMobileOpen}
-        onClose={toggleMobileSidebar}
-        variant="temporary"
-        ModalProps={{ keepMounted: true }}
-      >
-        {drawerContent}
-      </Drawer>
+			{/* Mobile Drawer */}
+			<Drawer
+				open={isMobileOpen}
+				onClose={toggleMobileSidebar}
+				variant="temporary"
+				ModalProps={{ keepMounted: true }}
+			>
+				{drawerContent}
+			</Drawer>
 
-      {/* Desktop Permanent Sidebar */}
-      {!isMobile && (
-        <Box
-          sx={{
-            position: "fixed",
-            top: 0,
-            left: 0,
-            height: "100vh",
-            zIndex: 1200,
-          }}
-        >
-          {drawerContent}
-        </Box>
-      )}
-    </>
-  );
+			{/* Desktop Permanent Sidebar */}
+			{!isMobile && (
+				<Box
+					sx={{
+						position: "fixed",
+						top: 0,
+						left: 0,
+						height: "100vh",
+						zIndex: 1200,
+					}}
+				>
+					{drawerContent}
+				</Box>
+			)}
+		</>
+	);
 };
 
 export default Sidebar;
