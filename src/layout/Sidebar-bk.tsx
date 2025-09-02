@@ -22,6 +22,7 @@ const Sidebar: React.FC = () => {
 	const [userRole, setUserRole] = useState<string>("");
 	// const [mobileOpen, setMobileOpen] = useState(false);
 	const { isMobileOpen, isExpanded, toggleSidebar, toggleMobileSidebar } = useSidebar();
+	console.log(toggleSidebar);
 	
 	const theme = useTheme();
 	const navigate = useNavigate();
