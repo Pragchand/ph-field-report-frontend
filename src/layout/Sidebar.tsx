@@ -190,6 +190,7 @@ const Sidebar: React.FC = () => {
 		{
 			title: "Masajid",
 			items: [
+				{ text: "Masajids", path: "/fundraising/events/masjid-gathering" },
 				{ text: "Jummah Prayer", path: "/my-events" },
 				{ text: "Zakah & Sadaqah", path: "/my-events" },
 				{ text: "Zakatul Fitr", path: "/my-events" },
