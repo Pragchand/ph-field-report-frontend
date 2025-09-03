@@ -7,11 +7,12 @@ import {
 	InputAdornment,
 	Button,
 	TextField,
+	Grid,
 } from "@mui/material";
-import Sidebar from "../../layout/Sidebar";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
 import VolunteerActivismIcon from "@mui/icons-material/VolunteerActivism";
 import EditIcon from "@mui/icons-material/Edit";
+import { AUTH_TOKEN_KEY, AUTH_USER_KEY } from "../../constants/storageKeys";
 
 interface Donor {
 	id: number;
@@ -26,6 +27,7 @@ const Donors = () => {
 	const [search, setSearch] = useState("");
 	const [rows, setRows] = useState<Donor[]>([]);
 	const [filteredRows, setFilteredRows] = useState<Donor[]>([]);
+	const [userRole, setUserRole] = useState<string>("");
 
 	useEffect(() => {
 		const fetchDonors = async () => {
@@ -36,6 +38,10 @@ const Donors = () => {
 				const data: Donor[] = await response.json();
 				setRows(data);
 				setFilteredRows(data);
+				const role = localStorage.getItem(AUTH_USER_KEY);
+				if (role) {
+					setUserRole(role.toLowerCase());
+				}
 			} catch (error) {
 				console.error("Failed to fetch donors:", error);
 			}
@@ -68,8 +74,8 @@ const Donors = () => {
 		{ field: "name", headerName: "Name", flex: 1 },
 		{ field: "email", headerName: "Email", flex: 1 },
 		{ field: "phone", headerName: "Phone", flex: 1 },
-		{ field: "amount", headerName: "Donation Amount", flex: 1 },
-		{ field: "purpose", headerName: "Purpose", flex: 1 },
+		// { field: "amount", headerName: "Donation Amount", flex: 1 },
+		// { field: "purpose", headerName: "Purpose", flex: 1 },
 		{
 			field: "actions",
 			headerName: "Actions",
@@ -86,20 +92,8 @@ const Donors = () => {
 	];
 
 	return (
-		<Box sx={{ minHeight: "100vh", bgcolor: "#f5f5f5", display: "flex" }}>
-			<Sidebar />
-			<Box
-				sx={{
-					bgcolor: "#f5f5f5",
-					px: 2,
-					py: 2,
-					position: "absolute",
-					top: 0,
-					left: "260px",
-					right: 0,
-					minHeight: "100vh",
-				}}
-			>
+		<Box>
+			<Box>
 				<Box
 					display="flex"
 					justifyContent="space-between"
@@ -152,6 +146,7 @@ const Donors = () => {
 								}}
 							/>
 						</Box>
+						{userRole === "manager" && (
 						<Button
 							variant="contained"
 							onClick={() =>
@@ -176,6 +171,7 @@ const Donors = () => {
 								<Box>New Donor</Box>
 							</Box>
 						</Button>
+						)}
 					</Box>
 				</Box>
 				<Paper elevation={1} sx={{ height: 530, borderRadius: 2 }}>

@@ -9,7 +9,7 @@ import {
 	Button,
 	Typography,
 } from "@mui/material";
-import Sidebar from "../../layout/Sidebar";
+// import Sidebar from "../../layout/Sidebar";
 import toast from "react-hot-toast";
 import axios from "axios";
 import { AUTH_TOKEN_KEY } from "../../constants/storageKeys";
@@ -91,10 +91,10 @@ const Donors = () => {
 	};
 
 	return (
-		<Box sx={{ minHeight: "100vh", bgcolor: "#f5f5f5", display: "flex" }}>
-			<Sidebar />
+		<Box>
+			{/* <Sidebar /> */}
 
-			<Box
+			{/* <Box
 				sx={{
 					bgcolor: "#f5f5f5",
 					px: 2,
@@ -105,7 +105,7 @@ const Donors = () => {
 					right: 0,
 					minHeight: "100vh",
 				}}
-			>
+			> */}
 				<Typography
 					variant="h4"
 					gutterBottom
@@ -308,7 +308,7 @@ const Donors = () => {
 						</form>
 					</LocalizationProvider>
 				</Paper>
-			</Box>
+			{/* </Box> */}
 		</Box>
 	);
 };

@@ -14,10 +14,10 @@ const LayoutContent: React.FC = () => {
 				<Backdrop />
 			</div>
 			<div
-				className={`flex-1 transition-all duration-300 ease-in-out ${
-					isExpanded || isHovered ? "md:ml-[260px]" : "md:ml-[190px]"
-				} ${isMobileOpen ? "ml-0" : ""}`}
-			>
+				className={`flex-1 transition-all duration-300 ease-in-out 
+          ${isMobileOpen ? "ml-0" : ""}
+          ${!isMobileOpen ? (isExpanded || isHovered ? "md:ml-[260px]" : "md:ml-[190px]") : ""}`}
+      >
 				{/* <AppHeader /> */}
 				<div className="p-4 md:p-6">
 					<Outlet />
