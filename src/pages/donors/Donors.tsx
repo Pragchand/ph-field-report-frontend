@@ -7,12 +7,11 @@ import {
 	InputAdornment,
 	Button,
 	TextField,
-	Grid,
 } from "@mui/material";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
 import VolunteerActivismIcon from "@mui/icons-material/VolunteerActivism";
 import EditIcon from "@mui/icons-material/Edit";
-import { AUTH_TOKEN_KEY, AUTH_USER_KEY } from "../../constants/storageKeys";
+import { AUTH_USER_KEY } from "../../constants/storageKeys";
 
 interface Donor {
 	id: number;
@@ -147,30 +146,30 @@ const Donors = () => {
 							/>
 						</Box>
 						{userRole === "manager" && (
-						<Button
-							variant="contained"
-							onClick={() =>
-								(window.location.href = "/donors/new")
-							}
-							sx={{
-								backgroundColor: "#003f8a",
-								fontWeight: 600,
-								paddingY: 1,
-								paddingX: 3,
-								textTransform: "none",
-								borderRadius: 5,
-								"&:hover": {
-									backgroundColor: "#002e6b",
-								},
-							}}
-						>
-							<Box className="inline-flex items-center justify-center gap-2">
-								<Box className="material-symbols-outlined">
-									add
+							<Button
+								variant="contained"
+								onClick={() =>
+									(window.location.href = "/donors/new")
+								}
+								sx={{
+									backgroundColor: "#003f8a",
+									fontWeight: 600,
+									paddingY: 1,
+									paddingX: 3,
+									textTransform: "none",
+									borderRadius: 5,
+									"&:hover": {
+										backgroundColor: "#002e6b",
+									},
+								}}
+							>
+								<Box className="inline-flex items-center justify-center gap-2">
+									<Box className="material-symbols-outlined">
+										add
+									</Box>
+									<Box>New Donor</Box>
 								</Box>
-								<Box>New Donor</Box>
-							</Box>
-						</Button>
+							</Button>
 						)}
 					</Box>
 				</Box>

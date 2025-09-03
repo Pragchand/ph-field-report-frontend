@@ -1,12 +1,6 @@
-import React from "react";
-import {
-	Box,
-	Typography,
-} from "@mui/material";
+import { Box, Typography } from "@mui/material";
 
-
-const ZakatulFitr = () => {	
-
+const ZakatulFitr = () => {
 	return (
 		<Box>
 			<Typography variant="h4">Zakat ul Fitr</Typography>

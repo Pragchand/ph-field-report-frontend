@@ -13,7 +13,7 @@ import {
 	DialogActions,
 	Menu,
 	MenuItem,
-	Grid
+	Grid,
 } from "@mui/material";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
 import SearchIcon from "@mui/icons-material/Search";
@@ -40,14 +40,17 @@ const StatusBadge = ({ status }: { status: string }) => {
 
 	switch (status.toLowerCase()) {
 		case "approved":
-			statusStyles = "bg-green-50 text-green-700 border-green-200  hover:bg-green-200";
+			statusStyles =
+				"bg-green-50 text-green-700 border-green-200  hover:bg-green-200";
 			break;
 		case "reject":
 		case "rejected":
-			statusStyles = "bg-red-50 text-red-700 border-red-200 hover:bg-red-200";
+			statusStyles =
+				"bg-red-50 text-red-700 border-red-200 hover:bg-red-200";
 			break;
 		default:
-			statusStyles = "bg-gray-100 text-gray-600 border-gray-200 hover:bg-gray-200";
+			statusStyles =
+				"bg-gray-100 text-gray-600 border-gray-200 hover:bg-gray-200";
 	}
 
 	return (
@@ -204,11 +207,14 @@ const Leaves = () => {
 			flex: 1,
 			renderCell: (params) =>
 				params.value
-					? params.value.charAt(0).toUpperCase() + params.value.slice(1)
+					? params.value.charAt(0).toUpperCase() +
+					  params.value.slice(1)
 					: "",
 		},
 		{
-			field: "start_date", headerName: "Request Date", flex: 1.5,
+			field: "start_date",
+			headerName: "Request Date",
+			flex: 1.5,
 			renderCell: (params) => {
 				const date = params.value;
 				if (!date) return "-";
@@ -216,7 +222,9 @@ const Leaves = () => {
 			},
 		},
 		{
-			field: "end_date", headerName: "To Date", flex: 1,
+			field: "end_date",
+			headerName: "To Date",
+			flex: 1,
 			renderCell: (params) => {
 				const date = params.value;
 				if (!date) return "-";
@@ -224,9 +232,12 @@ const Leaves = () => {
 			},
 		},
 		{
-			field: "status", headerName: "Status", flex: 1,
+			field: "status",
+			headerName: "Status",
+			flex: 1,
 			renderCell: (params) => {
-				const value = params.value === "reject" ? "rejected" : params.value;
+				const value =
+					params.value === "reject" ? "rejected" : params.value;
 				return <StatusBadge status={value} />;
 			},
 		},
@@ -277,9 +288,9 @@ const Leaves = () => {
 						<IconButton
 							size="small"
 							color="primary"
-						// onClick={() =>
-						// 	(window.location.href = `/leaves/${params.row.id}`)
-						// }
+							// onClick={() =>
+							// 	(window.location.href = `/leaves/${params.row.id}`)
+							// }
 						>
 							<span className="material-symbols-outlined">
 								visibility
@@ -298,7 +309,10 @@ const Leaves = () => {
 							</IconButton>
 							<Menu
 								anchorEl={anchorEl}
-								open={Boolean(anchorEl) && selectedRowId === params.row.id}
+								open={
+									Boolean(anchorEl) &&
+									selectedRowId === params.row.id
+								}
 								onClose={() => setAnchorEl(null)}
 							>
 								<MenuItem
@@ -311,7 +325,9 @@ const Leaves = () => {
 										setOpenDialog(true);
 										setAnchorEl(null);
 									}}
-								>Leave Reason</MenuItem>
+								>
+									Leave Reason
+								</MenuItem>
 							</Menu>
 						</>
 					)}
@@ -330,7 +346,7 @@ const Leaves = () => {
 				p={2}
 				my={3}
 			>
-				<Grid item xs={12} sm="auto">
+				<Grid size={{ sm: "auto", xs: 12 }}>
 					<Typography
 						variant="h5"
 						fontWeight="bold"
@@ -340,7 +356,7 @@ const Leaves = () => {
 						Leaves List
 					</Typography>
 				</Grid>
-				<Grid item xs={12} sm={6} md={4}>
+				<Grid size={{ xs: 12, md: 4, sm: 6 }}>
 					<TextField
 						placeholder="Search by name, email, role, city"
 						value={search}
@@ -360,38 +376,40 @@ const Leaves = () => {
 					/>
 					{/* </Box> */}
 				</Grid>
-				{(userRole === "employee" ||
-					userRole === "volunteer") && (
-						<Grid item xs={12} sm="auto">
-							<Button
-								variant="contained"
-								onClick={() =>
-									(window.location.href = "/leaves/new")
-								}
-								sx={{
-									backgroundColor: "#003f8a",
-									fontWeight: 600,
-									paddingY: 1,
-									paddingX: 3,
-									textTransform: "none",
-									borderRadius: 5,
-									"&:hover": {
-										backgroundColor: "#002e6b",
-									},
-								}}
-							>
-								<Box className="inline-flex items-center justify-center gap-2">
-									<Box className="material-symbols-outlined">
-										add
-									</Box>
-									<Box>New Leave</Box>
+				{(userRole === "employee" || userRole === "volunteer") && (
+					<Grid size={{ sm: "auto", xs: 12 }}>
+						<Button
+							variant="contained"
+							onClick={() =>
+								(window.location.href = "/leaves/new")
+							}
+							sx={{
+								backgroundColor: "#003f8a",
+								fontWeight: 600,
+								paddingY: 1,
+								paddingX: 3,
+								textTransform: "none",
+								borderRadius: 5,
+								"&:hover": {
+									backgroundColor: "#002e6b",
+								},
+							}}
+						>
+							<Box className="inline-flex items-center justify-center gap-2">
+								<Box className="material-symbols-outlined">
+									add
 								</Box>
-							</Button>
-						</Grid>
-					)}
+								<Box>New Leave</Box>
+							</Box>
+						</Button>
+					</Grid>
+				)}
 			</Grid>
-			<Paper elevation={1} sx={{ height: 530, borderRadius: 2, overflowX: "auto", p: 2, }}>
-				<Box sx={{ width: "100%", minWidth: 600, }}>
+			<Paper
+				elevation={1}
+				sx={{ height: 530, borderRadius: 2, overflowX: "auto", p: 2 }}
+			>
+				<Box sx={{ width: "100%", minWidth: 600 }}>
 					<DataGrid
 						rows={filteredRows}
 						columns={columns}
@@ -458,7 +476,9 @@ const Leaves = () => {
 					<DialogTitle>Leave Reason</DialogTitle>
 					<DialogContent>{reason}</DialogContent>
 					<DialogActions>
-						<Button onClick={() => setOpenDialog(false)}>Close</Button>
+						<Button onClick={() => setOpenDialog(false)}>
+							Close
+						</Button>
 					</DialogActions>
 				</Dialog>
 			</Box>
