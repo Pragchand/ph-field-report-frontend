@@ -79,6 +79,10 @@ import NewEvent from "./pages/fundraising/NewEvent";
 import EditUser from "./pages/admin/EditUser";
 import EventDetails from "./pages/fundraising/EventDetails";
 import EmployeeEvents from "./pages/fundraising/EmployeeEvents";
+// import JummahPrayer from "./pages/leaves/Leaves";
+import JummahPrayer from "./pages/masajid/JummahPrayer";
+import ZakahSadaqah from "./pages/masajid/ZakahSadaqah"
+import ZakatulFitr from "./pages/masajid/ZakatulFitr";
 
 export default function App() {
 	return (
@@ -630,6 +634,30 @@ export default function App() {
 						element={
 							<ProtectedRoute>
 								<NewMasjid />
+							</ProtectedRoute>
+						}
+					/>
+					<Route
+						path="/masajid/jummah-prayer"
+						element={
+							<ProtectedRoute>
+								<JummahPrayer />
+							</ProtectedRoute>
+						}
+					/>
+					<Route
+						path="/masajid/zakah-sadaqah"
+						element={
+							<ProtectedRoute>
+								<ZakahSadaqah />
+							</ProtectedRoute>
+						}
+					/>
+					<Route
+						path="/masajid/zakatul-fitr"
+						element={
+							<ProtectedRoute>
+								<ZakatulFitr />
 							</ProtectedRoute>
 						}
 					/>

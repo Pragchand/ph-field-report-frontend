@@ -13,8 +13,8 @@ import {
 	DialogActions,
 	Menu,
 	MenuItem,
+	Grid
 } from "@mui/material";
-import Sidebar from "../../layout/Sidebar";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
 import SearchIcon from "@mui/icons-material/Search";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
@@ -33,32 +33,32 @@ interface Leaves {
 }
 
 const StatusBadge = ({ status }: { status: string }) => {
-  const formatted =
-    status.charAt(0).toUpperCase() + status.slice(1).toLowerCase();
+	const formatted =
+		status.charAt(0).toUpperCase() + status.slice(1).toLowerCase();
 
-  let statusStyles = "";
+	let statusStyles = "";
 
-  switch (status.toLowerCase()) {
-    case "approved":
-      statusStyles = "bg-green-50 text-green-700 border-green-200  hover:bg-green-200";
-      break;
-    case "reject":
-    case "rejected":
-      statusStyles = "bg-red-50 text-red-700 border-red-200 hover:bg-red-200";
-      break;
-    default:
-      statusStyles = "bg-gray-100 text-gray-600 border-gray-200 hover:bg-gray-200";
-  }
+	switch (status.toLowerCase()) {
+		case "approved":
+			statusStyles = "bg-green-50 text-green-700 border-green-200  hover:bg-green-200";
+			break;
+		case "reject":
+		case "rejected":
+			statusStyles = "bg-red-50 text-red-700 border-red-200 hover:bg-red-200";
+			break;
+		default:
+			statusStyles = "bg-gray-100 text-gray-600 border-gray-200 hover:bg-gray-200";
+	}
 
-  return (
-    <Typography
-      fontWeight={600}
-      fontSize={"0.75rem"}
-      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 capitalize ${statusStyles}`}
-    >
-      {formatted}
-    </Typography>
-  );
+	return (
+		<Typography
+			fontWeight={600}
+			fontSize={"0.75rem"}
+			className={`inline-flex items-center rounded-full border px-2.5 py-0.5 capitalize ${statusStyles}`}
+		>
+			{formatted}
+		</Typography>
+	);
 };
 
 const Leaves = () => {
@@ -71,7 +71,7 @@ const Leaves = () => {
 	const [openRejectModal, setOpenRejectModal] = useState(false);
 	const [rejectReason, setRejectReason] = useState("");
 	const [openDialog, setOpenDialog] = useState(false);
-  	const [reason, setReason] = useState("");
+	const [reason, setReason] = useState("");
 
 	useEffect(() => {
 		const role = localStorage.getItem("AUTH_USER");
@@ -207,23 +207,24 @@ const Leaves = () => {
 					? params.value.charAt(0).toUpperCase() + params.value.slice(1)
 					: "",
 		},
-		// { field: "reason", headerName: "Reason", flex: 1.5 },
-		// { field: "reject_reason", headerName: "Reject Reason", flex: 1.5 },
-		{ field: "start_date", headerName: "Request Date", flex: 1.5,
+		{
+			field: "start_date", headerName: "Request Date", flex: 1.5,
 			renderCell: (params) => {
 				const date = params.value;
 				if (!date) return "-";
-				return format(new Date(date), "dd-MMM-yyyy"); 
+				return format(new Date(date), "dd-MMM-yyyy");
 			},
 		},
-		{ field: "end_date", headerName: "To Date", flex: 1,
+		{
+			field: "end_date", headerName: "To Date", flex: 1,
 			renderCell: (params) => {
 				const date = params.value;
 				if (!date) return "-";
-				return format(new Date(date), "dd-MMM-yyyy"); 
+				return format(new Date(date), "dd-MMM-yyyy");
 			},
 		},
-		{ field: "status", headerName: "Status", flex: 1,
+		{
+			field: "status", headerName: "Status", flex: 1,
 			renderCell: (params) => {
 				const value = params.value === "reject" ? "rejected" : params.value;
 				return <StatusBadge status={value} />;
@@ -276,113 +277,92 @@ const Leaves = () => {
 						<IconButton
 							size="small"
 							color="primary"
-							// onClick={() =>
-							// 	(window.location.href = `/leaves/${params.row.id}`)
-							// }
+						// onClick={() =>
+						// 	(window.location.href = `/leaves/${params.row.id}`)
+						// }
 						>
 							<span className="material-symbols-outlined">
 								visibility
 							</span>
 						</IconButton>
 					) : (
-					<>
-						<IconButton
-							size="small"
-							onClick={(e) => {
-							setAnchorEl(e.currentTarget);
-							setSelectedRowId(params.row.id);
-							}}
-						>
-							<MoreVertIcon />
-						</IconButton>
-						<Menu
-							anchorEl={anchorEl}
-							open={Boolean(anchorEl) && selectedRowId === params.row.id}
-							onClose={() => setAnchorEl(null)}
-						>
-						<MenuItem
-							onClick={() => {
-								setReason(
-								params.row.reject_reason
-									? params.row.reject_reason
-									: "No reject reason provided"
-								);
-								setOpenDialog(true);
-								setAnchorEl(null);
-							}}
-							>Leave Reason</MenuItem>
-						</Menu>
+						<>
+							<IconButton
+								size="small"
+								onClick={(e) => {
+									setAnchorEl(e.currentTarget);
+									setSelectedRowId(params.row.id);
+								}}
+							>
+								<MoreVertIcon />
+							</IconButton>
+							<Menu
+								anchorEl={anchorEl}
+								open={Boolean(anchorEl) && selectedRowId === params.row.id}
+								onClose={() => setAnchorEl(null)}
+							>
+								<MenuItem
+									onClick={() => {
+										setReason(
+											params.row.reject_reason
+												? params.row.reject_reason
+												: "Only rejected reason will show here"
+										);
+										setOpenDialog(true);
+										setAnchorEl(null);
+									}}
+								>Leave Reason</MenuItem>
+							</Menu>
 						</>
-						)}
+					)}
 				</Box>
 			),
 		},
 	];
 
 	return (
-		<Box sx={{ minHeight: "100vh", bgcolor: "#f5f5f5", display: "flex" }}>
-			<Sidebar />
-			<Box
-				sx={{
-					bgcolor: "#f5f5f5",
-					px: 2,
-					py: 2,
-					position: "absolute",
-					top: 0,
-					left: "260px",
-					right: 0,
-					minHeight: "100vh",
-				}}
+		<Box>
+			<Grid
+				container
+				alignItems="center"
+				justifyContent="space-between"
+				spacing={2}
+				p={2}
+				my={3}
 			>
-				<Box
-					display="flex"
-					justifyContent="space-between"
-					alignItems="center"
-					flexWrap="wrap"
-					my={3}
-				>
-					<Box
-						display="flex"
-						alignItems="center"
-						gap={1}
-						mb={{ xs: 2, sm: 0 }}
+				<Grid item xs={12} sm="auto">
+					<Typography
+						variant="h5"
+						fontWeight="bold"
+						color="black"
+						flex={{ xs: "1 1 100%", sm: "auto" }}
 					>
-						<Typography
-							variant="h5"
-							fontWeight="bold"
-							color="black"
-						>
-							Leaves List
-						</Typography>
-					</Box>
-
-					<Box
-						display="flex"
-						alignItems="center"
-						gap={2}
-						flexWrap="wrap"
-					>
-						<Box width={{ xs: "100%", sm: "280px", md: "320px" }}>
-							<TextField
-								placeholder="Search by name, email, role, phone, country or city"
-								value={search}
-								onChange={handleSearch}
-								fullWidth
-								size="small"
-								variant="outlined"
-								slotProps={{
-									input: {
-										startAdornment: (
-											<InputAdornment position="start">
-												<SearchIcon />
-											</InputAdornment>
-										),
-									},
-								}}
-							/>
-						</Box>
-						{(userRole === "employee" ||
-							userRole === "volunteer") && (
+						Leaves List
+					</Typography>
+				</Grid>
+				<Grid item xs={12} sm={6} md={4}>
+					<TextField
+						placeholder="Search by name, email, role, city"
+						value={search}
+						onChange={handleSearch}
+						fullWidth
+						size="small"
+						variant="outlined"
+						slotProps={{
+							input: {
+								startAdornment: (
+									<InputAdornment position="start">
+										<SearchIcon />
+									</InputAdornment>
+								),
+							},
+						}}
+					/>
+					{/* </Box> */}
+				</Grid>
+				{(userRole === "employee" ||
+					userRole === "volunteer") && (
+						<Grid item xs={12} sm="auto">
 							<Button
 								variant="contained"
 								onClick={() =>
@@ -407,10 +387,11 @@ const Leaves = () => {
 									<Box>New Leave</Box>
 								</Box>
 							</Button>
-						)}
-					</Box>
-				</Box>
-				<Paper elevation={1} sx={{ height: 530, borderRadius: 2 }}>
+						</Grid>
+					)}
+			</Grid>
+			<Paper elevation={1} sx={{ height: 530, borderRadius: 2, overflowX: "auto", p: 2, }}>
+				<Box sx={{ width: "100%", minWidth: 600, }}>
 					<DataGrid
 						rows={filteredRows}
 						columns={columns}
@@ -433,8 +414,9 @@ const Leaves = () => {
 							},
 						}}
 					/>
-				</Paper>
-				{/* Reject Reason Modal */}
+				</Box>
+			</Paper>
+			<Box sx={{ width: "100%", minWidth: 600 }}>
 				<Dialog
 					open={openRejectModal}
 					onClose={() => setOpenRejectModal(false)}
@@ -472,14 +454,14 @@ const Leaves = () => {
 						</Button>
 					</DialogActions>
 				</Dialog>
+				<Dialog open={openDialog} onClose={() => setOpenDialog(false)}>
+					<DialogTitle>Leave Reason</DialogTitle>
+					<DialogContent>{reason}</DialogContent>
+					<DialogActions>
+						<Button onClick={() => setOpenDialog(false)}>Close</Button>
+					</DialogActions>
+				</Dialog>
 			</Box>
-			<Dialog open={openDialog} onClose={() => setOpenDialog(false)}>
-				<DialogTitle>Leave Reason</DialogTitle>
-				<DialogContent>{reason}</DialogContent>
-				<DialogActions>
-				<Button onClick={() => setOpenDialog(false)}>Close</Button>
-				</DialogActions>
-			</Dialog>
 		</Box>
 	);
 };

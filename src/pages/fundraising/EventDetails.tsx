@@ -134,7 +134,7 @@ const EventDetails = () => {
 				<Typography
 					variant="h4"
 					gutterBottom
-					sx={{ mb: 4, fontWeight: 600 }}
+					sx={{ mb: 4, fontWeight: 600, mt: 4, }}
 				>
 					Event Details
 				</Typography>
@@ -142,15 +142,15 @@ const EventDetails = () => {
 				<Grid container spacing={4}>
 					{/* General Information Card */}
 					<Grid size={{ xs: 12, md: 6 }}>
-						<Card elevation={4}>
+						<Card elevation={4} sx={{ minHeight: 230 }}>
 							<CardContent>
 								<Typography variant="h6" gutterBottom>
 									General Information
 								</Typography>
-								<Grid container spacing={1}>
+								<Grid container spacing={1} sx={{ pl:1 }}>
 									<Grid size={6}>
 										<Typography fontWeight="bold">
-											Event Type:
+											Event:
 										</Typography>
 									</Grid>
 									<Grid size={6}>
@@ -217,12 +217,12 @@ const EventDetails = () => {
 
 					{/* Financial Summary Card */}
 					<Grid size={{ xs: 12, md: 6 }}>
-						<Card elevation={4}>
+						<Card elevation={4}  sx={{ minHeight: 230,}}>
 							<CardContent>
 								<Typography variant="h6" gutterBottom>
 									Financial Summary
 								</Typography>
-								<Grid container spacing={1}>
+								<Grid container spacing={1}  sx={{ pl:1 }}>
 									<Grid size={6}>
 										<Typography fontWeight="bold">
 											Total # of Events/People:

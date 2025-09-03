@@ -151,7 +151,7 @@ const Sidebar: React.FC = () => {
 				},
 				{
 					text: "Special Projects",
-					path: "/fundraising/events/emergency-fundraising",
+					path: "/fundraising/events/special-fundraising",
 				},
 				{
 					text: "Small Gatherings",
@@ -167,20 +167,35 @@ const Sidebar: React.FC = () => {
 					text: "Masajids",
 					path: "/fundraising/events/masjid-gathering",
 				},
-				{ text: "Jummah Prayer", path: "/my-events" },
-				{ text: "Zakah & Sadaqah", path: "/my-events" },
-				{ text: "Zakatul Fitr", path: "/my-events" },
+				{ text: "Jummah Prayer", path: "/masajid/jummah-prayer" },
+				{ text: "Zakah & Sadaqah", path: "/masajid/zakah-sadaqah" },
+				{ text: "Zakatul Fitr", path: "/masajid/zakatul-fitr" },
 			],
 			roles: ["admin", "manager"],
 		},
 		{
-			items: [{ text: "Leaves", path: "/leaves" }],
-			roles: ["admin", "manager", "employee", "volunteer"],
+			title: "Planning",
+			items: [{text: "Reachouts", path: "/planning/reachouts"}],
+			roles: ["admin", "manager"],
 		},
 		{
-			title: "Roles",
-			items: [{ text: "Users", path: "/users" }],
+			title: "Users",
+			items: 
+			[
+				{ text: "List", path: "/users" },
+				{ text: "Roles", path: "/users" },
+				{ text: "Leaves", path: "/leaves" }
+			],
 			roles: ["admin"],
+		},
+		{
+			title: "Users",
+			items: 
+				[
+					{ text: "Users", path: "/users" },
+					{ text: "Leaves", path: "/leaves" }
+				],
+			roles: ["manager", "employee", "volunteer"],
 		},
 	];
 

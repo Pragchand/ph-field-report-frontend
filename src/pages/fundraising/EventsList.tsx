@@ -8,7 +8,7 @@ import {
 	Button,
 	TextField,
 } from "@mui/material";
-import Sidebar from "../../layout/Sidebar";
+// import Sidebar from "../../layout/Sidebar";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
 import { AUTH_TOKEN_KEY, AUTH_USER_KEY } from "../../constants/storageKeys";
 import axios from "axios";
@@ -145,31 +145,34 @@ const EventsList = ({
 	];
 
 	return (
-		<Box sx={{ minHeight: "100vh", bgcolor: "#f5f5f5", display: "flex" }}>
-			<Sidebar />
+		// <Box sx={{ minHeight: "100vh", bgcolor: "#f5f5f5", display: "flex" }}>
+		<Box>
+			{/* <Sidebar /> */}
 			<Box
-				sx={{
-					bgcolor: "#f5f5f5",
-					px: 2,
-					py: 2,
-					position: "absolute",
-					top: 0,
-					left: "260px",
-					right: 0,
-					minHeight: "100vh",
-				}}
+				// sx={{
+				// 	bgcolor: "#f5f5f5",
+				// 	px: 2,
+				// 	py: 2,
+				// 	position: "absolute",
+				// 	top: 0,
+				// 	left: "260px",
+				// 	right: 0,
+				// 	minHeight: "100vh",
+				// }}
 			>
 				<Box
 					display="flex"
-					justifyContent="space-between"
-					alignItems="center"
-					flexWrap="wrap"
+					// justifyContent="space-between"
+					// alignItems="center"
+					// flexWrap="wrap"
 					my={3}
+					// pl={6}
 				>
 					<Box
 						display="flex"
 						alignItems="center"
 						gap={1}
+						pr={4}
 						mb={{ xs: 2, sm: 0 }}
 					>
 						<Typography
