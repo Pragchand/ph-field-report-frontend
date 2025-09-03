@@ -170,7 +170,7 @@ const EventDetails = () => {
 									</Grid>
 									<Grid size={6}>
 										<Typography fontWeight="bold">
-											Assigned Manager:
+											Manager:
 										</Typography>
 									</Grid>
 									<Grid size={6}>
