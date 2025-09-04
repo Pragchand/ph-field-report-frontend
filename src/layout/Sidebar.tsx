@@ -158,7 +158,7 @@ const Sidebar: React.FC = () => {
 					path: "/fundraising/events/small-gathering",
 				},
 			].filter((item) => !item.roles || item.roles.includes(userRole)),
-			roles: ["admin", "manager"],
+			roles: ["admin", "manager", "employee", "volunteer"],
 		},
 		{
 			title: "Masajid",
@@ -171,7 +171,7 @@ const Sidebar: React.FC = () => {
 				{ text: "Zakah & Sadaqah", path: "/masajid/zakah-sadaqah" },
 				{ text: "Zakatul Fitr", path: "/masajid/zakatul-fitr" },
 			],
-			roles: ["admin", "manager"],
+			roles: ["admin", "manager", "employee"],
 		},
 		{
 			title: "Planning",
@@ -186,16 +186,16 @@ const Sidebar: React.FC = () => {
 				{ text: "Roles", path: "/users" },
 				{ text: "Leaves", path: "/leaves" }
 			],
-			roles: ["admin"],
+			roles: ["admin", "manager"],
 		},
 		{
-			title: "Users",
+			// title: "Users",
 			items: 
 				[
-					{ text: "Users", path: "/users" },
+					// { text: "Users", path: "/users" },
 					{ text: "Leaves", path: "/leaves" }
 				],
-			roles: ["manager", "employee", "volunteer"],
+			roles: ["employee", "volunteer"],
 		},
 	];
 
