@@ -7,9 +7,14 @@ import {
 	InputAdornment,
 	Button,
 	TextField,
+	Table,
+	TableBody,
+	TableCell,
+	TableContainer,
+	TableHead,
+	TableRow,
 } from "@mui/material";
-// import Sidebar from "../../layout/Sidebar";
-import { DataGrid, type GridColDef } from "@mui/x-data-grid";
+import EmojiEventsIcon from '@mui/icons-material/EmojiEvents';
 import { AUTH_TOKEN_KEY, AUTH_USER_KEY } from "../../constants/storageKeys";
 import axios from "axios";
 import toast from "react-hot-toast";
@@ -87,94 +92,26 @@ const EventsList = ({
 		setFilteredRows(filtered);
 	};
 
-	const columns: GridColDef[] = [
-		{
-			field: "counter",
-			headerName: "#",
-			width: 60,
-			renderCell: (params) =>
-				params.api.getAllRowIds().indexOf(params.id) + 1,
-		},
-		{ field: "region_name", headerName: "Region", flex: 1.5 },
-		{ field: "assigned_to", headerName: "Assigned To", flex: 1.5 },
-		{
-			field: "num_events_or_people",
-			headerName: num_events_label,
-			flex: 1,
-		},
-		{
-			field: "expected_amount_per_unit",
-			headerName: amount_per_unit_label,
-			flex: 1.5,
-		},
-		{
-			field: "total_expected_amount",
-			headerName: "Expected Total Amount",
-			flex: 1,
-		},
-		...(userRole !== "employee"
-			? [
-					{
-						field: "actual_amount_raised",
-						headerName: "Amount Raised",
-						flex: 1,
-					},
-			  ]
-			: []),
-		{
-			field: "actions",
-			headerName: "Actions",
-			width: 120,
-			sortable: false,
-			renderCell: (params) => (
-				<Box>
-					<IconButton
-						size="small"
-						color="primary"
-						onClick={() =>
-							(window.location.href = `/fundraising/events/${event_type_slug}/${params.row.id}`)
-						}
-					>
-						<span className="material-symbols-outlined">
-							visibility
-						</span>
-					</IconButton>
-				</Box>
-			),
-		},
-	];
-
 	return (
-		// <Box sx={{ minHeight: "100vh", bgcolor: "#f5f5f5", display: "flex" }}>
 		<Box>
-			{/* <Sidebar /> */}
-			<Box
-				// sx={{
-				// 	bgcolor: "#f5f5f5",
-				// 	px: 2,
-				// 	py: 2,
-				// 	position: "absolute",
-				// 	top: 0,
-				// 	left: "260px",
-				// 	right: 0,
-				// 	minHeight: "100vh",
-				// }}
-			>
+			<Box>
 				<Box
 					display="flex"
-					// justifyContent="space-between"
-					// alignItems="center"
-					// flexWrap="wrap"
+					justifyContent="space-between"
+					alignItems="center"
+					flexWrap="wrap"
+					rowGap={2}
+					mt={{ xs: 4, sm: 4 }}
 					my={3}
-					// pl={6}
 				>
 					<Box
 						display="flex"
 						alignItems="center"
 						gap={1}
-						pr={4}
+						// pr={4}
 						mb={{ xs: 2, sm: 0 }}
 					>
+						<EmojiEventsIcon color="primary" />
 						<Typography
 							variant="h5"
 							fontWeight="bold"
@@ -240,29 +177,58 @@ const EventsList = ({
 						)}
 					</Box>
 				</Box>
-				<Paper elevation={1} sx={{ height: 530, borderRadius: 2 }}>
-					<DataGrid
-						rows={filteredRows}
-						columns={columns}
-						pageSizeOptions={[10, 25, 50, 100]}
-						getRowId={(row) => row.id}
-						disableRowSelectionOnClick
-						sx={{
-							border: "none",
-							fontSize: "0.9rem",
-							"& .MuiDataGrid-columnHeaders": {
-								backgroundColor: "#eef2fb",
-								fontWeight: "bold",
-							},
-							"& .MuiDataGrid-row:hover": {
-								backgroundColor: "#f9f9f9",
-							},
-							"& .MuiDataGrid-cell:focus": {
-								outline: "none",
-							},
-						}}
-					/>
-				</Paper>
+				<Paper elevation={1} sx={{ borderRadius: 2, width: "100%", mt: 3, overflow: "auto" }}>
+					<TableContainer>
+						<Table>
+						<TableHead>
+							<TableRow sx={{ backgroundColor: "#eef2fb" }}>
+							<TableCell>#</TableCell>
+							<TableCell>Region</TableCell>
+							<TableCell>Assigned To</TableCell>
+							<TableCell>{num_events_label}</TableCell>
+							<TableCell>{amount_per_unit_label}</TableCell>
+							<TableCell>Expected Total Amount</TableCell>
+							{userRole !== "employee" && <TableCell>Amount Raised</TableCell>}
+							<TableCell align="center">Actions</TableCell>
+							</TableRow>
+						</TableHead>
+						<TableBody>
+							{filteredRows.length > 0 ? (
+							filteredRows.map((row, index) => (
+								<TableRow key={row.id} sx={{ "&:hover": { backgroundColor: "#f9f9f9" } }}>
+								<TableCell>{index + 1}</TableCell>
+								<TableCell>{row.region_name}</TableCell>
+								<TableCell>{row.assigned_to}</TableCell>
+								<TableCell>{row.num_events_or_people}</TableCell>
+								<TableCell>{row.expected_amount_per_unit}</TableCell>
+								<TableCell>{row.total_expected_amount}</TableCell>
+								{userRole !== "employee" && (
+									<TableCell>{row.actual_amount_raised}</TableCell>
+								)}
+								<TableCell align="center">
+									<IconButton
+									size="small"
+									color="primary"
+									onClick={() =>
+										(window.location.href = `/fundraising/events/${event_type_slug}/${row.id}`)
+									}
+									>
+									<span className="material-symbols-outlined">visibility</span>
+									</IconButton>
+								</TableCell>
+								</TableRow>
+							))
+							) : (
+							<TableRow>
+								<TableCell colSpan={userRole !== "employee" ? 8 : 7} align="center">
+								No events found
+								</TableCell>
+							</TableRow>
+							)}
+						</TableBody>
+						</Table>
+					</TableContainer>
+					</Paper>
 			</Box>
 		</Box>
 	);
