@@ -8,6 +8,7 @@ import Dinners from "./pages/fundraising/Dinners";
 import Emergency from "./pages/fundraising/Emergency";
 import SmallGatherings from "./pages/fundraising/SmallGatherings";
 import MasjidGatherings from "./pages/fundraising/MasjidGatherings";
+import SpecialProjects from "./pages/fundraising/SpecialProjects";
 import DonationBoxes from "./pages/fundraising/DonationBoxes";
 import Orphanage from "./pages/fundraising/Orphanage";
 import Solicit from "./pages/fundraising/Solicit";
@@ -40,13 +41,14 @@ import OnlineInfluencers from "./pages/online-fundraising/OnlineInfluencers";
 import NewOnlineInfluencers from "./pages/online-fundraising/NewOnlineInfluencers";
 import Users from "./pages/admin/Users";
 import NewUser from "./pages/admin/NewUser";
+import Roles from "./pages/admin/Roles";
 import WorkshopTraining from "./pages/admin/WorkshopTraining";
 import Donors from "./pages/donors/Donors";
 import NewDonor from "./pages/donors/NewDonor";
 import Cities from "./pages/admin/Cities";
 import Regions from "./pages/admin/Regions";
-import NewRegion from "./pages/admin/NewRegion";
-import Masajid from "./pages/masajid/Masajid";
+// import NewRegion from "./pages/admin/NewRegion";
+// import Masajid from "./pages/masajid/Masajid";
 import NewMasjid from "./pages/masajid/NewMasjid";
 import Orphanages from "./pages/orphanages/Orphanages";
 import NewGroup from "./pages/groups/NewGroup";
@@ -80,9 +82,11 @@ import EditUser from "./pages/admin/EditUser";
 import EventDetails from "./pages/fundraising/EventDetails";
 import EmployeeEvents from "./pages/fundraising/EmployeeEvents";
 // import JummahPrayer from "./pages/leaves/Leaves";
+import Masajids from "./pages/masajid/Masajid";
 import JummahPrayer from "./pages/masajid/JummahPrayer";
 import ZakahSadaqah from "./pages/masajid/ZakahSadaqah"
 import ZakatulFitr from "./pages/masajid/ZakatulFitr";
+import Reachouts from "./pages/planning/Reachouts";
 
 export default function App() {
 	return (
@@ -136,6 +140,14 @@ export default function App() {
 						element={
 							<ProtectedRoute>
 								<EmployeeUsers />
+							</ProtectedRoute>
+						}
+					/>
+					<Route
+						path="/roles"
+						element={
+							<ProtectedRoute>
+								<Roles />
 							</ProtectedRoute>
 						}
 					/>
@@ -212,6 +224,14 @@ export default function App() {
 						element={
 							<ProtectedRoute>
 								<NewSistersFundraising />
+							</ProtectedRoute>
+						}
+					/>
+					<Route
+						path="/fundraising/special-projects"
+						element={
+							<ProtectedRoute>
+								<SpecialProjects />
 							</ProtectedRoute>
 						}
 					/>
@@ -526,6 +546,17 @@ export default function App() {
 					/>
 					{/* Online Fundraising Section End */}
 
+					{/* Planning Section Start */}
+					<Route
+						path="/planning/reachouts"
+						element={
+							<ProtectedRoute>
+								<Reachouts />
+							</ProtectedRoute>
+						}
+					/>
+					{/* Planning Section End */}
+
 					{/* Users Section Start */}
 					<Route
 						path="/users"
@@ -611,21 +642,21 @@ export default function App() {
 							</ProtectedRoute>
 						}
 					/>
-					<Route
+					{/* <Route
 						path="/regions/new"
 						element={
 							<ProtectedRoute>
 								<NewRegion />
 							</ProtectedRoute>
 						}
-					/>
+					/> */}
 
 					{/* Masajid Section Start */}
 					<Route
-						path="/masajid"
+						path="/masajids"
 						element={
 							<ProtectedRoute>
-								<Masajid />
+								<Masajids />
 							</ProtectedRoute>
 						}
 					/>

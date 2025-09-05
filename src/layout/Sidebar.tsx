@@ -133,10 +133,11 @@ const Sidebar: React.FC = () => {
 		{
 			title: "Fundraising",
 			items: [
-				{
-					path: "/fundraising/events/new",
-					roles: ["admin"],
-				},
+				// {
+				// 	text: "New Event",
+				// 	path: "/fundraising/events/new",
+				// 	roles: ["manager"],
+				// },
 				{
 					text: "Fundraising Dinner",
 					path: "/fundraising/events/fundraising-dinner",
@@ -151,7 +152,7 @@ const Sidebar: React.FC = () => {
 				},
 				{
 					text: "Special Projects",
-					path: "/fundraising/events/special-fundraising",
+					path: "/fundraising/special-projects",
 				},
 				{
 					text: "Small Gatherings",
@@ -165,7 +166,7 @@ const Sidebar: React.FC = () => {
 			items: [
 				{
 					text: "Masajids",
-					path: "/fundraising/events/masjid-gathering",
+					path: "/masajids",
 				},
 				{ text: "Jummah Prayer", path: "/masajid/jummah-prayer" },
 				{ text: "Zakah & Sadaqah", path: "/masajid/zakah-sadaqah" },
@@ -183,7 +184,7 @@ const Sidebar: React.FC = () => {
 			items: 
 			[
 				{ text: "List", path: "/users" },
-				{ text: "Roles", path: "/users" },
+				{ text: "Roles", path: "/roles" },
 				{ text: "Leaves", path: "/leaves" }
 			],
 			roles: ["admin", "manager"],
