@@ -7,9 +7,14 @@ import {
 	InputAdornment,
 	Button,
 	TextField,
+	Table,
+	TableBody,
+	TableCell,
+	TableContainer,
+	TableHead,
+	TableRow,
+	TablePagination,
 } from "@mui/material";
-import Sidebar from "../../layout/Sidebar";
-import { DataGrid, type GridColDef } from "@mui/x-data-grid";
 import PeopleIcon from "@mui/icons-material/People";
 
 interface User {
@@ -18,21 +23,66 @@ interface User {
 	email: string;
 	role: string;
 	phone_number: string;
-	region: string;
 	city: string;
 	created_at: string;
 }
 
+const RoleBadge = ({ role }: { role: string }) => {
+	const formatted =
+		role.charAt(0).toUpperCase() + role.slice(1).toLowerCase();
+
+	let roleStyles = "";
+
+	switch (role.toLowerCase()) {
+		case "admin":
+			roleStyles = "bg-red-50 text-red-700 hover:bg-red-200";
+			break;
+		case "manager":
+			roleStyles = "bg-blue-50 text-blue-700 hover:bg-blue-200";
+			break;
+		case "employee":
+			roleStyles = "bg-green-50 text-green-700 hover:bg-green-200";
+			break;
+		case "volunteer":
+			roleStyles = "bg-yellow-50 text-yellow-700 hover:bg-yellow-200";
+			break;
+		default:
+			roleStyles = "bg-gray-100 text-gray-600 hover:bg-gray-200";
+	}
+
+	return (
+		<Typography
+			fontWeight={600}
+			fontSize={"0.75rem"}
+			className={`inline-flex items-center rounded-full border px-2.5 py-0.5 capitalize transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 border-transparent ${roleStyles}`}
+		>
+			{formatted}
+		</Typography>
+	);
+};
+
 const Users = () => {
 	const [search, setSearch] = useState("");
 	const [rows, setRows] = useState<User[]>([]);
+	// const [userRole, setUserRole] = useState<string | null>(null);
 	const [filteredRows, setFilteredRows] = useState<User[]>([]);
+	const [page, setPage] = useState(0);
+	const [rowsPerPage, setRowsPerPage] = useState(10);
 
 	useEffect(() => {
+		// const role = localStorage.getItem("AUTH_USER");
+		// setUserRole(role);
 		const fetchUsers = async () => {
 			try {
+				const token = localStorage.getItem("AUTH_TOKEN");
 				const response = await fetch(
-					`${import.meta.env.VITE_API_URL}/api/users/`
+					`${import.meta.env.VITE_API_URL}/api/users/`,
+					{
+						headers: {
+							Authorization: `Bearer ${token}`,
+							"Content-Type": "application/json",
+						},
+					}
 				);
 				const data: User[] = await response.json();
 				const filteredData = data.filter(
@@ -58,63 +108,25 @@ const Users = () => {
 				(row.name.toLowerCase().includes(value) ||
 					row.email.toLowerCase().includes(value) ||
 					row.role.toLowerCase().includes(value) ||
-					row.phone_number?.toLowerCase().includes(value) ||
-					row.region?.toLowerCase().includes(value) ||
 					row.city?.toLowerCase().includes(value))
 		);
 		setFilteredRows(filtered);
+		setPage(0);
+	};
+	const handleChangePage = (event: unknown, newPage: number) => {
+		setPage(newPage);
 	};
 
-	const columns: GridColDef[] = [
-		{
-			field: "counter",
-			headerName: "#",
-			width: 60,
-			renderCell: (params) =>
-				params.api.getAllRowIds().indexOf(params.id) + 1,
-		},
-		{ field: "name", headerName: "Name", flex: 1 },
-		{ field: "email", headerName: "Email", flex: 1.5 },
-		{ field: "role", headerName: "Role", flex: 1 },
-		{ field: "phone_number", headerName: "Phone", flex: 1 },
-		{ field: "region", headerName: "Region", flex: 1 },
-		{ field: "city", headerName: "City", flex: 1 },
-		{
-			field: "actions",
-			headerName: "Actions",
-			width: 120,
-			sortable: false,
-			renderCell: (params) => (
-				<Box>
-					<IconButton
-						size="small"
-						color="primary"
-						onClick={() =>
-							(window.location.href = `/admin/users/${params.row.id}`)
-						}
-					>
-						<span className="material-symbols-outlined">edit</span>
-					</IconButton>
-				</Box>
-			),
-		},
-	];
+	const handleChangeRowsPerPage = (
+		event: React.ChangeEvent<HTMLInputElement>
+	) => {
+		setRowsPerPage(parseInt(event.target.value, 10));
+		setPage(0);
+	};
 
 	return (
-		<Box sx={{ minHeight: "100vh", bgcolor: "#f5f5f5", display: "flex" }}>
-			<Sidebar />
-			<Box
-				sx={{
-					bgcolor: "#f5f5f5",
-					px: 2,
-					py: 2,
-					position: "absolute",
-					top: 0,
-					left: "260px",
-					right: 0,
-					minHeight: "100vh",
-				}}
-			>
+		<Box>
+			<Box>
 				<Box
 					display="flex"
 					justifyContent="space-between"
@@ -148,7 +160,7 @@ const Users = () => {
 					>
 						<Box width={{ xs: "100%", sm: "280px", md: "320px" }}>
 							<TextField
-								placeholder="Search by name, email, role, phone, country or city"
+								placeholder="Search by name, email, role, city"
 								value={search}
 								onChange={handleSearch}
 								fullWidth
@@ -167,45 +179,101 @@ const Users = () => {
 								}}
 							/>
 						</Box>
-
-						<Button
-							variant="contained"
-							color="primary"
-							onClick={() =>
-								(window.location.href = "/admin/add-user")
-							}
-							sx={{
-								textTransform: "none",
-								height: 40,
-								borderRadius: 2,
-							}}
-						>
-							+ Add User
-						</Button>
+						<Box>
+							<Button
+								variant="contained"
+								onClick={() =>
+									(window.location.href = "/users/new")
+								}
+								sx={{
+									backgroundColor: "#003f8a",
+									fontWeight: 600,
+									py: 1,
+									px: 3,
+									textTransform: "none",
+									borderRadius: 5,
+									"&:hover": { backgroundColor: "#002e6b" },
+								}}
+							>
+								<Box className="inline-flex items-center gap-2">
+									<Box className="material-symbols-outlined">
+										add
+									</Box>
+									New User
+								</Box>
+							</Button>
+						</Box>
 					</Box>
 				</Box>
-				<Paper elevation={1} sx={{ height: 530, borderRadius: 2 }}>
-					<DataGrid
-						rows={filteredRows}
-						columns={columns}
-						paginationModel={{ pageSize: 10, page: 0 }}
-						pageSizeOptions={[10]}
-						getRowId={(row) => row.id}
-						disableRowSelectionOnClick
-						sx={{
-							border: "none",
-							fontSize: "0.9rem",
-							"& .MuiDataGrid-columnHeaders": {
-								backgroundColor: "#eef2fb",
-								fontWeight: "bold",
-							},
-							"& .MuiDataGrid-row:hover": {
-								backgroundColor: "#f9f9f9",
-							},
-							"& .MuiDataGrid-cell:focus": {
-								outline: "none",
-							},
-						}}
+				<Paper elevation={1} sx={{ borderRadius: 2 }}>
+					<TableContainer>
+						<Table size="small">
+							<TableHead sx={{ backgroundColor: "#eef2fb" }}>
+								<TableRow>
+									<TableCell>#</TableCell>
+									<TableCell>Name</TableCell>
+									<TableCell>Email</TableCell>
+									<TableCell>Role</TableCell>
+									<TableCell>Phone</TableCell>
+									<TableCell>City</TableCell>
+									<TableCell>Actions</TableCell>
+								</TableRow>
+							</TableHead>
+							<TableBody>
+								{filteredRows
+									.slice(
+										page * rowsPerPage,
+										page * rowsPerPage + rowsPerPage
+									)
+									.map((row, index) => (
+										<TableRow
+											key={row.id}
+											hover
+											sx={{
+												"&:hover": {
+													backgroundColor: "#f9f9f9",
+												},
+											}}
+										>
+											<TableCell>
+												{page * rowsPerPage + index + 1}
+											</TableCell>
+											<TableCell>{row.name}</TableCell>
+											<TableCell>{row.email}</TableCell>
+											<TableCell>
+												<RoleBadge role={row.role} />
+											</TableCell>
+											<TableCell>
+												{row.phone_number}
+											</TableCell>
+											<TableCell>{row.city}</TableCell>
+											<TableCell>
+												<IconButton
+													size="small"
+													color="primary"
+													onClick={() =>
+														(window.location.href = `/admin/users/${row.id}`)
+													}
+												>
+													<span className="material-symbols-outlined">
+														edit
+													</span>
+												</IconButton>
+											</TableCell>
+										</TableRow>
+									))}
+							</TableBody>
+						</Table>
+					</TableContainer>
+
+					<TablePagination
+						rowsPerPageOptions={[5, 10, 25]}
+						component="div"
+						count={filteredRows.length}
+						rowsPerPage={rowsPerPage}
+						page={page}
+						onPageChange={handleChangePage}
+						onRowsPerPageChange={handleChangeRowsPerPage}
 					/>
 				</Paper>
 			</Box>

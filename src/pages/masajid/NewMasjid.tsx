@@ -8,7 +8,6 @@ import {
 	Button,
 	TextField,
 } from "@mui/material";
-import Sidebar from "../../layout/Sidebar";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
 import PeopleIcon from "@mui/icons-material/People";
 
@@ -100,20 +99,8 @@ const NewMasjid = () => {
 	];
 
 	return (
-		<Box sx={{ minHeight: "100vh", bgcolor: "#f5f5f5", display: "flex" }}>
-			<Sidebar />
-			<Box
-				sx={{
-					bgcolor: "#f5f5f5",
-					px: 2,
-					py: 2,
-					position: "absolute",
-					top: 0,
-					left: "260px",
-					right: 0,
-					minHeight: "100vh",
-				}}
-			>
+		<Box>
+			<Box>
 				<Box
 					display="flex"
 					justifyContent="space-between"

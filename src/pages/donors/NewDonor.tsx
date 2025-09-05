@@ -76,7 +76,7 @@ const Donors = () => {
 
 	const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
 		const { name, value } = e.target;
-		setFormData((prev) => ({ 
+		setFormData((prev) => ({
 			...prev,
 			[name]: name === "region_id" ? Number(value) : value,
 		}));

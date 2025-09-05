@@ -187,7 +187,17 @@ const Sidebar: React.FC = () => {
 				{ text: "Roles", path: "/roles" },
 				{ text: "Leaves", path: "/leaves" }
 			],
-			roles: ["admin", "manager"],
+			roles: ["admin"],
+		},
+		{
+			title: "Users",
+			items: 
+			[
+				{ text: "List", path: "/manager/users" },
+				{ text: "Roles", path: "/roles" },
+				{ text: "Leaves", path: "/leaves" }
+			],
+			roles: ["manager"],
 		},
 		{
 			// title: "Users",

@@ -7,8 +7,13 @@ import {
 	InputAdornment,
 	Button,
 	TextField,
+	Table,
+	TableBody,
+	TableCell,
+	TableContainer,
+	TableHead,
+	TableRow,
 } from "@mui/material";
-import { DataGrid, type GridColDef } from "@mui/x-data-grid";
 import VolunteerActivismIcon from "@mui/icons-material/VolunteerActivism";
 import EditIcon from "@mui/icons-material/Edit";
 import { AUTH_USER_KEY } from "../../constants/storageKeys";
@@ -55,40 +60,10 @@ const Donors = () => {
 		const filtered = rows.filter(
 			(row) =>
 				row.name.toLowerCase().includes(value) ||
-				row.email.toLowerCase().includes(value) ||
-				row.phone.toLowerCase().includes(value) ||
-				row.purpose.toLowerCase().includes(value)
+				row.email.toLowerCase().includes(value)
 		);
 		setFilteredRows(filtered);
 	};
-
-	const columns: GridColDef[] = [
-		{
-			field: "counter",
-			headerName: "#",
-			width: 60,
-			renderCell: (params) =>
-				params.api.getAllRowIds().indexOf(params.id) + 1,
-		},
-		{ field: "name", headerName: "Name", flex: 1 },
-		{ field: "email", headerName: "Email", flex: 1 },
-		{ field: "phone", headerName: "Phone", flex: 1 },
-		// { field: "amount", headerName: "Donation Amount", flex: 1 },
-		// { field: "purpose", headerName: "Purpose", flex: 1 },
-		{
-			field: "actions",
-			headerName: "Actions",
-			width: 120,
-			sortable: false,
-			renderCell: () => (
-				<Box>
-					<IconButton size="small" color="primary">
-						<EditIcon />
-					</IconButton>
-				</Box>
-			),
-		},
-	];
 
 	return (
 		<Box>
@@ -99,8 +74,7 @@ const Donors = () => {
 					alignItems="center"
 					flexWrap="wrap"
 					rowGap={2}
-					mb={3}
-					mt={4}
+					mt={{ xs: 4, sm: 4 }}
 				>
 					<Box
 						display="flex"
@@ -173,29 +147,56 @@ const Donors = () => {
 						)}
 					</Box>
 				</Box>
-				<Paper elevation={1} sx={{ height: 530, borderRadius: 2 }}>
-					<DataGrid
-						rows={filteredRows}
-						columns={columns}
-						paginationModel={{ pageSize: 10, page: 0 }}
-						pageSizeOptions={[10]}
-						getRowId={(row) => row.id}
-						disableRowSelectionOnClick
-						sx={{
-							border: "none",
-							fontSize: "0.9rem",
-							"& .MuiDataGrid-columnHeaders": {
-								backgroundColor: "#eef2fb",
-								fontWeight: "bold",
-							},
-							"& .MuiDataGrid-row:hover": {
-								backgroundColor: "#f9f9f9",
-							},
-							"& .MuiDataGrid-cell:focus": {
-								outline: "none",
-							},
-						}}
-					/>
+				<Paper
+					elevation={1}
+					sx={{
+						borderRadius: 2,
+						width: "100%",
+						mt: 3,
+						overflow: "auto",
+					}}
+				>
+					<TableContainer>
+						<Table>
+							<TableHead>
+								<TableRow sx={{ backgroundColor: "#eef2fb" }}>
+									<TableCell>#</TableCell>
+									<TableCell>Name</TableCell>
+									<TableCell>Email</TableCell>
+									<TableCell>Phone</TableCell>
+									<TableCell align="center">Actions</TableCell>
+								</TableRow>
+							</TableHead>
+							<TableBody>
+								{filteredRows.length > 0 ? (
+									filteredRows.map((row, index) => (
+										<TableRow
+											key={row.id}
+											sx={{
+												"&:hover": { backgroundColor: "#f9f9f9" },
+											}}
+										>
+											<TableCell>{index + 1}</TableCell>
+											<TableCell>{row.name}</TableCell>
+											<TableCell>{row.email}</TableCell>
+											<TableCell>{row.phone}</TableCell>
+											<TableCell align="center">
+												<IconButton size="small" color="primary">
+													<EditIcon />
+												</IconButton>
+											</TableCell>
+										</TableRow>
+									))
+								) : (
+									<TableRow>
+										<TableCell colSpan={5} align="center">
+											No donors found
+										</TableCell>
+									</TableRow>
+								)}
+							</TableBody>
+						</Table>
+					</TableContainer>
 				</Paper>
 			</Box>
 		</Box>
