@@ -16,14 +16,14 @@ import toast from "react-hot-toast";
 import { AUTH_TOKEN_KEY } from "../constants/storageKeys";
 
 interface FeedbackDialogProps {
-	assignmentId: number;
+	employee_assignment_id: number;
 	open: boolean;
 	onClose: () => void;
 	onSubmitted?: () => void;
 }
 
 export default function FeedbackDialog({
-	assignmentId,
+	employee_assignment_id,
 	open,
 	onClose,
 	onSubmitted,
@@ -75,10 +75,9 @@ export default function FeedbackDialog({
 			files.forEach((f) => {
 				formData.append("files", f);
 			});
-
 			const url = `${
 				import.meta.env.VITE_API_URL
-			}/api/employee-feedbacks/${assignmentId}`;
+			}/api/employee-feedbacks/${employee_assignment_id}`;
 			await axios.post(url, formData, {
 				headers: {
 					Authorization: `Bearer ${token}`,

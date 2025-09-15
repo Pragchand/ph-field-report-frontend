@@ -13,11 +13,15 @@ import {
 	TableContainer,
 	TableHead,
 	TableRow,
+	Menu,
+	MenuItem
 } from "@mui/material";
 import EmojiEventsIcon from '@mui/icons-material/EmojiEvents';
+import MoreVertIcon from "@mui/icons-material/MoreVert";
 import { AUTH_TOKEN_KEY, AUTH_USER_KEY } from "../../constants/storageKeys";
 import axios from "axios";
 import toast from "react-hot-toast";
+import FeedbackDialog from "../../components/FeedbackDialog";
 
 interface EventsListProps {
 	event_type_name: string;
@@ -36,6 +40,9 @@ const EventsList = ({
 	const [rows, setRows] = useState<any[]>([]);
 	const [filteredRows, setFilteredRows] = useState<any[]>([]);
 	const [userRole, setUserRole] = useState<string>("");
+	const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+	const [feedbackOpen, setFeedbackOpen] = useState(false);
+	const [selectedAssignmentId, setSelectedAssignmentId] = useState<number | null>(null);
 
 	useEffect(() => {
 		const fetchEvents = async () => {
@@ -184,12 +191,12 @@ const EventsList = ({
 							<TableRow sx={{ backgroundColor: "#eef2fb" }}>
 							<TableCell>#</TableCell>
 							<TableCell>Region</TableCell>
-							<TableCell>Assigned To</TableCell>
+							<TableCell>Assigned By</TableCell>
 							<TableCell>{num_events_label}</TableCell>
 							<TableCell>{amount_per_unit_label}</TableCell>
 							<TableCell>Expected Total Amount</TableCell>
 							{userRole !== "employee" && <TableCell>Amount Raised</TableCell>}
-							<TableCell align="center">Actions</TableCell>
+							<TableCell colSpan={2} align="center">Actions</TableCell>
 							</TableRow>
 						</TableHead>
 						<TableBody>
@@ -207,15 +214,45 @@ const EventsList = ({
 								)}
 								<TableCell align="center">
 									<IconButton
-									size="small"
-									color="primary"
-									onClick={() =>
-										(window.location.href = `/fundraising/events/${event_type_slug}/${row.id}`)
-									}
+										size="small"
+										onClick={(event) => setAnchorEl(event.currentTarget)}
 									>
-									<span className="material-symbols-outlined">visibility</span>
+										<MoreVertIcon />
 									</IconButton>
-								</TableCell>
+									<Menu
+										anchorEl={anchorEl}
+										open={Boolean(anchorEl)}
+										onClose={() => setAnchorEl(null)}
+										>
+										<MenuItem
+											onClick={() => {
+											setAnchorEl(null);
+											window.location.href = `/fundraising/events/${event_type_slug}/${row.id}`;
+											}}
+										>
+											View
+										</MenuItem>
+
+										{(userRole === "employee" || userRole === "volunteer") && (
+											<MenuItem
+											onClick={() => {
+												setAnchorEl(null);
+												const employee_assignment_id = row.employee_assignments?.[0]?.assignment_id;
+
+												if (employee_assignment_id) {
+												setSelectedAssignmentId(employee_assignment_id); 
+												setFeedbackOpen(true);
+												} else {
+												console.warn("No employee assignment found for this row");
+												}
+											}}
+											>
+											Add Feedback
+											</MenuItem>
+										)}
+										</Menu>
+
+									</TableCell>
 								</TableRow>
 							))
 							) : (
@@ -228,8 +265,16 @@ const EventsList = ({
 						</TableBody>
 						</Table>
 					</TableContainer>
-					</Paper>
+				</Paper>
 			</Box>
+			<FeedbackDialog
+				employee_assignment_id={selectedAssignmentId ?? 0}
+				open={feedbackOpen}
+				onClose={() => {
+					setFeedbackOpen(false);
+					setSelectedAssignmentId(null);
+				}}
+				/>
 		</Box>
 	);
 };

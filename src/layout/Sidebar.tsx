@@ -136,7 +136,7 @@ const Sidebar: React.FC = () => {
 				// {
 				// 	text: "New Event",
 				// 	path: "/fundraising/events/new",
-				// 	roles: ["manager"],
+				// roles: ["manager"],
 				// },
 				{
 					text: "Fundraising Dinner",
