@@ -283,7 +283,7 @@ const EmployeeEvents: React.FC = () => {
 			</Box>
 
 			<FeedbackDialog
-				assignmentId={selectedAssignmentId ?? 0}
+				employee_assignment_id={selectedAssignmentId ?? 0}
 				open={feedbackOpen}
 				onClose={() => {
 					setFeedbackOpen(false);

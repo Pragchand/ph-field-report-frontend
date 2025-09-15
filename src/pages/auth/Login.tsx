@@ -116,6 +116,11 @@ const Login = () => {
 					value={password}
 					onChange={(e) => setPassword(e.target.value)}
 					margin="normal"
+					onKeyDown={(e) => {
+						if (e.key === "Enter") {
+						handleLogin();
+						}
+					}}
 				/>
 
 				<Button

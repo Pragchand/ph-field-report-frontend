@@ -113,7 +113,7 @@ const Users = () => {
 		setFilteredRows(filtered);
 		setPage(0);
 	};
-	const handleChangePage = (event: unknown, newPage: number) => {
+	const handleChangePage = (newPage: number) => {
 		setPage(newPage);
 	};
 
