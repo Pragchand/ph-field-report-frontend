@@ -114,21 +114,24 @@ const Sidebar: React.FC = () => {
 	const allSections = [
 		{
 			items: [
-				{
-					text: "Dashboard",
-					path: "/dashboard",
-				},
+				{ text: "Dashboard", path: "/dashboard"},
 			],
 			roles: ["admin", "manager", "employee"],
 		},
 		{
 			items: [
-				{
-					text: "Donors",
-					path: "/donors",
-				},
+				{ text: "Donors", path: "/donors"},
 			],
 			roles: ["admin", "manager"],
+		},
+		{
+			title: "Employee",
+			items: 
+				[
+					{ text: "My Activity", path: "/users" },
+					{ text: "Leaves", path: "/leaves" }
+				],
+			roles: ["employee", "volunteer"],
 		},
 		{
 			title: "Fundraising",
@@ -199,15 +202,6 @@ const Sidebar: React.FC = () => {
 			],
 			roles: ["manager"],
 		},
-		{
-			// title: "Users",
-			items: 
-				[
-					// { text: "Users", path: "/users" },
-					{ text: "Leaves", path: "/leaves" }
-				],
-			roles: ["employee", "volunteer"],
-		},
 	];
 
 	const filteredSections = allSections.filter((section) =>
@@ -243,9 +237,6 @@ const Sidebar: React.FC = () => {
 						PH Field Reporting
 					</Typography>
 				</Box>
-				{/* <Typography variant="subtitle2" noWrap sx={{ mt: 2 }}>
-					{panelTitle}
-				</Typography> */}
 				{userData && (
 					<Box mt={2} p={1.5} borderRadius={2} bgcolor="#f5f5f5">
 						<Typography variant="body2" fontWeight="bold">
@@ -271,6 +262,14 @@ const Sidebar: React.FC = () => {
 				)}
 			</Box>
 			<Divider />
+			<Box 
+				sx={{
+					flex: 1,
+					overflowY: "auto",
+					px: 2,
+					scrollbarWidth: "auto",
+				}}
+			>
 			<List
 				sx={{
 					flexGrow: 1,
@@ -280,15 +279,31 @@ const Sidebar: React.FC = () => {
 					"&::-webkit-scrollbar": { display: "none" },
 				}}
 			>
-				{filteredSections.map((section, idx) => (
+				{filteredSections.map((section, idx) => {
+					const sectionActive = section.items.some((item) => isActive(item.path));
+					const allowed = section.roles.some((role: string) => userRole.includes(role));
+  					if (!allowed) return null;
+					return (
 					<Box key={idx}>
+						{section.title && (
 						<Typography
 							variant="subtitle2"
 							fontWeight="bold"
-							sx={{ px: 2, mt: 2 }}
+							sx={{ 
+								px: 1,
+								p: 1, 
+								// mt: 2,
+								mb: 1,
+								borderRadius: 1,
+								bgcolor: sectionActive
+								? "#dddbdbff"
+								: "transparent",
+								"&:hover": { bgcolor: "#dddbdbff" },
+							}}
 						>
 							{isExpanded && section.title}
 						</Typography>
+						)}
 						{section.items.map((item, i) => (
 							<ListItemButton
 								key={i}
@@ -307,15 +322,20 @@ const Sidebar: React.FC = () => {
 									primary={item.text}
 									slotProps={{
 										primary: {
-											fontSize: 14,
+											sx: {
+													fontSize: 14,
+													whiteSpace: "nowrap",
+												},
 										},
 									}}
 								/>
 							</ListItemButton>
 						))}
 					</Box>
-				))}
+					);
+				})}
 			</List>
+			</Box>
 			<Box
 				sx={{
 					p: 2,
@@ -332,7 +352,7 @@ const Sidebar: React.FC = () => {
 						color: "black",
 						px: 6,
 						mr: 6,
-						"&:hover": { bgcolor: "#dcdcdc" },
+						"&:hover": { bgcolor: "#dcdcdc" }	
 					}}
 					onClick={handleLogout}
 				>
