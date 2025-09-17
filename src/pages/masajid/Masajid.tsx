@@ -18,6 +18,9 @@ import {
 } from "@mui/material";
 import MosqueIcon from "@mui/icons-material/Mosque";
 import { jwtDecode } from "jwt-decode";
+import { AUTH_TOKEN_KEY } from "../../constants/storageKeys";
+import axios from "axios";
+import toast from "react-hot-toast";
 
 const Masajids = () => {
     const [search, setSearch] = useState("");
@@ -88,27 +91,55 @@ const Masajids = () => {
         setFormData({ ...formData, [e.target.name]: e.target.value });
     };
 
-    const handleSubmit = () => {
+    const handleSubmit = async () => {
         const newMasajid = {
-            id: rows.length + 1,
             ...formData,
-            active_programs: formData.available_programmes,
-            status: "Active",
-            last_visit: new Date().toISOString().split("T")[0],
+            capacity: formData.capacity ? parseInt(formData.capacity) : null,
+            weekly_attendance: formData.weekly_attendance ? parseInt(formData.weekly_attendance) : null,
         };
 
-        setRows([...rows, newMasajid]);
-        setFormData({
-            name: "",
-            address: "",
-            imam_sheikh: "",
-            phone_number: "",
-            capacity: "",
-            weekly_attendance: "",
-            available_programmes: "",
-            additional_notes: "",
-        });
-        handleClose();
+        try {
+            const token = localStorage.getItem(AUTH_TOKEN_KEY);
+
+            const res = await axios.post(
+                `${import.meta.env.VITE_API_URL}/api/masajid/add`,
+                newMasajid,
+                {
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                        "Content-Type": "application/json",
+                    },
+                }
+            );
+
+            toast.success("Masajid added successfully!");
+            console.log("Saved:", res.data);
+
+            setRows([
+                ...rows,
+                {
+                    id: rows.length + 1,
+                    ...newMasajid,
+                    status: "Active",
+                    last_visit: new Date().toISOString().split("T")[0],
+                },
+            ]);
+
+            setFormData({
+                name: "",
+                address: "",
+                imam_sheikh: "",
+                phone_number: "",
+                capacity: "",
+                weekly_attendance: "",
+                available_programmes: "",
+                additional_notes: "",
+            });
+
+            handleClose();
+        } catch (err) {
+            console.error("Error saving masajid:", err);
+        }
     };
 
     return (
@@ -210,7 +241,7 @@ const Masajids = () => {
                                     label={row.status}
                                     sx={{
                                         color: "#e3f2fd",
-                                        backgroundColor: "#3c75caff",
+                                        backgroundColor: "#0e8640ff",
                                         fontWeight: 600,
                                     }}
                                 />
