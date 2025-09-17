@@ -64,14 +64,11 @@ const RoleBadge = ({ role }: { role: string }) => {
 const Users = () => {
 	const [search, setSearch] = useState("");
 	const [rows, setRows] = useState<User[]>([]);
-	// const [userRole, setUserRole] = useState<string | null>(null);
 	const [filteredRows, setFilteredRows] = useState<User[]>([]);
 	const [page, setPage] = useState(0);
 	const [rowsPerPage, setRowsPerPage] = useState(10);
 
 	useEffect(() => {
-		// const role = localStorage.getItem("AUTH_USER");
-		// setUserRole(role);
 		const fetchUsers = async () => {
 			try {
 				const token = localStorage.getItem("AUTH_TOKEN");
@@ -113,7 +110,10 @@ const Users = () => {
 		setFilteredRows(filtered);
 		setPage(0);
 	};
-	const handleChangePage = (newPage: number) => {
+	const handleChangePage = (
+		_event: React.MouseEvent<HTMLButtonElement> | null,
+		newPage: number
+		) => {
 		setPage(newPage);
 	};
 
@@ -267,12 +267,11 @@ const Users = () => {
 					</TableContainer>
 
 					<TablePagination
-						rowsPerPageOptions={[5, 10, 25]}
 						component="div"
-						count={filteredRows.length}
-						rowsPerPage={rowsPerPage}
+						count={rows.length}
 						page={page}
 						onPageChange={handleChangePage}
+						rowsPerPage={rowsPerPage}
 						onRowsPerPageChange={handleChangeRowsPerPage}
 					/>
 				</Paper>
