@@ -353,7 +353,7 @@ const Leaves = () => {
 						color="black"
 						flex={{ xs: "1 1 100%", sm: "auto" }}
 					>
-						Leaves List
+						Time Off Requests
 					</Typography>
 				</Grid>
 				<Grid size={{ xs: 12, md: 4, sm: 6 }}>
