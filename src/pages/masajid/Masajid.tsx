@@ -8,16 +8,15 @@ import {
     CardContent,
     Card,
     Chip,
-    Grid,
     Dialog,
     DialogTitle,
     DialogContent,
     DialogActions,
     FormControlLabel,
-    Checkbox
+    Checkbox,
+    Grid,
 } from "@mui/material";
 import MosqueIcon from "@mui/icons-material/Mosque";
-import { AUTH_TOKEN_KEY } from "../../constants/storageKeys";
 import { jwtDecode } from "jwt-decode";
 
 const Masajids = () => {
@@ -49,7 +48,6 @@ const Masajids = () => {
             last_visit: "2024-10-01"
         },
     ]);
-    const [filteredRows, setFilteredRows] = useState<any[]>([]);
 
     useEffect(() => {
         const token = localStorage.getItem("AUTH_TOKEN");
@@ -80,9 +78,8 @@ const Masajids = () => {
                 row.address.toLowerCase().includes(value) ||
                 (row.active_programs && row.active_programs.toLowerCase().includes(value))
         );
-        setFilteredRows(filtered);
+        setRows(filtered);
     };
-    // const dataToShow = search ? filteredRows : rows;
 
     const handleOpen = () => setOpen(true);
     const handleClose = () => setOpen(false);
@@ -114,16 +111,15 @@ const Masajids = () => {
         handleClose();
     };
 
-    const dataToShow = search ? filteredRows : rows;
     return (
         <Box>
-            <Typography variant="h4" fontWeight={600}>Masajids Directory</Typography>
+            <Typography variant="h4" fontWeight={600} sx={{ mt: {xs: 2, sm: 4} }}>Masajids Directory</Typography>
             <Box sx={{ mt: 4, p: 3, mb: 4, borderRadius: 2, boxShadow: 6, bgcolor: "#edf7ff" }}>
                 <Typography variant="h6" fontWeight="400px" color="text.primary" sx={{ mb: 1 }}>
                     <MosqueIcon sx={{ color: "#2376dbff", fontSize: 24, mr: 1, }} />
                     Masajid Outreach Management
                 </Typography>
-                <Typography variant="body4" color="text.secondary">
+                <Typography variant="body2" color="text.secondary">
                     Coordinate with local masajids for fundraising, programs, and community outreach activities.
                 </Typography>
             </Box>
@@ -141,7 +137,6 @@ const Masajids = () => {
                     display="flex"
                     alignItems="center"
                     gap={1}
-                    // width={{ xs: "100%", sm: "280px", md: "320px" }}
                     sx={{ width: { xs: "100%", sm: "auto" } }}
                 >
                     <TextField
@@ -230,7 +225,7 @@ const Masajids = () => {
                             </Typography>
 
                             <Grid container spacing={20} mb={2}>
-                                <Grid item xs={6} sm={3}>
+                                <Grid size={{ xs: 6, sm: 6, md: 3 }}>
                                     <Typography variant="body2" color="text.secondary">
                                         Imam
                                     </Typography>
@@ -238,7 +233,7 @@ const Masajids = () => {
                                         {row.imam_sheikh}
                                     </Typography>
                                 </Grid>
-                                <Grid item xs={6} sm={3}>
+                                <Grid size={{ xs: 6, sm: 6, md: 3 }}>
                                     <Typography variant="body2" color="text.secondary">
                                         Contact
                                     </Typography>
@@ -246,7 +241,7 @@ const Masajids = () => {
                                         {row.phone_number}
                                     </Typography>
                                 </Grid>
-                                <Grid item xs={6} sm={3}>
+                                <Grid size={{ xs: 6, sm: 6, md: 3 }}>
                                     <Typography variant="body2" color="text.secondary">
                                         Capacity
                                     </Typography>
@@ -254,7 +249,7 @@ const Masajids = () => {
                                         {row.capacity}
                                     </Typography>
                                 </Grid>
-                                <Grid item xs={6} sm={3}>
+                                <Grid size={{ xs: 6, sm: 6, md: 3 }}>
                                     <Typography variant="body2" color="text.secondary">
                                         Weekly Attendance
                                     </Typography>
@@ -279,7 +274,7 @@ const Masajids = () => {
                             <Grid container spacing={2}>
                                 {["Schedule Visit", "Contact Imam", "View Program", "Edit Details"].map(
                                     (action) => (
-                                        <Grid item xs={6} sm={3} key={action}>
+                                        <Grid sx={{ mt:2, }} key={action}>
                                             <Button
                                                 variant="outlined"
                                                 fullWidth
@@ -388,8 +383,8 @@ const Masajids = () => {
                             />
                         </Grid>
 
-                        <Grid item xs={12}>
-                            <Typography variant="subtitle1" sx={{ mb: 1 }}>
+                        <Grid size={{ xs: 12, sm: 12 }}>
+                            <Typography variant="subtitle1" sx={{ mb: 1, fontWeight: 500 }}>
                                 Available Programs
                             </Typography>
                             <Grid container spacing={1}>
@@ -403,7 +398,7 @@ const Masajids = () => {
                                     "Educational Programs",
                                     "Community Events",
                                 ].map((program) => (
-                                    <Grid item xs={12} sm={6} key={program}>
+                                    <Grid size={{ xs: 6, sm: 6 }} key={program}>
                                         <FormControlLabel
                                             control={
                                                 <Checkbox

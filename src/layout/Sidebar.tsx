@@ -25,6 +25,16 @@ interface DecodedToken {
 	sub: string;
 	exp: number;
 }
+interface SidebarItem {
+    text: string;
+    path: string;
+    roles?: string[];
+}
+interface SidebarSection {
+    title?: string;
+    items: SidebarItem[];
+    roles: string[];
+}
 
 const Sidebar: React.FC = () => {
 
@@ -111,11 +121,9 @@ const Sidebar: React.FC = () => {
 		window.location.href = "/";
 	};
 
-	const allSections = [
+	const allSections: SidebarSection[] = [
 		{
-			items: [
-				{ text: "Dashboard", path: "/dashboard"},
-			],
+			items: [{ text: "Dashboard", path: "/dashboard"}],
 			roles: ["admin", "manager", "employee"],
 		},
 		{
@@ -136,11 +144,6 @@ const Sidebar: React.FC = () => {
 		{
 			title: "Fundraising",
 			items: [
-				// {
-				// 	text: "New Event",
-				// 	path: "/fundraising/events/new",
-				// roles: ["manager"],
-				// },
 				{
 					text: "Fundraising Dinner",
 					path: "/fundraising/events/fundraising-dinner",
@@ -161,7 +164,7 @@ const Sidebar: React.FC = () => {
 					text: "Small Gatherings",
 					path: "/fundraising/events/small-gathering",
 				},
-			].filter((item) => !item.roles || item.roles.includes(userRole)),
+			],
 			roles: ["admin", "manager", "employee", "volunteer"],
 		},
 		{
@@ -186,27 +189,23 @@ const Sidebar: React.FC = () => {
 			title: "Users",
 			items: 
 			[
-				{ text: "List", path: "/users" },
-				{ text: "Roles", path: "/roles" },
-				{ text: "Leaves", path: "/leaves" }
+				{ text: "List", path: "/users", roles: ["admin"] },
+				{ text: "List", path: "/manager/users", roles: ["manager"] },
+				{ text: "Roles", path: "/roles", roles: ["admin"] },
+				{ text: "Leaves", path: "/leaves", roles: ["admin", "manager"] }
 			],
-			roles: ["admin"],
-		},
-		{
-			title: "Users",
-			items: 
-			[
-				{ text: "List", path: "/manager/users" },
-				{ text: "Roles", path: "/roles" },
-				{ text: "Leaves", path: "/leaves" }
-			],
-			roles: ["manager"],
+			roles: ["admin", "manager"],
 		},
 	];
 
-	const filteredSections = allSections.filter((section) =>
-		section.roles.includes(userRole)
-	);
+	const filteredSections = allSections
+	.filter((section) => section.roles?.includes(userRole))
+	.map((section) => ({
+		...section,
+		items: section.items.filter((item) =>
+			!item.roles || item.roles.includes(userRole)
+		),
+	}));
 
 	const drawerContent = (
 		<Box
