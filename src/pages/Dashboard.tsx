@@ -49,6 +49,11 @@ type EventStats = {
   difference: number;
 };
 
+type DonorStats = {
+  total_donors: number;
+  percentage_difference: number;
+};
+
 const Dashboard = () => {
   const [donationStats, setDonationStats] = useState<DonationStats>({
     total_donations: 0,
@@ -59,6 +64,8 @@ const Dashboard = () => {
     total_events: 0,
     difference: 0,
   });
+
+  const [donorStats, setDonorStats] = useState<DonorStats | null>(null);
 
   const [events, setEvents] = useState<Event[]>([]);
 
@@ -95,30 +102,37 @@ const Dashboard = () => {
     },
   ]);
 
-  // Fetch data from APIs
   useEffect(() => {
     const token = localStorage.getItem(AUTH_TOKEN_KEY);
     const headers = token ? { Authorization: `Bearer ${token}` } : undefined;
 
     const fetchStats = async () => {
       try {
-        // Donation stats
-        const donationRes = await axios.get(`${
-						import.meta.env.VITE_API_URL
-					}/api/donation_stats`, { headers });
+        const donationRes = await axios.get(
+          `${import.meta.env.VITE_API_URL}/api/donation_stats`,
+          { headers }
+        );
         setDonationStats(donationRes.data);
 
-        // Event stats
-        const eventRes = await axios.get(`${
-						import.meta.env.VITE_API_URL
-					}/api/events/event_stats`, { headers });
+        const eventRes = await axios.get(
+          `${import.meta.env.VITE_API_URL}/api/events/event_stats`,
+          { headers }
+        );
         setEventStats(eventRes.data);
 
-        // Fundraising events
-        const fundraisingRes = await axios.get(`${
-						import.meta.env.VITE_API_URL
-					}/api/events/fundraising_events`, { headers });
-        const eventsArray = Array.isArray(fundraisingRes.data) ? fundraisingRes.data : [];
+        const donorRes = await axios.get(
+          `${import.meta.env.VITE_API_URL}/api/donors/donor_stats`,
+          { headers }
+        );
+        setDonorStats(donorRes.data);
+
+        const fundraisingRes = await axios.get(
+          `${import.meta.env.VITE_API_URL}/api/events/fundraising_events`,
+          { headers }
+        );
+        const eventsArray = Array.isArray(fundraisingRes.data)
+          ? fundraisingRes.data
+          : [];
 
         const mappedEvents: Event[] = eventsArray.map((ev: any) => ({
           id: ev.event_id,
@@ -139,7 +153,6 @@ const Dashboard = () => {
     fetchStats();
   }, []);
 
-  // Filters
   const filteredTasks = tasks.filter(
     (task) =>
       task.title.toLowerCase().includes(taskSearch.toLowerCase()) ||
@@ -157,7 +170,6 @@ const Dashboard = () => {
 
   return (
     <Box p={2}>
-      {/* 🔹 Top Stats Section */}
       <Box
         sx={{
           display: "grid",
@@ -166,45 +178,87 @@ const Dashboard = () => {
         }}
       >
         <Paper sx={{ p: 3, borderRadius: 2, boxShadow: 2 }}>
-          <Typography variant="h6">Total Donations</Typography>
-          <Typography variant="h4" fontWeight="bold" color="success.main" mt={1}>
-            $ {donationStats?.total_donations ?? 0}
+          <Typography variant="subtitle2" color="text.secondary">
+            Total Fundraising
           </Typography>
-        </Paper>
-
-        <Paper sx={{ p: 3, borderRadius: 2, boxShadow: 2 }}>
-          <Typography variant="h6">Difference From Last Month</Typography>
+          <Typography variant="h4" fontWeight="bold" mt={1}>
+            ${donationStats?.total_donations?.toLocaleString() ?? 0}
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            Amount raised this month
+          </Typography>
           <Typography
-            variant="h4"
+            variant="body2"
             fontWeight="bold"
-            color={donationStats.percentage_difference >= 0 ? "success.main" : "error.main"}
-            mt={1}
+            color={(donationStats?.percentage_difference ?? 0) >= 0 ? "success.main" : "error.main"}
+            mt={0.5}
           >
-            {`${donationStats.percentage_difference ?? 0}%`}
+            {(donationStats?.percentage_difference ?? 0) >= 0
+              ? `+${donationStats?.percentage_difference ?? 0}% from last month`
+              : `${donationStats?.percentage_difference ?? 0}% from last month`}
           </Typography>
         </Paper>
 
         <Paper sx={{ p: 3, borderRadius: 2, boxShadow: 2 }}>
-          <Typography variant="h6">Active Events</Typography>
-          <Typography variant="h4" fontWeight="bold" color="primary.main" mt={1}>
-            {eventStats.total_events ?? 0}
+          <Typography variant="subtitle2" color="text.secondary">
+            Active Events
           </Typography>
-        </Paper>
-
-        <Paper sx={{ p: 3, borderRadius: 2, boxShadow: 2 }}>
-          <Typography variant="h6">Difference From Last Month</Typography>
+          <Typography variant="h4" fontWeight="bold" mt={1} color="primary.main">
+            {eventStats?.total_events ?? 0}
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            Hosted this month
+          </Typography>
           <Typography
-            variant="h4"
+            variant="body2"
             fontWeight="bold"
-            color={eventStats.difference >= 0 ? "success.main" : "error.main"}
-            mt={1}
+            color={(eventStats?.difference ?? 0) >= 0 ? "success.main" : "error.main"}
+            mt={0.5}
           >
-            {eventStats.difference >= 0 ? `+${eventStats.difference}` : eventStats.difference ?? 0}
+            {(eventStats?.difference ?? 0) >= 0
+              ? `+${eventStats?.difference ?? 0}% from last month`
+              : `${eventStats?.difference ?? 0}% from last month`}
+          </Typography>
+        </Paper>
+
+        <Paper sx={{ p: 3, borderRadius: 2, boxShadow: 2 }}>
+          <Typography variant="subtitle2" color="text.secondary">
+            Donors
+          </Typography>
+          <Typography variant="h4" fontWeight="bold" mt={1} color="secondary.main">
+            {donorStats?.total_donors ?? 0}
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            Joined this month
+          </Typography>
+          <Typography
+            variant="body2"
+            fontWeight="bold"
+            color={(donorStats?.percentage_difference ?? 0) >= 0 ? "success.main" : "error.main"}
+            mt={0.5}
+          >
+            {(donorStats?.percentage_difference ?? 0) >= 0
+              ? `+${donorStats?.percentage_difference ?? 0}% from last month`
+              : `${donorStats?.percentage_difference ?? 0}% from last month`}
+          </Typography>
+        </Paper>
+
+        <Paper sx={{ p: 3, borderRadius: 2, boxShadow: 2 }}>
+          <Typography variant="subtitle2" color="text.secondary">
+            Volunteer Hours
+          </Typography>
+          <Typography variant="h4" fontWeight="bold" mt={1} color="warning.main">
+            {540}
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            Logged this month
+          </Typography>
+          <Typography variant="body2" fontWeight="bold" color="error.main" mt={0.5}>
+            -5% from last month
           </Typography>
         </Paper>
       </Box>
 
-      {/* 🔹 Tasks & Events Section */}
       <Box
         sx={{
           display: "grid",
@@ -213,9 +267,22 @@ const Dashboard = () => {
           mt: 4,
         }}
       >
-        {/* Task List */}
-        <Paper sx={{ p: 3, borderRadius: 2, boxShadow: 2, display: "flex", flexDirection: "column", height: { xs: "auto", md: "100%" } }}>
-          <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
+        <Paper
+          sx={{
+            p: 3,
+            borderRadius: 2,
+            boxShadow: 2,
+            display: "flex",
+            flexDirection: "column",
+            height: { xs: "auto", md: "100%" },
+          }}
+        >
+          <Box
+            display="flex"
+            justifyContent="space-between"
+            alignItems="center"
+            mb={2}
+          >
             <Typography variant="h6">Task List</Typography>
             <Button variant="contained" color="success" startIcon={<Add />}>
               New Task
@@ -231,26 +298,57 @@ const Dashboard = () => {
               onChange={(e) => setTaskSearch(e.target.value)}
             />
           </Box>
-          <Box display="flex" flexDirection="column" gap={2} flexGrow={1} sx={{ maxHeight: 400, overflowY: "auto" }}>
+          <Box
+            display="flex"
+            flexDirection="column"
+            gap={2}
+            flexGrow={1}
+            sx={{ maxHeight: 400, overflowY: "auto" }}
+          >
             {filteredTasks.length > 0 ? (
               filteredTasks.map((task) => (
-                <Paper key={task.id} sx={{ p: 2, borderRadius: 2, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <Paper
+                  key={task.id}
+                  sx={{
+                    p: 2,
+                    borderRadius: 2,
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                  }}
+                >
                   <Box>
                     <Typography fontWeight="bold">{task.title}</Typography>
                     <Box display="flex" flexWrap="wrap" gap={1} mt={1}>
                       <Chip label={task.category} size="small" />
                       <Chip
                         label={task.status}
-                        color={task.status === "Completed" ? "success" : task.status === "In progress" ? "info" : "warning"}
+                        color={
+                          task.status === "Completed"
+                            ? "success"
+                            : task.status === "In progress"
+                            ? "info"
+                            : "warning"
+                        }
                         size="small"
                       />
                       <Chip
                         label={task.priority}
-                        color={task.priority === "High" ? "error" : task.priority === "Medium" ? "warning" : "default"}
+                        color={
+                          task.priority === "High"
+                            ? "error"
+                            : task.priority === "Medium"
+                            ? "warning"
+                            : "default"
+                        }
                         size="small"
                       />
                     </Box>
-                    <Typography variant="body2" color="text.secondary" mt={1}>
+                    <Typography
+                      variant="body2"
+                      color="text.secondary"
+                      mt={1}
+                    >
                       Assigned to: {task.assignedTo} · Due: {task.dueDate}
                     </Typography>
                   </Box>
@@ -260,18 +358,43 @@ const Dashboard = () => {
                 </Paper>
               ))
             ) : (
-              <Typography variant="body1" color="text.secondary" textAlign="center" mt={4}>
+              <Typography
+                variant="body1"
+                color="text.secondary"
+                textAlign="center"
+                mt={4}
+              >
                 No tasks found.
               </Typography>
             )}
           </Box>
         </Paper>
 
-        {/* Fundraising Events */}
-        <Paper sx={{ p: 3, borderRadius: 2, boxShadow: 2, display: "flex", flexDirection: "column", height: { xs: "auto", md: "100%" } }}>
-          <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
+        <Paper
+          sx={{
+            p: 3,
+            borderRadius: 2,
+            boxShadow: 2,
+            display: "flex",
+            flexDirection: "column",
+            height: { xs: "auto", md: "100%" },
+          }}
+        >
+          <Box
+            display="flex"
+            justifyContent="space-between"
+            alignItems="center"
+            mb={2}
+          >
             <Typography variant="h6">Fundraising Events List</Typography>
-            <Button variant="contained" color="primary" startIcon={<Add />} onClick={() => (window.location.href = "/fundraising/events/new")}>
+            <Button
+              variant="contained"
+              color="primary"
+              startIcon={<Add />}
+              onClick={() =>
+                (window.location.href = "/fundraising/events/new")
+              }
+            >
               Create Event
             </Button>
           </Box>
@@ -312,7 +435,13 @@ const Dashboard = () => {
                       <TableCell>
                         <Chip
                           label={event.status}
-                          color={event.status === "Active" ? "success" : event.status === "Planning" ? "info" : "default"}
+                          color={
+                            event.status === "Active"
+                              ? "success"
+                              : event.status === "Planning"
+                              ? "info"
+                              : "default"
+                          }
                           size="small"
                         />
                       </TableCell>
@@ -326,7 +455,17 @@ const Dashboard = () => {
                 </TableBody>
               </Table>
             ) : (
-              <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center", height: 200, border: "1px dashed #ccc", borderRadius: 1, mt: 2 }}>
+              <Box
+                sx={{
+                  display: "flex",
+                  justifyContent: "center",
+                  alignItems: "center",
+                  height: 200,
+                  border: "1px dashed #ccc",
+                  borderRadius: 1,
+                  mt: 2,
+                }}
+              >
                 <Typography variant="h6" color="text.secondary">
                   No events found.
                 </Typography>
