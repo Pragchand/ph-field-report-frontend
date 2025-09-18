@@ -19,15 +19,15 @@ import { Visibility, Add, Search } from "@mui/icons-material";
 import { AUTH_TOKEN_KEY } from "../constants/storageKeys";
 
 // Types
-type Task = {
-  id: number;
-  title: string;
-  category: string;
-  status: "Pending" | "In progress" | "Completed";
-  priority: "Low" | "Medium" | "High";
-  assignedTo: string;
-  dueDate: string;
-};
+// type Task = {
+//   id: number;
+//   title: string;
+//   category: string;
+//   status: "Pending" | "In progress" | "Completed";
+//   priority: "Low" | "Medium" | "High";
+//   assignedTo: string;
+//   dueDate: string;
+// };
 
 type Event = {
   id: number;
@@ -69,38 +69,38 @@ const Dashboard = () => {
 
   const [events, setEvents] = useState<Event[]>([]);
 
-  const [taskSearch, setTaskSearch] = useState("");
+  // const [taskSearch, setTaskSearch] = useState("");
   const [eventSearch, setEventSearch] = useState("");
 
-  const [tasks] = useState<Task[]>([
-    {
-      id: 1,
-      title: "Fundraising Dinner – South Region",
-      category: "Fundraising",
-      status: "In progress",
-      priority: "High",
-      assignedTo: "Mark Manager",
-      dueDate: "2024-01-15",
-    },
-    {
-      id: 2,
-      title: "Masjid Outreach – Northeast",
-      category: "Masajid",
-      status: "Pending",
-      priority: "Medium",
-      assignedTo: "Tracy Grimes",
-      dueDate: "2024-01-20",
-    },
-    {
-      id: 3,
-      title: "Zakah Collection Drive",
-      category: "Masajid",
-      status: "Completed",
-      priority: "High",
-      assignedTo: "Ahmad Hassan",
-      dueDate: "2024-01-10",
-    },
-  ]);
+  // const [tasks] = useState<Task[]>([
+  //   {
+  //     id: 1,
+  //     title: "Fundraising Dinner – South Region",
+  //     category: "Fundraising",
+  //     status: "In progress",
+  //     priority: "High",
+  //     assignedTo: "Mark Manager",
+  //     dueDate: "2024-01-15",
+  //   },
+  //   {
+  //     id: 2,
+  //     title: "Masjid Outreach – Northeast",
+  //     category: "Masajid",
+  //     status: "Pending",
+  //     priority: "Medium",
+  //     assignedTo: "Tracy Grimes",
+  //     dueDate: "2024-01-20",
+  //   },
+  //   {
+  //     id: 3,
+  //     title: "Zakah Collection Drive",
+  //     category: "Masajid",
+  //     status: "Completed",
+  //     priority: "High",
+  //     assignedTo: "Ahmad Hassan",
+  //     dueDate: "2024-01-10",
+  //   },
+  // ]);
 
   useEffect(() => {
     const token = localStorage.getItem(AUTH_TOKEN_KEY);
@@ -153,13 +153,13 @@ const Dashboard = () => {
     fetchStats();
   }, []);
 
-  const filteredTasks = tasks.filter(
-    (task) =>
-      task.title.toLowerCase().includes(taskSearch.toLowerCase()) ||
-      task.assignedTo.toLowerCase().includes(taskSearch.toLowerCase()) ||
-      task.category.toLowerCase().includes(taskSearch.toLowerCase()) ||
-      task.status.toLowerCase().includes(taskSearch.toLowerCase())
-  );
+  // const filteredTasks = tasks.filter(
+  //   (task) =>
+  //     task.title.toLowerCase().includes(taskSearch.toLowerCase()) ||
+  //     task.assignedTo.toLowerCase().includes(taskSearch.toLowerCase()) ||
+  //     task.category.toLowerCase().includes(taskSearch.toLowerCase()) ||
+  //     task.status.toLowerCase().includes(taskSearch.toLowerCase())
+  // );
 
   const filteredEvents = events.filter(
     (event) =>
@@ -253,8 +253,8 @@ const Dashboard = () => {
           <Typography variant="body2" color="text.secondary">
             Logged this month
           </Typography>
-          <Typography variant="body2" fontWeight="bold" color="error.main" mt={0.5}>
-            -5% from last month
+          <Typography variant="body2" fontWeight="bold" color="success.main" mt={0.5}>
+            +0% from last month
           </Typography>
         </Paper>
       </Box>
@@ -263,11 +263,11 @@ const Dashboard = () => {
         sx={{
           display: "grid",
           gap: 3,
-          gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" },
+          // gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" },
           mt: 4,
         }}
       >
-        <Paper
+        {/* <Paper
           sx={{
             p: 3,
             borderRadius: 2,
@@ -368,7 +368,7 @@ const Dashboard = () => {
               </Typography>
             )}
           </Box>
-        </Paper>
+        </Paper> */}
 
         <Paper
           sx={{

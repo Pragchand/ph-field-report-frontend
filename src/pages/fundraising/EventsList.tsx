@@ -227,7 +227,16 @@ const EventsList = ({
 										<MenuItem
 											onClick={() => {
 											setAnchorEl(null);
-											window.location.href = `/fundraising/events/${event_type_slug}/${row.id}`;
+											// window.location.href = `/fundraising/events/${event_type_slug}/${row.id}`;
+											let url = `/fundraising/events/${event_type_slug}/${row.id}`;
+											if (userRole === "employee") {
+												const employee_assignment_id = row.employee_assignments?.[0]?.assignment_id;
+												if (employee_assignment_id) {
+												url += `?assignment_id=${employee_assignment_id}`;
+												}
+											}
+
+											window.location.href = url;
 											}}
 										>
 											View
