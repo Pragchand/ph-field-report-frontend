@@ -21,11 +21,18 @@ import { jwtDecode } from "jwt-decode";
 import { AUTH_TOKEN_KEY } from "../../constants/storageKeys";
 import axios from "axios";
 import toast from "react-hot-toast";
+import { format } from "date-fns";
+import LocationOnIcon from "@mui/icons-material/LocationOn";
+import CallIcon from "@mui/icons-material/Call";
+import PeopleIcon from "@mui/icons-material/People";
 
 const Masajids = () => {
     const [search, setSearch] = useState("");
     const [userRole, setUserRole] = useState<string>("");
     const [open, setOpen] = useState(false);
+    const [programs, setPrograms] = useState<{ id: number; name: string }[]>([]);
+    const [rows, setRows] = useState<any[]>([]);
+    const [allRows, setAllRows] = useState<any[]>([]);
 
     const [formData, setFormData] = useState({
         name: "",
@@ -34,23 +41,9 @@ const Masajids = () => {
         phone_number: "",
         capacity: "",
         weekly_attendance: "",
-        available_programmes: "",
+        available_program_id: "",
         additional_notes: "",
     });
-    const [rows, setRows] = useState<any[]>([
-        {
-            id: 1,
-            name: "Masjid Al-Noor",
-            address: "123 Main Street, Northeast District",
-            imam_sheikh: "Sheikh Abdullah",
-            phone_number: "(555) 123-4567",
-            capacity: "300 people",
-            weekly_attendance: "250 people",
-            active_programs: "Jummah Prayer Zakah Collection ,Youth Programs",
-            status: "Active",
-            last_visit: "2024-10-01"
-        },
-    ]);
 
     useEffect(() => {
         const token = localStorage.getItem("AUTH_TOKEN");
@@ -72,10 +65,61 @@ const Masajids = () => {
         }
     }, []);
 
+    useEffect(() => {
+        const fetchMasajids = async () => {
+            try {
+                const token = localStorage.getItem(AUTH_TOKEN_KEY);
+                const res = await axios.get(
+                    `${import.meta.env.VITE_API_URL}/api/masajid/list`,
+                    {
+                        headers: {
+                            Authorization: `Bearer ${token}`,
+                        },
+                    }
+                );
+                setRows(res.data);
+                setAllRows(res.data);
+                // console.log("Masajids", res.data);
+            } catch (err) {
+                console.error("Error fetching masajids:", err);
+                toast.error("Failed to load masajids");
+            }
+        };
+
+        fetchMasajids();
+    }, []);
+
+    useEffect(() => {
+        const fetchPrograms = async () => {
+            try {
+                const token = localStorage.getItem(AUTH_TOKEN_KEY);
+                const res = await axios.get(
+                    `${import.meta.env.VITE_API_URL}/api/masajid/programs`,
+                    {
+                        headers: {
+                            Authorization: `Bearer ${token}`,
+                        },
+                    }
+                );
+
+                setPrograms(res.data);
+            } catch (err) {
+                console.error("Error fetching programs:", err);
+                toast.error("Failed to load programs");
+            }
+        };
+
+        fetchPrograms();
+    }, []);
+
     const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
         const value = e.target.value.toLowerCase();
         setSearch(value);
-        const filtered = rows.filter(
+        if (!value) {
+            setRows(allRows);
+            return;
+        }
+        const filtered = allRows.filter(
             (row) =>
                 row.name.toLowerCase().includes(value) ||
                 row.address.toLowerCase().includes(value) ||
@@ -96,8 +140,10 @@ const Masajids = () => {
             ...formData,
             capacity: formData.capacity ? parseInt(formData.capacity) : null,
             weekly_attendance: formData.weekly_attendance ? parseInt(formData.weekly_attendance) : null,
+            available_program_id: formData.available_program_id
+                ? formData.available_program_id.split(",").map(id => parseInt(id.trim()))
+                : [],
         };
-
         try {
             const token = localStorage.getItem(AUTH_TOKEN_KEY);
 
@@ -132,7 +178,7 @@ const Masajids = () => {
                 phone_number: "",
                 capacity: "",
                 weekly_attendance: "",
-                available_programmes: "",
+                available_program_id: "",
                 additional_notes: "",
             });
 
@@ -144,8 +190,30 @@ const Masajids = () => {
 
     return (
         <Box>
-            <Typography variant="h4" fontWeight={600} sx={{ mt: {xs: 2, sm: 4} }}>Masajids Directory</Typography>
-            <Box sx={{ mt: 4, p: 3, mb: 4, borderRadius: 2, boxShadow: 6, bgcolor: "#edf7ff" }}>
+            <Typography 
+                variant="h5" 
+                fontWeight={600} 
+                sx={{ 
+                    mt: { xs: 2, sm: 4, md: 0, lg: 0, }, 
+                    position: "sticky", 
+                    top: 0,
+                    zIndex: 10, 
+                }}> 
+                Masajids Directory
+            </Typography>
+            <Box 
+                    sx={{ 
+                    mt: 1,
+                    p: 2, 
+                    // mb: 2, 
+                    borderRadius: 2, 
+                    boxShadow: 6, 
+                    bgcolor: "#edf7ff",
+                    position: "sticky",
+                    top: 40, 
+                    zIndex: 9,
+                }}
+            >
                 <Typography variant="h6" fontWeight="400px" color="text.primary" sx={{ mb: 1 }}>
                     <MosqueIcon sx={{ color: "#2376dbff", fontSize: 24, mr: 1, }} />
                     Masajid Outreach Management
@@ -160,15 +228,26 @@ const Masajids = () => {
                 justifyContent="space-between"
                 gap={2}
                 flexWrap="wrap"
-                mt={2}
-                mb={2}
+                // mt={2}
+                // mb={2}
             >
                 <Typography variant="h6">Registered Masajids</Typography>
                 <Box
                     display="flex"
                     alignItems="center"
-                    gap={1}
-                    sx={{ width: { xs: "100%", sm: "auto" } }}
+                    justifyContent="space-between"
+                    gap={2}
+                    flexWrap="wrap"
+                    mt={1}
+                    mb={2}
+                    sx={{ 
+                        width: { xs: "100%", sm: "auto" },
+                        position: "sticky",
+                        top: 150,
+                        bgcolor: "white",
+                        zIndex: 8,
+                        py: 1,
+                    }}
                 >
                     <TextField
                         placeholder="Search ..."
@@ -217,7 +296,14 @@ const Masajids = () => {
                     )}
                 </Box>
             </Box>
-            <Box display="grid" gap={2} sx={{ width: "100%" }}>
+            <Box display="grid" gap={2} 
+                sx={{ 
+                    width: "100%",
+                    maxHeight: "calc(98vh - 250px)",
+                    overflowY: "auto",
+                    pr: 1,
+                }}
+            >
                 {rows.map((row) => (
                     <Card
                         key={row.id}
@@ -252,6 +338,7 @@ const Masajids = () => {
                                 color="text.secondary"
                                 sx={{ mb: 2 }}
                             >
+                                <LocationOnIcon fontSize="small" sx={{ color: "gray" }} />
                                 {row.address}
                             </Typography>
 
@@ -266,6 +353,7 @@ const Masajids = () => {
                                 </Grid>
                                 <Grid size={{ xs: 6, sm: 6, md: 3 }}>
                                     <Typography variant="body2" color="text.secondary">
+                                        <CallIcon fontSize="small" sx={{ color: "gray" }} />
                                         Contact
                                     </Typography>
                                     <Typography variant="body2" color="text.primary" fontWeight={600}>
@@ -274,6 +362,7 @@ const Masajids = () => {
                                 </Grid>
                                 <Grid size={{ xs: 6, sm: 6, md: 3 }}>
                                     <Typography variant="body2" color="text.secondary">
+                                        <PeopleIcon fontSize="small" sx={{ color: "gray" }} />
                                         Capacity
                                     </Typography>
                                     <Typography variant="body2" color="text.primary" fontWeight={600}>
@@ -293,19 +382,27 @@ const Masajids = () => {
                             <Typography variant="body2" color="text.secondary">
                                 Active Programs
                             </Typography>
-                            <Typography variant="body2" color="text.primary" mb={2}>
-                                {row.active_programs}
-                            </Typography>
+                            <Box display="flex" flexWrap="wrap" gap={1} mb={2}>
+                                {row.programs && row.programs.length > 0 ? (
+                                    row.programs.map((prog: { id: number; name: string }) => (
+                                        <Chip key={prog.id} label={prog.name} color="primary" variant="outlined" />
+                                    ))
+                                ) : (
+                                    <Typography variant="body2" color="text.secondary">
+                                        No programs assigned
+                                    </Typography>
+                                )}
+                            </Box>
 
                             <Typography variant="body2" color="text.secondary">
                                 Last Visit : &nbsp;
-                                {row.last_visit}
+                                {row.last_visited ? format(new Date(row.last_visited), "dd-MMM-yyyy") : "-"}
                             </Typography>
 
                             <Grid container spacing={2}>
                                 {["Schedule Visit", "Contact Imam", "View Program", "Edit Details"].map(
                                     (action) => (
-                                        <Grid sx={{ mt:2, }} key={action}>
+                                        <Grid sx={{ mt: 2, }} key={action}>
                                             <Button
                                                 variant="outlined"
                                                 fullWidth
@@ -332,7 +429,7 @@ const Masajids = () => {
                     <Grid container spacing={2}>
                         <Grid size={{ xs: 12, sm: 12 }}>
                             <Typography variant="subtitle2" sx={{ mb: 0.5 }}>
-                            Masajid Name *
+                                Masajid Name *
                             </Typography>
                             <TextField
                                 size="small"
@@ -345,7 +442,7 @@ const Masajids = () => {
                         </Grid>
 
                         <Grid size={{ xs: 12, sm: 12 }}>
-                             <Typography variant="subtitle2" sx={{ mb: 0.5 }}>
+                            <Typography variant="subtitle2" sx={{ mb: 0.5 }}>
                                 Address *
                             </Typography>
                             <TextField
@@ -388,7 +485,7 @@ const Masajids = () => {
 
                         <Grid size={{ xs: 12, sm: 6 }}>
                             <Typography variant="subtitle2" sx={{ mb: 0.5 }}>
-                            Capacity
+                                Capacity
                             </Typography>
                             <TextField
                                 size="small"
@@ -402,7 +499,7 @@ const Masajids = () => {
 
                         <Grid size={{ xs: 12, sm: 6 }}>
                             <Typography variant="subtitle2" sx={{ mb: 0.5 }}>
-                            Weekly Attendance
+                                Weekly Attendance
                             </Typography>
                             <TextField
                                 size="small"
@@ -419,46 +516,37 @@ const Masajids = () => {
                                 Available Programs
                             </Typography>
                             <Grid container spacing={1}>
-                                {[
-                                    "Jummah Prayer",
-                                    "Zakah Collection",
-                                    "Youth Programs",
-                                    "Sisters Programs",
-                                    "Ramadan Programs",
-                                    "Zakatul Fitr",
-                                    "Educational Programs",
-                                    "Community Events",
-                                ].map((program) => (
-                                    <Grid size={{ xs: 6, sm: 6 }} key={program}>
+                                {programs.map((program) => (
+                                    <Grid size={{ xs: 6, sm: 6 }} key={program.id}>
                                         <FormControlLabel
                                             control={
                                                 <Checkbox
-                                                    checked={formData.available_programmes
-                                                        .split(", ")
-                                                        .includes(program)}
+                                                    checked={formData.available_program_id
+                                                        .split(",")
+                                                        .map((id) => id.trim())
+                                                        .includes(String(program.id))}
                                                     onChange={(e) => {
-                                                        let selected = formData.available_programmes
-                                                            ? formData.available_programmes.split(", ")
+                                                        let selected = formData.available_program_id
+                                                            ? formData.available_program_id.split(",").map((id) => id.trim())
                                                             : [];
                                                         if (e.target.checked) {
-                                                            selected.push(program);
+                                                            selected.push(String(program.id));
                                                         } else {
-                                                            selected = selected.filter((p) => p !== program);
+                                                            selected = selected.filter((id) => id !== String(program.id));
                                                         }
                                                         setFormData({
                                                             ...formData,
-                                                            available_programmes: selected.join(", "),
+                                                            available_program_id: selected.join(","),
                                                         });
                                                     }}
                                                 />
                                             }
-                                            label={program}
+                                            label={program.name}
                                         />
                                     </Grid>
                                 ))}
                             </Grid>
                         </Grid>
-
                         <Grid size={{ xs: 12, sm: 12 }}>
                             <Typography variant="subtitle2" sx={{ mb: 0.5 }}>
                                 Additional Notes

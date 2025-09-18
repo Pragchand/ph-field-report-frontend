@@ -24,6 +24,7 @@ interface FeedbackFile {
 	file_url: string;
 }
 
+
 interface FeedbackItem {
 	id: number;
 	start_date?: string;
@@ -261,7 +262,7 @@ export default function EmployeeEventDetails() {
 
 				{/* Feedback dialog */}
 				<FeedbackDialog
-					assignmentId={Number(assignmentId)}
+					employee_assignment_id={Number(assignmentId)}
 					open={dialogOpen}
 					onClose={() => setDialogOpen(false)}
 					onSubmitted={() => {
