@@ -575,7 +575,7 @@ export default function App() {
 						}
 					/>
 					<Route
-						path="/admin/users/edit/:id"
+						path="/users/edit/:id"
 						element={<EditUser />}
 					/>
 					<Route

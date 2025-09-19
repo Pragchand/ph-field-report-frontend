@@ -64,8 +64,9 @@ const NewEvent = () => {
 	const navigate = useNavigate();
 
 	const [regions, setRegions] = useState([]);
-	const [managers, setManagers] = useState([]);
+	// const [managers, setManagers] = useState([]);
 	const [eventTypes, setEventTypes] = useState<EventType[]>([]);
+	
 
 	const [formData, setFormData] = useState<EventData>({
 		event_type_name: "",
@@ -91,7 +92,7 @@ const NewEvent = () => {
 					return;
 				}
 
-				const [regionsResponse, managersResponse, eventTypesResponse] =
+				const [regionsResponse, eventTypesResponse] =
 					await Promise.all([
 						axios.get(
 							`${import.meta.env.VITE_API_URL}/api/regions`,
@@ -117,7 +118,6 @@ const NewEvent = () => {
 
 				setRegions(regionsResponse.data);
 				console.log(regions);
-				setManagers(managersResponse.data);
 				setEventTypes(eventTypesResponse.data);
 			} catch (error) {
 				console.error("Failed to fetch data:", error);
@@ -205,19 +205,19 @@ const NewEvent = () => {
 		}));
 	};
 
-	const handleManagerChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-		const managerId = Number(e.target.value);
-		const selectedManager: any = managers.find(
-			(m: any) => m.id === managerId
-		);
+	// const handleManagerChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+	// 	const managerId = Number(e.target.value);
+	// 	const selectedManager: any = managers.find(
+	// 		(m: any) => m.id === managerId
+	// 	);
 
-		setFormData((prev) => ({
-			...prev,
-			manager_id: managerId,
-			region_id: selectedManager ? selectedManager.region_id : null,
-			region_name: selectedManager ? selectedManager.region_name : "",
-		}));
-	};
+	// 	setFormData((prev) => ({
+	// 		...prev,
+	// 		manager_id: managerId,
+	// 		region_id: selectedManager ? selectedManager.region_id : null,
+	// 		region_name: selectedManager ? selectedManager.region_name : "",
+	// 	}));
+	// };
 
 	const handleSubmit = async (e: React.FormEvent) => {
 		e.preventDefault();
@@ -326,7 +326,7 @@ const NewEvent = () => {
 								))}
 							</TextField>
 						</Grid>
-						<Grid size={{ xs: 12, sm: 6 }}>
+						{/* <Grid size={{ xs: 12, sm: 6 }}>
 							<TextField
 								select
 								fullWidth
@@ -345,7 +345,7 @@ const NewEvent = () => {
 									</MenuItem>
 								))}
 							</TextField>
-						</Grid>
+						</Grid> */}
 						<Grid size={{ xs: 12, sm: 6 }}>
 							<TextField
 								fullWidth

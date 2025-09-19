@@ -14,8 +14,15 @@ import {
 	TableHead,
 	TableRow,
 	TablePagination,
+	Dialog,
+	DialogTitle,
+	DialogContent,
+	DialogActions,
+	Divider,
+	Grid,
 } from "@mui/material";
 import PeopleIcon from "@mui/icons-material/People";
+import VisibilityIcon from '@mui/icons-material/Visibility';
 
 interface User {
 	id: number;
@@ -25,6 +32,7 @@ interface User {
 	phone_number: string;
 	city: string;
 	created_at: string;
+	description: string;
 }
 
 const RoleBadge = ({ role }: { role: string }) => {
@@ -67,6 +75,10 @@ const Users = () => {
 	const [filteredRows, setFilteredRows] = useState<User[]>([]);
 	const [page, setPage] = useState(0);
 	const [rowsPerPage, setRowsPerPage] = useState(10);
+	const [open, setOpen] = useState(false);
+	 const [editOpen, setEditOpen] = useState(false);
+	const [selectedUser, setSelectedUser] = useState<User | null>(null);
+	const [formData, setFormData] = useState<Partial<User>>({});
 
 	useEffect(() => {
 		const fetchUsers = async () => {
@@ -122,6 +134,42 @@ const Users = () => {
 	) => {
 		setRowsPerPage(parseInt(event.target.value, 10));
 		setPage(0);
+	};
+
+	const handleViewUser = (user: User) => {
+		setSelectedUser(user);
+		setOpen(true);
+	};
+
+	const handleEditUser = (user: User) => {
+		setSelectedUser(user);
+		setFormData(user);
+		setEditOpen(true);
+	};
+
+	const handleSave = async () => {
+		try {
+		const token = localStorage.getItem("AUTH_TOKEN");
+		await fetch(`${import.meta.env.VITE_API_URL}/api/users/${selectedUser?.id}`, {
+			method: "PUT",
+			headers: {
+			Authorization: `Bearer ${token}`,
+			"Content-Type": "application/json",
+			},
+			body: JSON.stringify(formData),
+		});
+
+		setRows((prev) =>
+			prev.map((u) => (u.id === selectedUser?.id ? { ...u, ...formData } as User : u))
+		);
+		setFilteredRows((prev) =>
+			prev.map((u) => (u.id === selectedUser?.id ? { ...u, ...formData } as User : u))
+		);
+
+		setEditOpen(false);
+		} catch (error) {
+		console.error("Failed to update user:", error);
+		}
 	};
 
 	return (
@@ -251,13 +299,21 @@ const Users = () => {
 												<IconButton
 													size="small"
 													color="primary"
-													onClick={() =>
-														(window.location.href = `/admin/users/${row.id}`)
-													}
+													onClick={() => handleEditUser(row)}
 												>
 													<span className="material-symbols-outlined">
 														edit
 													</span>
+												</IconButton>
+												<IconButton 
+													size="small" 
+													color="primary"
+													onClick={() =>
+														handleViewUser(row)
+													}
+													sx={{ ml: 2 }}
+												>
+													<VisibilityIcon/>
 												</IconButton>
 											</TableCell>
 										</TableRow>
@@ -276,6 +332,132 @@ const Users = () => {
 					/>
 				</Paper>
 			</Box>
+			<Dialog open={open} onClose={() => setOpen(false)} maxWidth="sm" fullWidth>
+				{selectedUser && (
+					<>
+						<DialogTitle>
+							<Box display="flex" alignItems="center" gap={2}>
+								<Box
+									sx={{
+										width: 56,
+										height: 56,
+										borderRadius: "50%",
+										bgcolor: "#e3f2fd",
+										display: "flex",
+										alignItems: "center",
+										justifyContent: "center",
+										fontSize: "1.5rem",
+										fontWeight: "bold",
+										color: "#1976d2",
+									}}
+								>
+									{selectedUser.name.charAt(0).toUpperCase()}
+								</Box>
+								<Box>
+									<Typography variant="h6" fontWeight="bold">
+										{selectedUser.name}
+									</Typography>
+									<Typography variant="body2" color="text.secondary">
+										{selectedUser.email}
+									</Typography>
+								</Box>
+							</Box>
+						</DialogTitle>
+						<Divider />
+
+						<DialogContent dividers>
+							<Grid container spacing={2}>
+								<Grid size={{ xs: 6 }}>
+									<Typography variant="subtitle2" color="text.secondary">
+										Description
+									</Typography>
+									 <Typography>{selectedUser.description}</Typography>
+								</Grid>
+								<Grid size={{ xs: 6 }}>
+									<Typography variant="subtitle2" color="text.secondary">
+										Role
+									</Typography>
+									<RoleBadge role={selectedUser.role} />
+								</Grid>
+								<Grid size={{ xs: 6 }}>
+									<Typography variant="subtitle2" color="text.secondary">
+										Phone
+									</Typography>
+									<Typography>{selectedUser.phone_number || "-"}</Typography>
+								</Grid>
+								<Grid size={{ xs: 6 }}>
+									<Typography variant="subtitle2" color="text.secondary">
+										City
+									</Typography>
+									<Typography>{selectedUser.city || "-"}</Typography>
+								</Grid>
+							</Grid>
+						</DialogContent>
+
+						<DialogActions>
+							<Button
+								onClick={() => setOpen(false)}
+								variant="contained"
+								sx={{
+									backgroundColor: "#003f8a",
+									"&:hover": { backgroundColor: "#002e6b" },
+									borderRadius: 2,
+									px: 3,
+								}}
+							>
+								Close
+							</Button>
+						</DialogActions>
+					</>
+				)}
+			</Dialog>
+
+			<Dialog open={editOpen} onClose={() => setEditOpen(false)} maxWidth="sm" fullWidth>
+				<DialogTitle>Edit User</DialogTitle>
+				<Divider />
+				<DialogContent dividers>
+				<Grid container spacing={2}>
+					<Grid size={{ xs: 12 }}>
+					<TextField
+						fullWidth
+						label="Name"
+						value={formData.name || ""}
+						onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+					/>
+					</Grid>
+					<Grid size={{ xs: 12 }}>
+					<TextField
+						fullWidth
+						label="Email"
+						value={formData.email || ""}
+						onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+					/>
+					</Grid>
+					<Grid size={{ xs: 12 }}>
+					<TextField
+						fullWidth
+						label="Phone"
+						value={formData.phone_number || ""}
+						onChange={(e) => setFormData({ ...formData, phone_number: e.target.value })}
+					/>
+					</Grid>
+					<Grid size={{ xs: 12 }}>
+					<TextField
+						fullWidth
+						label="City"
+						value={formData.city || ""}
+						onChange={(e) => setFormData({ ...formData, city: e.target.value })}
+					/>
+					</Grid>
+				</Grid>
+				</DialogContent>
+				<DialogActions>
+				<Button onClick={() => setEditOpen(false)}>Cancel</Button>
+				<Button variant="contained" onClick={handleSave}>
+					Save
+				</Button>
+				</DialogActions>
+			</Dialog>
 		</Box>
 	);
 };
