@@ -22,6 +22,7 @@ import { AUTH_TOKEN_KEY, AUTH_USER_KEY } from "../../constants/storageKeys";
 import axios from "axios";
 import toast from "react-hot-toast";
 import FeedbackDialog from "../../components/FeedbackDialog";
+import VisibilityIcon from "@mui/icons-material/Visibility";
 
 interface EventsListProps {
 	event_type_name: string;
@@ -191,7 +192,7 @@ const EventsList = ({
 							<TableRow sx={{ backgroundColor: "#eef2fb" }}>
 							<TableCell>#</TableCell>
 							<TableCell>Region</TableCell>
-							<TableCell>Assigned By</TableCell>
+							{/* <TableCell>Assigned By</TableCell> */}
 							<TableCell>{num_events_label}</TableCell>
 							<TableCell>{amount_per_unit_label}</TableCell>
 							<TableCell>Expected Total Amount</TableCell>
@@ -205,7 +206,7 @@ const EventsList = ({
 								<TableRow key={row.id} sx={{ "&:hover": { backgroundColor: "#f9f9f9" } }}>
 								<TableCell>{index + 1}</TableCell>
 								<TableCell>{row.region_name}</TableCell>
-								<TableCell>{row.assigned_to}</TableCell>
+								{/* <TableCell>{row.assigned_to}</TableCell> */}
 								<TableCell>{row.num_events_or_people}</TableCell>
 								<TableCell>{row.expected_amount_per_unit}</TableCell>
 								<TableCell>{row.total_expected_amount}</TableCell>
@@ -213,54 +214,67 @@ const EventsList = ({
 									<TableCell>{row.actual_amount_raised}</TableCell>
 								)}
 								<TableCell align="center">
-									<IconButton
+									{userRole === "admin" || userRole === "manager" ? (
+										<IconButton
 										size="small"
-										onClick={(event) => setAnchorEl(event.currentTarget)}
-									>
-										<MoreVertIcon />
-									</IconButton>
-									<Menu
-										anchorEl={anchorEl}
-										open={Boolean(anchorEl)}
-										onClose={() => setAnchorEl(null)}
-										>
-										<MenuItem
-											onClick={() => {
-											setAnchorEl(null);
-											// window.location.href = `/fundraising/events/${event_type_slug}/${row.id}`;
+										onClick={() => {
 											let url = `/fundraising/events/${event_type_slug}/${row.id}`;
-											if (userRole === "employee") {
-												const employee_assignment_id = row.employee_assignments?.[0]?.assignment_id;
-												if (employee_assignment_id) {
-												url += `?assignment_id=${employee_assignment_id}`;
-												}
-											}
-
 											window.location.href = url;
-											}}
+										}}
 										>
-											View
-										</MenuItem>
-
-										{(userRole === "employee" || userRole === "volunteer") && (
+										<VisibilityIcon />
+										</IconButton>
+									) : (
+										<>
+										<IconButton
+											size="small"
+											onClick={(event) => setAnchorEl(event.currentTarget)}
+										>
+											<MoreVertIcon />
+										</IconButton>
+										<Menu
+											anchorEl={anchorEl}
+											open={Boolean(anchorEl)}
+											onClose={() => setAnchorEl(null)}
+										>
 											<MenuItem
 											onClick={() => {
 												setAnchorEl(null);
-												const employee_assignment_id = row.employee_assignments?.[0]?.assignment_id;
-
+												let url = `/fundraising/events/${event_type_slug}/${row.id}`;
+												if (userRole === "employee") {
+												const employee_assignment_id =
+													row.employee_assignments?.[0]?.assignment_id;
 												if (employee_assignment_id) {
-												setSelectedAssignmentId(employee_assignment_id); 
-												setFeedbackOpen(true);
-												} else {
-												console.warn("No employee assignment found for this row");
+													url += `?assignment_id=${employee_assignment_id}`;
 												}
+												}
+												window.location.href = url;
 											}}
 											>
-											Add Feedback
+											View
 											</MenuItem>
-										)}
-										</Menu>
 
+											{(userRole === "employee" || userRole === "volunteer") && (
+											<MenuItem
+												onClick={() => {
+												setAnchorEl(null);
+												const employee_assignment_id =
+													row.employee_assignments?.[0]?.assignment_id;
+
+												if (employee_assignment_id) {
+													setSelectedAssignmentId(employee_assignment_id);
+													setFeedbackOpen(true);
+												} else {
+													console.warn("No employee assignment found for this row");
+												}
+												}}
+											>
+												Add Feedback
+											</MenuItem>
+											)}
+										</Menu>
+										</>
+									)}
 									</TableCell>
 								</TableRow>
 							))

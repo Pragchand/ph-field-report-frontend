@@ -1,5 +1,4 @@
 import { useEffect, useState, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
 import {
 	Box,
 	Typography,
@@ -10,10 +9,17 @@ import {
 	TextField,
 	Grid,
 	MenuItem,
+	Dialog, 
+	DialogTitle, 
+	DialogContent,
+  	DialogActions, 
+	Divider
 } from "@mui/material";
 import Sidebar from "../../layout/Sidebar";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
 import { AUTH_TOKEN_KEY } from "../../constants/storageKeys";
+import VisibilityIcon from '@mui/icons-material/Visibility';
+import { format } from "date-fns";
 
 interface User {
 	id: number;
@@ -68,8 +74,14 @@ const Users = () => {
 	const [users, setUsers] = useState<User[]>([]);
 	const [roleFilter, setRoleFilter] = useState("");
 	const [regionFilter, setRegionFilter] = useState("");
+	const [open, setOpen] = useState(false);
+	const [selectedUser, setSelectedUser] = useState<User | null>(null);
 
-	const navigate = useNavigate();
+	const handleView = (user: User) => {
+		setSelectedUser(user);
+		setOpen(true);
+	};
+
 
 	useEffect(() => {
 		const fetchUsers = async () => {
@@ -153,11 +165,9 @@ const Users = () => {
 				<IconButton
 					size="small"
 					color="primary"
-					onClick={() =>
-						navigate(`/admin/users/edit/${params.row.id}`)
-					}
+					onClick={() => handleView(params.row)}
 				>
-					<Box className="material-symbols-outlined">edit</Box>
+					< VisibilityIcon />
 				</IconButton>
 			),
 		},
@@ -307,6 +317,150 @@ const Users = () => {
 					/>
 				</Paper>
 			</Box>
+			<Dialog
+				open={open}
+				onClose={() => setOpen(false)}
+				maxWidth="sm"
+				fullWidth
+				PaperProps={{
+					sx: { borderRadius: 3, overflow: "hidden" }, // Rounded & clean
+				}}
+				>
+				{selectedUser && (
+					<>
+					<DialogTitle sx={{ p: 3, bgcolor: "#f9fafc" }}>
+						<Box display="flex" alignItems="center" gap={2}>
+						{selectedUser.avatar_url ? (
+							<Box
+							component="img"
+							src={selectedUser.avatar_url}
+							alt={selectedUser.name}
+							sx={{
+								width: 56,
+								height: 56,
+								borderRadius: "50%",
+								objectFit: "cover",
+								boxShadow: 1,
+							}}
+							/>
+						) : (
+							<Box
+							sx={{
+								width: 56,
+								height: 56,
+								borderRadius: "50%",
+								bgcolor: "#e3f2fd",
+								display: "flex",
+								alignItems: "center",
+								justifyContent: "center",
+								fontSize: "1.5rem",
+								fontWeight: "bold",
+								color: "#1976d2",
+								boxShadow: 1,
+							}}
+							>
+							{selectedUser.name.charAt(0).toUpperCase()}
+							</Box>
+						)}
+
+						<Box>
+							<Typography variant="h6" fontWeight="bold">
+							{selectedUser.name}
+							</Typography>
+							<Typography variant="body2" color="text.secondary">
+							{selectedUser.email}
+							</Typography>
+						</Box>
+						</Box>
+					</DialogTitle>
+
+					<Divider />
+
+					<DialogContent sx={{ p: 3 }}>
+						<Grid container spacing={2}>
+						<Grid size={6}>
+							<Typography variant="subtitle2" color="text.secondary">
+							Role
+							</Typography>
+							<RoleBadge role={selectedUser.role} />
+						</Grid>
+						<Grid size={6}>
+							<Typography variant="subtitle2" color="text.secondary">
+							Phone
+							</Typography>
+							<Typography fontWeight={500}>
+							{selectedUser.phone_number || "-"}
+							</Typography>
+						</Grid>
+
+						<Grid size={6}>
+							<Typography variant="subtitle2" color="text.secondary">
+							Region
+							</Typography>
+							<Typography fontWeight={500}>
+							{selectedUser.region_name || "-"}
+							</Typography>
+						</Grid>
+						<Grid size={6}>
+							<Typography variant="subtitle2" color="text.secondary">
+							Manager
+							</Typography>
+							<Typography fontWeight={500}>
+							{selectedUser.manager_name || "-"}
+							</Typography>
+						</Grid>
+
+						<Grid size={6}>
+							<Typography variant="subtitle2" color="text.secondary">
+							City
+							</Typography>
+							<Typography fontWeight={500}>
+							{selectedUser.city || "-"}
+							</Typography>
+						</Grid>
+						<Grid size={6}>
+							<Typography variant="subtitle2" color="text.secondary">
+							Area
+							</Typography>
+							<Typography fontWeight={500}>
+							{selectedUser.area || "-"}
+							</Typography>
+						</Grid>
+
+						<Grid size={12}>
+							<Typography variant="subtitle2" color="text.secondary">
+							Created At
+							</Typography>
+							<Typography fontWeight={500}>
+							{selectedUser.created_at
+								? format(new Date(selectedUser.created_at), "dd-MMM-yyyy")
+								: "-"}
+							</Typography>
+						</Grid>
+						</Grid>
+					</DialogContent>
+
+					<Divider />
+
+					<DialogActions sx={{ p: 2 }}>
+						<Button
+						onClick={() => setOpen(false)}
+						variant="contained"
+						sx={{
+							backgroundColor: "#003f8a",
+							"&:hover": { backgroundColor: "#002e6b" },
+							borderRadius: 3,
+							px: 3,
+							textTransform: "none",
+							fontWeight: 600,
+						}}
+						>
+						Close
+						</Button>
+					</DialogActions>
+					</>
+				)}
+				</Dialog>
 		</Box>
 	);
 };
