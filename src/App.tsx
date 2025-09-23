@@ -41,10 +41,12 @@ import OnlineInfluencers from "./pages/online-fundraising/OnlineInfluencers";
 import NewOnlineInfluencers from "./pages/online-fundraising/NewOnlineInfluencers";
 import Users from "./pages/admin/Users";
 import NewUser from "./pages/admin/NewUser";
+import EmployeeFeedbackList from "./pages/admin/EmployeFeedbackList";
 import Roles from "./pages/admin/Roles";
 import WorkshopTraining from "./pages/admin/WorkshopTraining";
 import Donors from "./pages/donors/Donors";
 import NewDonor from "./pages/donors/NewDonor";
+import EditDonor from "./pages/donors/EditDonor";
 import Cities from "./pages/admin/Cities";
 import Regions from "./pages/admin/Regions";
 // import NewRegion from "./pages/admin/NewRegion";
@@ -87,6 +89,7 @@ import JummahPrayer from "./pages/masajid/JummahPrayer";
 import ZakahSadaqah from "./pages/masajid/ZakahSadaqah"
 import ZakatulFitr from "./pages/masajid/ZakatulFitr";
 import Reachouts from "./pages/planning/Reachouts";
+import Professions  from "./pages/admin/Professions";
 
 export default function App() {
 	return (
@@ -116,6 +119,22 @@ export default function App() {
 						element={
 							<ProtectedRoute allowedRoles={["admin"]}>
 								<Users />
+							</ProtectedRoute>
+						}
+					/>
+					<Route
+						path="/professions"
+						element={
+							<ProtectedRoute allowedRoles={["admin", "manager"]}>
+								<Professions />
+							</ProtectedRoute>
+						}
+					/>
+					<Route
+						path="/employee-feedbacks"
+						element={
+							<ProtectedRoute allowedRoles={["admin", "manager"]}>
+								<EmployeeFeedbackList />
 							</ProtectedRoute>
 						}
 					/>
@@ -602,6 +621,14 @@ export default function App() {
 						element={
 							<ProtectedRoute>
 								<NewDonor />
+							</ProtectedRoute>
+						}
+					/>
+					<Route
+						path="/donors/:donorId/edit"
+						element={
+							<ProtectedRoute>
+								<EditDonor />
 							</ProtectedRoute>
 						}
 					/>

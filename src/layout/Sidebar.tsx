@@ -133,6 +133,10 @@ const Sidebar: React.FC = () => {
 			roles: ["admin", "manager"],
 		},
 		{
+			items: [{ text: "Professions", path: "/professions"},],
+			roles: ["admin", "manager"],
+		},
+		{
 			title: "Fundraising",
 			items: [
 				{
@@ -183,7 +187,8 @@ const Sidebar: React.FC = () => {
 				{ text: "List", path: "/users", roles: ["admin"] },
 				{ text: "List", path: "/manager/users", roles: ["manager"] },
 				{ text: "Roles", path: "/roles", roles: ["admin"] },
-				{ text: "Time Off Requests", path: "/leaves", roles: ["admin", "manager"] }
+				{ text: "Time Off Requests", path: "/leaves", roles: ["admin", "manager"] },
+				{text: "Feedback List",path: "/employee-feedbacks", }
 			],
 			roles: ["admin", "manager"],
 		},

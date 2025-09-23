@@ -21,17 +21,18 @@ interface DonorFormData {
 	phone: string;
 	address: string;
 	region_id: string | number;
-	state: string;
+	state_id: string;
 	city: string;
-	avatar_url?: string;
+	profile_image?: string;
 	bio: string;
-	password: string;
+	profession_id: number | "";
 }
 
 const Donors = () => {
 	const navigate = useNavigate();
 	const [regions, setRegions] = useState<any[]>([]);
 	const [states, setStates] = useState<any[]>([]);
+	const [professions, setProfessions] = useState<any[]>([]);
 
 	const [formData, setFormData] = useState<DonorFormData>({
 		name: "",
@@ -39,11 +40,11 @@ const Donors = () => {
 		phone: "",
 		address: "",
 		region_id: "",
-		state: "",
+		state_id: "",
 		city: "",
-		password: "",
-		avatar_url: "",
+		profile_image: "",
 		bio: "",
+		profession_id: "",
 	});
 
 	useEffect(() => {
@@ -54,10 +55,15 @@ const Donors = () => {
 					`${import.meta.env.VITE_API_URL}/api/regions`,
 					{ headers: { Authorization: `Bearer ${token}` } }
 				);
-				// console.log("Regions API Response:", regionsResponse.data);
 				setRegions(regionsResponse.data);
+
+				const professionsResponse = await axios.get(
+					`${import.meta.env.VITE_API_URL}/api/professions`,
+					{ headers: { Authorization: `Bearer ${token}` } }
+				);
+				setProfessions(professionsResponse.data);
 			} catch (error) {
-				console.error("Failed to fetch managers/regions", error);
+				console.error("Failed to fetch regions/professions", error);
 			}
 		};
 		fetchData();
@@ -86,7 +92,7 @@ const Donors = () => {
 		if (e.target.files && e.target.files[0]) {
 			setFormData((prev) => ({
 				...prev,
-				avatar_url: e.target.files![0].name,
+				profile_image: e.target.files![0].name,
 			}));
 		}
 	};
@@ -101,10 +107,19 @@ const Donors = () => {
 				return;
 			}
 
-			console.log("Form Data: ", formData);
+			// Convert IDs to numbers before sending
+			const payload = {
+				...formData,
+				region_id: Number(formData.region_id),
+				state_id: Number(formData.state_id),
+				profession_id: formData.profession_id ? Number(formData.profession_id) : null,
+			};
+
+			console.log("Form Data: ", payload);
+
 			await axios.post(
 				`${import.meta.env.VITE_API_URL}/api/donors`,
-				formData,
+				payload,
 				{
 					headers: {
 						Authorization: `Bearer ${token}`,
@@ -117,8 +132,7 @@ const Donors = () => {
 			console.error(error);
 			if (error.response?.data) {
 				toast.error("Failed to add donor.");
-				// toast.error(`Failed: ${JSON.stringify(error.response.data)}`);
-				console.log(`Failed: ${JSON.stringify(error.response.data)}`)
+				console.log(`Failed: ${JSON.stringify(error.response.data)}`);
 			} else {
 				toast.error("Failed to add donor.");
 			}
@@ -211,14 +225,9 @@ const Donors = () => {
 									onChange={handleChange}
 									required
 								>
-									<MenuItem value="">
-										Select Region
-									</MenuItem>
+									<MenuItem value="">Select Region</MenuItem>
 									{regions.map((r) => (
-										<MenuItem
-											key={r.region_id}
-											value={r.region_id}
-										>
+										<MenuItem key={r.region_id} value={r.region_id}>
 											{r.region_name}
 										</MenuItem>
 									))}
@@ -229,19 +238,14 @@ const Donors = () => {
 									select
 									fullWidth
 									label="State"
-									name="state"
-									value={formData.state}
+									name="state_id"
+									value={formData.state_id}
 									onChange={handleChange}
 									required
 								>
-									<MenuItem value="">
-										Select State
-									</MenuItem>
+									<MenuItem value="">Select State</MenuItem>
 									{states.map((s) => (
-										<MenuItem
-											key={s.state_id}
-											value={s.state_id}
-										>
+										<MenuItem key={s.state_id} value={s.state_id}>
 											{s.state_name}
 										</MenuItem>
 									))}
@@ -258,20 +262,28 @@ const Donors = () => {
 							</Grid>
 							<Grid size={{ xs: 12, sm: 6 }}>
 								<TextField
+									select
 									fullWidth
-									name="avatar_url"
-									type="file"
-									onChange={handleFileChange}
-								/>
+									label="Profession"
+									name="profession_id"
+									value={formData.profession_id}
+									onChange={handleChange}
+									required
+								>
+									<MenuItem value="">Select Profession</MenuItem>
+									{professions.map((p) => (
+										<MenuItem key={p.id} value={p.id}>
+											{p.name}
+										</MenuItem>
+									))}
+								</TextField>
 							</Grid>
 							<Grid size={{ xs: 12, sm: 6 }}>
 								<TextField
 									fullWidth
-									label="Passowrd"
-									name="password"
-									type="password"
-									value={formData.password}
-									onChange={handleChange}
+									name="profile_image"
+									type="file"
+									onChange={handleFileChange}
 								/>
 							</Grid>
 						</Grid>
@@ -322,7 +334,7 @@ const Donors = () => {
 						</Grid>
 					</form>
 				</LocalizationProvider>
-			</Paper>
+			</Paper>	
 		</Box>
 	);
 };
