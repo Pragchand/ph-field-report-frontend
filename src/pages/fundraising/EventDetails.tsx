@@ -15,13 +15,18 @@ import {
 	TableRow,
 	Paper,
 	Button,
+	Dialog,
+	DialogTitle,
+	DialogContent,
+	DialogActions,
+	Chip
 } from "@mui/material";
-// import Sidebar from "../../layout/Sidebar";
 import toast from "react-hot-toast";
 import axios from "axios";
 import { AUTH_TOKEN_KEY } from "../../constants/storageKeys";
 import { jwtDecode } from "jwt-decode";
 import AssignEmployeeForm from "../../components/AssignEmployeeForm";
+import { format } from "date-fns";
 
 interface EventDetailsData {
 	event_id: number;
@@ -56,6 +61,34 @@ const EventDetails = () => {
 	const [loading, setLoading] = useState<boolean>(true);
 	const [userRole, setUserRole] = useState<string | null>(null);
 	const [selectedMonth, setSelectedMonth] = useState<string | null>(null);
+	const [feedbacks, setFeedbacks] = useState<any[]>([]);
+	const [feedbackLoading, setFeedbackLoading] = useState(false);
+	const [visibleUser, setVisibleUser] = useState<AssignedUser | null>(null);
+	const [openFeedbackModal, setOpenFeedbackModal] = useState(false);
+
+	const fetchFeedbacks = async (assignmentId: number) => {
+		try {
+			setFeedbackLoading(true);
+			const token = localStorage.getItem(AUTH_TOKEN_KEY);
+			if (!token) return;
+
+			const response = await axios.get(
+				`${import.meta.env.VITE_API_URL}/api/employee-feedbacks/assignment/${assignmentId}`,
+				{
+					headers: { Authorization: `Bearer ${token}` },
+				}
+			);
+
+			setFeedbacks(response.data);
+			setOpenFeedbackModal(true);
+		} catch (err) {
+			console.error(err);
+			toast.error("Failed to fetch feedbacks");
+		} finally {
+			setFeedbackLoading(false);
+		}
+	};
+
 
 	useEffect(() => {
 		const fetchEventDetails = async () => {
@@ -121,15 +154,6 @@ const EventDetails = () => {
 
 	return (
 		<Box>
-		{/* // <Box sx={{ display: "flex", minHeight: "100vh", bgcolor: "#f5f5f5" }}> */}
-			{/* <Sidebar /> */}
-			{/* <Box
-				sx={{
-					flexGrow: 1,
-					p: 4,
-					ml: "260px",
-				}}
-			> */}
 			<Box>
 				<Typography
 					variant="h4"
@@ -142,43 +166,55 @@ const EventDetails = () => {
 				<Grid container spacing={4}>
 					{/* General Information Card */}
 					<Grid size={{ xs: 12, md: 6 }}>
-						<Card elevation={4} sx={{ minHeight:{xs: 200, sm: 200, md: 375, lg: 230, xl: 230} }}>
+						<Card elevation={4} sx={{ minHeight: { xs: 200, sm: 200, md: 375, lg: 230, xl: 230 } }}>
 							<CardContent>
 								<Typography variant="h6" gutterBottom>
 									General Information
 								</Typography>
-								<Grid container spacing={1} sx={{ pl:1 }}>
-									<Grid size={6}>
+								<Grid container spacing={1} sx={{ pl: 1 }}>
+									<Grid size={3}>
 										<Typography fontWeight="bold">
 											Event:
 										</Typography>
 									</Grid>
-									<Grid size={6}>
+									<Grid size={9}>
 										<Typography>
 											{event.event_type.event_type_name}
 										</Typography>
 									</Grid>
-									<Grid size={6}>
+									<Grid size={3}>
 										<Typography fontWeight="bold">
-											Region:
+											Notes:
 										</Typography>
 									</Grid>
-									<Grid size={6}>
+									<Grid size={9}>
 										<Typography>
-											{event.region.region_name}
+											{event.notes || "N/A"}
 										</Typography>
 									</Grid>
-									<Grid size={6}>
+									{userRole === "admin" &&
+										<Grid size={6}>
+											<Typography fontWeight="bold">
+												Region:
+											</Typography>
+										</Grid>}
+									{userRole === "admin" &&
+										<Grid size={6}>
+											<Typography>
+												{event.region.region_name}
+											</Typography>
+										</Grid>}
+									{userRole !== "manager" && <Grid size={6}>
 										<Typography fontWeight="bold">
 											Manager:
 										</Typography>
-									</Grid>
-									<Grid size={6}>
+									</Grid>}
+									{userRole !== "manager" && <Grid size={6}>
 										<Typography>
 											{event.assignments[0]?.manager
 												.name || "N/A"}
 										</Typography>
-									</Grid>
+									</Grid>}
 									{event.event_details.venue && (
 										<>
 											<Grid size={6}>
@@ -217,12 +253,12 @@ const EventDetails = () => {
 
 					{/* Financial Summary Card */}
 					<Grid size={{ xs: 12, md: 6 }}>
-						<Card elevation={4}  sx={{ minHeight: 230,}}>
+						<Card elevation={4} sx={{ minHeight: 230, }}>
 							<CardContent>
 								<Typography variant="h6" gutterBottom>
 									Financial Summary
 								</Typography>
-								<Grid container spacing={1}  sx={{ pl:1 }}>
+								<Grid container spacing={1} sx={{ pl: 1 }}>
 									<Grid size={6}>
 										<Typography fontWeight="bold">
 											Total # of Events/People:
@@ -253,7 +289,6 @@ const EventDetails = () => {
 											${event.total_expected_amount}
 										</Typography>
 									</Grid>
-									{/* Add the new 'Actual Amount Raised' field here */}
 									<Grid size={6}>
 										<Typography fontWeight="bold">
 											Actual Amount Raised:
@@ -264,16 +299,6 @@ const EventDetails = () => {
 											$
 											{event.actual_amount_raised ||
 												"0"}
-										</Typography>
-									</Grid>
-									<Grid size={6}>
-										<Typography fontWeight="bold">
-											Notes:
-										</Typography>
-									</Grid>
-									<Grid size={6}>
-										<Typography>
-											{event.notes || "N/A"}
 										</Typography>
 									</Grid>
 								</Grid>
@@ -310,7 +335,7 @@ const EventDetails = () => {
 												>
 													Assigned To
 												</TableCell>{" "}
-												{userRole === "manager" && (
+												{(userRole === "manager" || userRole === "admin") && (
 													<TableCell
 														align="center"
 														sx={{
@@ -363,9 +388,8 @@ const EventDetails = () => {
 																	</Typography>
 																)}
 															</TableCell>
-															{userRole ===
-																"manager" && (
-																<TableCell align="center">
+															<TableCell align="center">
+																{userRole === "manager" && (
 																	<Button
 																		variant="outlined"
 																		size="small"
@@ -382,8 +406,26 @@ const EventDetails = () => {
 																			? "Reassign"
 																			: "Assign"}
 																	</Button>
-																</TableCell>
-															)}
+																)}
+																{(userRole === "manager" || userRole === "admin") && (
+																	<Button
+																		variant="contained"
+																		size="small"
+																		color="primary"
+																		onClick={() => {
+																			if (assignment) {
+																				setVisibleUser(assignment.assigned_user);
+																				fetchFeedbacks(assignment.assigned_user.id);
+																			} else {
+																				toast.error("No user assigned to this month.");
+																			}
+																		}}
+																		sx={{ ml: 2 }}
+																	>
+																		Feedbacks
+																	</Button>
+																)}
+															</TableCell>
 														</TableRow>
 													);
 												}
@@ -413,6 +455,83 @@ const EventDetails = () => {
 					</Grid>
 				</Grid>
 			</Box>
+			<Dialog
+				open={openFeedbackModal}
+				onClose={() => setOpenFeedbackModal(false)}
+				maxWidth="md"
+				fullWidth
+			>
+				<DialogTitle>
+					Feedbacks for {visibleUser?.name}
+				</DialogTitle>
+				<DialogContent dividers>
+					{feedbackLoading ? (
+						<Box display="flex" justifyContent="center" alignItems="center" minHeight={150}>
+							<CircularProgress />
+						</Box>
+					) : feedbacks.length > 0 ? (
+						<TableContainer component={Paper}>
+							<Table>
+								<TableHead>
+									<TableRow sx={{ bgcolor: "#f0f0f0" }}>
+										<TableCell>Date</TableCell>
+										<TableCell>Notes</TableCell>
+										<TableCell>Status</TableCell>
+										<TableCell>Amount</TableCell>
+										<TableCell>Files</TableCell>
+									</TableRow>
+								</TableHead>
+								<TableBody>
+									{feedbacks.map((fb, index) => (
+										<TableRow key={index}>
+											<TableCell>
+												{fb.start_date
+													? format(new Date(fb.start_date), "dd-MMM-yyyy")
+													: "N/A"}
+											</TableCell>
+											<TableCell>{fb.notes || "No notes"}</TableCell>
+											<TableCell>
+												<Chip
+													label={
+														fb.status
+															? fb.status.charAt(0).toUpperCase() + fb.status.slice(1).toLowerCase()
+															: "N/A"
+													}
+													size="small"
+													color={fb.status === "active" ? "success" : "default"}
+													variant="outlined"
+												/>
+											</TableCell>
+											<TableCell>{fb.amount}</TableCell>
+											<TableCell>
+												{fb.files && fb.files.length > 0 ? (
+													fb.files.map((file: any) => (
+														<Button
+															key={file.id}
+															href={file.file_url}
+															target="_blank"
+															size="small"
+														>
+															{file.file_name || "View File"}
+														</Button>
+													))
+												) : (
+													"No files"
+												)}
+											</TableCell>
+										</TableRow>
+									))}
+								</TableBody>
+							</Table>
+						</TableContainer>
+					) : (
+						<Typography>No feedback found for this user.</Typography>
+					)}
+				</DialogContent>
+				<DialogActions>
+					<Button onClick={() => setOpenFeedbackModal(false)}>Close</Button>
+				</DialogActions>
+			</Dialog>
 		</Box>
 	);
 };

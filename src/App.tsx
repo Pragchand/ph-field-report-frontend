@@ -79,7 +79,7 @@ import Partners from "./pages/partners/Partners";
 import NewPartner from "./pages/partners/NewPartner";
 import Leaves from "./pages/leaves/Leaves";
 import NewLeave from "./pages/leaves/NewLeave";
-import NewEvent from "./pages/fundraising/NewEvent";
+// import NewEvent from "./pages/fundraising/NewEvent";
 import EditUser from "./pages/admin/EditUser";
 import EventDetails from "./pages/fundraising/EventDetails";
 import EmployeeEvents from "./pages/fundraising/EmployeeEvents";
@@ -172,14 +172,14 @@ export default function App() {
 					/>
 
 					{/* Fundraising Section Start */}
-					<Route
+					{/* <Route
 						path="/fundraising/events/new"
 						element={
 							<ProtectedRoute allowedRoles={["manager"]}>
 								<NewEvent />
 							</ProtectedRoute>
 						}
-					/>
+					/> */}
 					<Route
 						path="/fundraising/events/:event_type_slug/:eventId"
 						element={

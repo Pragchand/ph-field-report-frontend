@@ -16,7 +16,6 @@ import {
 	Menu,
 	MenuItem,
 } from "@mui/material";
-import EmojiEventsIcon from '@mui/icons-material/EmojiEvents';
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 import { AUTH_TOKEN_KEY, AUTH_USER_KEY } from "../../constants/storageKeys";
 import axios from "axios";
@@ -24,6 +23,7 @@ import toast from "react-hot-toast";
 import FeedbackDialog from "../../components/FeedbackDialog";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import NewEvent from "./NewEvent";
+import { Link } from "react-router-dom";
 
 interface EventsListProps {
 	event_type_name: string;
@@ -120,7 +120,7 @@ const EventsList = ({
 						// pr={4}
 						mb={{ xs: 2, sm: 0 }}
 					>
-						<EmojiEventsIcon color="primary" />
+						{/* <EmojiEventsIcon color="primary" /> */}
 						<Typography
 							variant="h5"
 							fontWeight="bold"
@@ -194,7 +194,7 @@ const EventsList = ({
 							<TableHead>
 								<TableRow sx={{ backgroundColor: "#eef2fb" }}>
 									<TableCell>#</TableCell>
-									<TableCell>Region</TableCell>
+									{userRole === "admin" && <TableCell>Region</TableCell>}
 									{/* <TableCell>Assigned By</TableCell> */}
 									<TableCell>{num_events_label}</TableCell>
 									<TableCell>{amount_per_unit_label}</TableCell>
@@ -208,7 +208,7 @@ const EventsList = ({
 									filteredRows.map((row, index) => (
 										<TableRow key={row.id} sx={{ "&:hover": { backgroundColor: "#f9f9f9" } }}>
 											<TableCell>{index + 1}</TableCell>
-											<TableCell>{row.region_name}</TableCell>
+											{userRole === "admin" && <TableCell>{row.region_name}</TableCell>}
 											{/* <TableCell>{row.assigned_to}</TableCell> */}
 											<TableCell>{row.num_events_or_people}</TableCell>
 											<TableCell>{row.expected_amount_per_unit}</TableCell>
@@ -221,10 +221,8 @@ const EventsList = ({
 													<IconButton
 														size="small"
 														color="primary"
-														onClick={() => {
-															let url = `/fundraising/events/${event_type_slug}/${row.id}`;
-															window.location.href = url;
-														}}
+														component={Link}
+														to={`/fundraising/events/${event_type_slug}/${row.id}`}
 													>
 														<VisibilityIcon />
 													</IconButton>
@@ -242,18 +240,13 @@ const EventsList = ({
 															onClose={() => setAnchorEl(null)}
 														>
 															<MenuItem
-																onClick={() => {
-																	setAnchorEl(null);
-																	let url = `/fundraising/events/${event_type_slug}/${row.id}`;
-																	if (userRole === "employee") {
-																		const employee_assignment_id =
-																			row.employee_assignments?.[0]?.assignment_id;
-																		if (employee_assignment_id) {
-																			url += `?assignment_id=${employee_assignment_id}`;
-																		}
-																	}
-																	window.location.href = url;
-																}}
+																onClick={() => setAnchorEl(null)}
+																component={Link}
+																to={
+																	userRole === "employee" && row.employee_assignments?.[0]?.assignment_id
+																		? `/fundraising/events/${event_type_slug}/${row.id}?assignment_id=${row.employee_assignments[0].assignment_id}`
+																		: `/fundraising/events/${event_type_slug}/${row.id}`
+																}
 															>
 																View
 															</MenuItem>
