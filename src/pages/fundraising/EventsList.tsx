@@ -14,7 +14,7 @@ import {
 	TableHead,
 	TableRow,
 	Menu,
-	MenuItem
+	MenuItem,
 } from "@mui/material";
 import EmojiEventsIcon from '@mui/icons-material/EmojiEvents';
 import MoreVertIcon from "@mui/icons-material/MoreVert";
@@ -23,6 +23,7 @@ import axios from "axios";
 import toast from "react-hot-toast";
 import FeedbackDialog from "../../components/FeedbackDialog";
 import VisibilityIcon from "@mui/icons-material/Visibility";
+import NewEvent from "./NewEvent";
 
 interface EventsListProps {
 	event_type_name: string;
@@ -44,6 +45,7 @@ const EventsList = ({
 	const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
 	const [feedbackOpen, setFeedbackOpen] = useState(false);
 	const [selectedAssignmentId, setSelectedAssignmentId] = useState<number | null>(null);
+	const [newEventOpen, setNewEventOpen] = useState(false);
 
 	useEffect(() => {
 		const fetchEvents = async () => {
@@ -59,8 +61,7 @@ const EventsList = ({
 				setUserRole(role.toLowerCase());
 
 				const response = await axios.get(
-					`${
-						import.meta.env.VITE_API_URL
+					`${import.meta.env.VITE_API_URL
 					}/api/events?event_type_slug=${event_type_slug}`,
 					{
 						headers: {
@@ -160,9 +161,10 @@ const EventsList = ({
 						{userRole === "manager" && (
 							<Button
 								variant="contained"
-								onClick={() =>
-									(window.location.href = `/fundraising/events/new`)
-								}
+								// onClick={() =>
+								// 	(window.location.href = `/fundraising/events/new`)
+								// }
+								onClick={() => setNewEventOpen(true)}
 								sx={{
 									backgroundColor: "#003f8a",
 									fontWeight: 600,
@@ -185,107 +187,110 @@ const EventsList = ({
 						)}
 					</Box>
 				</Box>
+				<NewEvent open={newEventOpen} onClose={() => setNewEventOpen(false)} />
 				<Paper elevation={1} sx={{ borderRadius: 2, width: "100%", mt: 3, overflow: "auto" }}>
 					<TableContainer>
 						<Table>
-						<TableHead>
-							<TableRow sx={{ backgroundColor: "#eef2fb" }}>
-							<TableCell>#</TableCell>
-							<TableCell>Region</TableCell>
-							{/* <TableCell>Assigned By</TableCell> */}
-							<TableCell>{num_events_label}</TableCell>
-							<TableCell>{amount_per_unit_label}</TableCell>
-							<TableCell>Expected Total Amount</TableCell>
-							{userRole !== "employee" && <TableCell>Amount Raised</TableCell>}
-							<TableCell colSpan={2} align="center">Actions</TableCell>
-							</TableRow>
-						</TableHead>
-						<TableBody>
-							{filteredRows.length > 0 ? (
-							filteredRows.map((row, index) => (
-								<TableRow key={row.id} sx={{ "&:hover": { backgroundColor: "#f9f9f9" } }}>
-								<TableCell>{index + 1}</TableCell>
-								<TableCell>{row.region_name}</TableCell>
-								{/* <TableCell>{row.assigned_to}</TableCell> */}
-								<TableCell>{row.num_events_or_people}</TableCell>
-								<TableCell>{row.expected_amount_per_unit}</TableCell>
-								<TableCell>{row.total_expected_amount}</TableCell>
-								{userRole !== "employee" && (
-									<TableCell>{row.actual_amount_raised}</TableCell>
-								)}
-								<TableCell align="center">
-									{userRole === "admin" || userRole === "manager" ? (
-										<IconButton
-										size="small"
-										onClick={() => {
-											let url = `/fundraising/events/${event_type_slug}/${row.id}`;
-											window.location.href = url;
-										}}
-										>
-										<VisibilityIcon />
-										</IconButton>
-									) : (
-										<>
-										<IconButton
-											size="small"
-											onClick={(event) => setAnchorEl(event.currentTarget)}
-										>
-											<MoreVertIcon />
-										</IconButton>
-										<Menu
-											anchorEl={anchorEl}
-											open={Boolean(anchorEl)}
-											onClose={() => setAnchorEl(null)}
-										>
-											<MenuItem
-											onClick={() => {
-												setAnchorEl(null);
-												let url = `/fundraising/events/${event_type_slug}/${row.id}`;
-												if (userRole === "employee") {
-												const employee_assignment_id =
-													row.employee_assignments?.[0]?.assignment_id;
-												if (employee_assignment_id) {
-													url += `?assignment_id=${employee_assignment_id}`;
-												}
-												}
-												window.location.href = url;
-											}}
-											>
-											View
-											</MenuItem>
-
-											{(userRole === "employee" || userRole === "volunteer") && (
-											<MenuItem
-												onClick={() => {
-												setAnchorEl(null);
-												const employee_assignment_id =
-													row.employee_assignments?.[0]?.assignment_id;
-
-												if (employee_assignment_id) {
-													setSelectedAssignmentId(employee_assignment_id);
-													setFeedbackOpen(true);
-												} else {
-													console.warn("No employee assignment found for this row");
-												}
-												}}
-											>
-												Add Feedback
-											</MenuItem>
-											)}
-										</Menu>
-										</>
-									)}
-									</TableCell>
+							<TableHead>
+								<TableRow sx={{ backgroundColor: "#eef2fb" }}>
+									<TableCell>#</TableCell>
+									<TableCell>Region</TableCell>
+									{/* <TableCell>Assigned By</TableCell> */}
+									<TableCell>{num_events_label}</TableCell>
+									<TableCell>{amount_per_unit_label}</TableCell>
+									<TableCell>Expected Total Amount</TableCell>
+									{userRole !== "employee" && <TableCell>Amount Raised</TableCell>}
+									<TableCell colSpan={2} align="center">Actions</TableCell>
 								</TableRow>
-							))
-							) : (
-							<TableRow>
-								<TableCell colSpan={userRole !== "employee" ? 8 : 7} align="center">
-								No events found
-								</TableCell>
-							</TableRow>
-							)}
-						</TableBody>
+							</TableHead>
+							<TableBody>
+								{filteredRows.length > 0 ? (
+									filteredRows.map((row, index) => (
+										<TableRow key={row.id} sx={{ "&:hover": { backgroundColor: "#f9f9f9" } }}>
+											<TableCell>{index + 1}</TableCell>
+											<TableCell>{row.region_name}</TableCell>
+											{/* <TableCell>{row.assigned_to}</TableCell> */}
+											<TableCell>{row.num_events_or_people}</TableCell>
+											<TableCell>{row.expected_amount_per_unit}</TableCell>
+											<TableCell>{row.total_expected_amount}</TableCell>
+											{userRole !== "employee" && (
+												<TableCell>{row.actual_amount_raised}</TableCell>
+											)}
+											<TableCell align="center">
+												{userRole === "admin" || userRole === "manager" ? (
+													<IconButton
+														size="small"
+														color="primary"
+														onClick={() => {
+															let url = `/fundraising/events/${event_type_slug}/${row.id}`;
+															window.location.href = url;
+														}}
+													>
+														<VisibilityIcon />
+													</IconButton>
+												) : (
+													<>
+														<IconButton
+															size="small"
+															onClick={(event) => setAnchorEl(event.currentTarget)}
+														>
+															<MoreVertIcon />
+														</IconButton>
+														<Menu
+															anchorEl={anchorEl}
+															open={Boolean(anchorEl)}
+															onClose={() => setAnchorEl(null)}
+														>
+															<MenuItem
+																onClick={() => {
+																	setAnchorEl(null);
+																	let url = `/fundraising/events/${event_type_slug}/${row.id}`;
+																	if (userRole === "employee") {
+																		const employee_assignment_id =
+																			row.employee_assignments?.[0]?.assignment_id;
+																		if (employee_assignment_id) {
+																			url += `?assignment_id=${employee_assignment_id}`;
+																		}
+																	}
+																	window.location.href = url;
+																}}
+															>
+																View
+															</MenuItem>
+
+
+															{(userRole === "employee" || userRole === "volunteer") && (
+																<MenuItem
+																	onClick={() => {
+																		setAnchorEl(null);
+																		const employee_assignment_id =
+																			row.employee_assignments?.[0]?.assignment_id;
+
+																		if (employee_assignment_id) {
+																			setSelectedAssignmentId(employee_assignment_id);
+																			setFeedbackOpen(true);
+																		} else {
+																			console.warn("No employee assignment found for this row");
+																		}
+																	}}
+																>
+																	Add Feedback
+																</MenuItem>
+															)}
+														</Menu>
+													</>
+												)}
+											</TableCell>
+										</TableRow>
+									))
+								) : (
+									<TableRow>
+										<TableCell colSpan={userRole !== "employee" ? 8 : 7} align="center">
+											No events found
+										</TableCell>
+									</TableRow>
+								)}
+							</TableBody>
 						</Table>
 					</TableContainer>
 				</Paper>
@@ -297,7 +302,7 @@ const EventsList = ({
 					setFeedbackOpen(false);
 					setSelectedAssignmentId(null);
 				}}
-				/>
+			/>
 		</Box>
 	);
 };

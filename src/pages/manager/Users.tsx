@@ -23,6 +23,7 @@ import {
 } from "@mui/material";
 import PeopleIcon from "@mui/icons-material/People";
 import VisibilityIcon from '@mui/icons-material/Visibility';
+import toast from "react-hot-toast";
 
 interface User {
 	id: number;
@@ -76,7 +77,7 @@ const Users = () => {
 	const [page, setPage] = useState(0);
 	const [rowsPerPage, setRowsPerPage] = useState(10);
 	const [open, setOpen] = useState(false);
-	 const [editOpen, setEditOpen] = useState(false);
+	const [editOpen, setEditOpen] = useState(false);
 	const [selectedUser, setSelectedUser] = useState<User | null>(null);
 	const [formData, setFormData] = useState<Partial<User>>({});
 
@@ -125,7 +126,7 @@ const Users = () => {
 	const handleChangePage = (
 		_event: React.MouseEvent<HTMLButtonElement> | null,
 		newPage: number
-		) => {
+	) => {
 		setPage(newPage);
 	};
 
@@ -149,26 +150,35 @@ const Users = () => {
 
 	const handleSave = async () => {
 		try {
-		const token = localStorage.getItem("AUTH_TOKEN");
-		await fetch(`${import.meta.env.VITE_API_URL}/api/users/${selectedUser?.id}`, {
-			method: "PUT",
-			headers: {
-			Authorization: `Bearer ${token}`,
-			"Content-Type": "application/json",
-			},
-			body: JSON.stringify(formData),
-		});
+			const token = localStorage.getItem("AUTH_TOKEN");
+			const formDataToSend = new FormData();
 
-		setRows((prev) =>
-			prev.map((u) => (u.id === selectedUser?.id ? { ...u, ...formData } as User : u))
-		);
-		setFilteredRows((prev) =>
-			prev.map((u) => (u.id === selectedUser?.id ? { ...u, ...formData } as User : u))
-		);
+			Object.entries(formData).forEach(([key, value]) => {
+				if (value !== null && value !== undefined) {
+					formDataToSend.append(key, value as any);
+				}
+			});
 
-		setEditOpen(false);
+			await fetch(`${import.meta.env.VITE_API_URL}/api/users/by-id/${selectedUser?.id}`, {
+				method: "PUT",
+				headers: {
+					Authorization: `Bearer ${token}`,
+				},
+				body: formDataToSend,
+			});
+
+			setRows((prev) =>
+				prev.map((u) => (u.id === selectedUser?.id ? { ...u, ...formData } as User : u))
+			);
+			setFilteredRows((prev) =>
+				prev.map((u) => (u.id === selectedUser?.id ? { ...u, ...formData } as User : u))
+			);
+
+			setEditOpen(false);
+			toast.success("User record updated");
 		} catch (error) {
-		console.error("Failed to update user:", error);
+			console.error("Failed to update user:", error);
+			toast.error("Failed to load form data.");
 		}
 	};
 
@@ -305,15 +315,15 @@ const Users = () => {
 														edit
 													</span>
 												</IconButton>
-												<IconButton 
-													size="small" 
+												<IconButton
+													size="small"
 													color="primary"
 													onClick={() =>
 														handleViewUser(row)
 													}
 													sx={{ ml: 2 }}
 												>
-													<VisibilityIcon/>
+													<VisibilityIcon />
 												</IconButton>
 											</TableCell>
 										</TableRow>
@@ -371,7 +381,7 @@ const Users = () => {
 									<Typography variant="subtitle2" color="text.secondary">
 										Description
 									</Typography>
-									 <Typography>{selectedUser.description}</Typography>
+									<Typography>{selectedUser.description}</Typography>
 								</Grid>
 								<Grid size={{ xs: 6 }}>
 									<Typography variant="subtitle2" color="text.secondary">
@@ -416,46 +426,46 @@ const Users = () => {
 				<DialogTitle>Edit User</DialogTitle>
 				<Divider />
 				<DialogContent dividers>
-				<Grid container spacing={2}>
-					<Grid size={{ xs: 12 }}>
-					<TextField
-						fullWidth
-						label="Name"
-						value={formData.name || ""}
-						onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-					/>
+					<Grid container spacing={2}>
+						<Grid size={{ xs: 12 }}>
+							<TextField
+								fullWidth
+								label="Name"
+								value={formData.name || ""}
+								onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+							/>
+						</Grid>
+						<Grid size={{ xs: 12 }}>
+							<TextField
+								fullWidth
+								label="Email"
+								value={formData.email || ""}
+								onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+							/>
+						</Grid>
+						<Grid size={{ xs: 12 }}>
+							<TextField
+								fullWidth
+								label="Phone"
+								value={formData.phone_number || ""}
+								onChange={(e) => setFormData({ ...formData, phone_number: e.target.value })}
+							/>
+						</Grid>
+						<Grid size={{ xs: 12 }}>
+							<TextField
+								fullWidth
+								label="City"
+								value={formData.city || ""}
+								onChange={(e) => setFormData({ ...formData, city: e.target.value })}
+							/>
+						</Grid>
 					</Grid>
-					<Grid size={{ xs: 12 }}>
-					<TextField
-						fullWidth
-						label="Email"
-						value={formData.email || ""}
-						onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-					/>
-					</Grid>
-					<Grid size={{ xs: 12 }}>
-					<TextField
-						fullWidth
-						label="Phone"
-						value={formData.phone_number || ""}
-						onChange={(e) => setFormData({ ...formData, phone_number: e.target.value })}
-					/>
-					</Grid>
-					<Grid size={{ xs: 12 }}>
-					<TextField
-						fullWidth
-						label="City"
-						value={formData.city || ""}
-						onChange={(e) => setFormData({ ...formData, city: e.target.value })}
-					/>
-					</Grid>
-				</Grid>
 				</DialogContent>
 				<DialogActions>
-				<Button onClick={() => setEditOpen(false)}>Cancel</Button>
-				<Button variant="contained" onClick={handleSave}>
-					Save
-				</Button>
+					<Button onClick={() => setEditOpen(false)}>Cancel</Button>
+					<Button variant="contained" onClick={handleSave}>
+						Save
+					</Button>
 				</DialogActions>
 			</Dialog>
 		</Box>
