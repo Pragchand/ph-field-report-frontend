@@ -9,13 +9,12 @@ import {
 	TextField,
 	Grid,
 	MenuItem,
-	Dialog, 
-	DialogTitle, 
+	Dialog,
+	DialogTitle,
 	DialogContent,
-  	DialogActions, 
+	DialogActions,
 	Divider
 } from "@mui/material";
-import Sidebar from "../../layout/Sidebar";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
 import { AUTH_TOKEN_KEY } from "../../constants/storageKeys";
 import VisibilityIcon from '@mui/icons-material/Visibility';
@@ -159,7 +158,7 @@ const Users = () => {
 		{
 			field: "actions",
 			headerName: "Actions",
-			width: 120,
+			// width: 120,
 			sortable: false,
 			renderCell: (params) => (
 				<IconButton
@@ -174,149 +173,136 @@ const Users = () => {
 	];
 
 	return (
-		<Box sx={{ minHeight: "100vh", bgcolor: "#f5f5f5", display: "flex" }}>
-			<Sidebar />
+		<Box maxWidth={"100%"}>
 			<Box
-				sx={{
-					bgcolor: "#f5f5f5",
-					px: 2,
-					py: 2,
-					position: "absolute",
-					top: 0,
-					left: "260px",
-					right: 0,
-					minHeight: "100vh",
-				}}
+				display="flex"
+				justifyContent="space-between"
+				alignItems="center"
+				flexWrap="wrap"
+				my={3}
 			>
 				<Box
 					display="flex"
-					justifyContent="space-between"
 					alignItems="center"
-					flexWrap="wrap"
-					my={3}
+					gap={1}
+					mb={{ xs: 2, sm: 0 }}
 				>
-					<Box
-						display="flex"
-						alignItems="center"
-						gap={1}
-						mb={{ xs: 2, sm: 0 }}
-					>
-						<Typography variant="h5" fontWeight="bold">
-							Users List
-						</Typography>
-					</Box>
-
-					<Box>
-						<Button
-							variant="contained"
-							onClick={() =>
-								(window.location.href = "/users/new")
-							}
-							sx={{
-								backgroundColor: "#003f8a",
-								fontWeight: 600,
-								py: 1,
-								px: 3,
-								textTransform: "none",
-								borderRadius: 5,
-								"&:hover": { backgroundColor: "#002e6b" },
-							}}
-						>
-							<Box className="inline-flex items-center gap-2">
-								<Box className="material-symbols-outlined">
-									add
-								</Box>
-								New User
-							</Box>
-						</Button>
-					</Box>
+					<Typography variant="h5" fontWeight="bold">
+						Users List
+					</Typography>
 				</Box>
 
-				<Grid container spacing={2} mb={4}>
-					<Grid size={8}>
-						<TextField
-							placeholder="Search ..."
-							value={search}
-							onChange={(e) => setSearch(e.target.value)}
-							fullWidth
-							size="small"
-							variant="outlined"
-							slotProps={{
-								input: {
-									startAdornment: (
-										<InputAdornment position="start">
-											<Box className="material-symbols-outlined">
-												search
-											</Box>
-										</InputAdornment>
-									),
-								},
-							}}
-						/>
-					</Grid>
-					<Grid size={2}>
-						<TextField
-							select
-							id="filter"
-							label="Filter by Role"
-							placeholder="Select Role"
-							value={roleFilter}
-							onChange={(e) => setRoleFilter(e.target.value)}
-							fullWidth
-							size="small"
-						>
-							<MenuItem value="">All</MenuItem>
-							<MenuItem value="admin">Admin</MenuItem>
-							<MenuItem value="manager">Manager</MenuItem>
-							<MenuItem value="employee">Employee</MenuItem>
-							<MenuItem value="volunteer">Volunteer</MenuItem>
-						</TextField>
-					</Grid>
-					<Grid size={2}>
-						<TextField
-							select
-							id="region"
-							label="Filter by Region"
-							placeholder="Select Region"
-							value={regionFilter}
-							onChange={(e) => setRegionFilter(e.target.value)}
-							fullWidth
-							size="small"
-						>
-							<MenuItem value="">All</MenuItem>
-							<MenuItem value="Northeast">Northeast</MenuItem>
-							<MenuItem value="Midwest">Midwest</MenuItem>
-							<MenuItem value="South">South</MenuItem>
-							<MenuItem value="West">West</MenuItem>
-						</TextField>
-					</Grid>
-				</Grid>
-
-				<Paper elevation={1} sx={{ height: 530, borderRadius: 2 }}>
-					<DataGrid
-						rows={filteredRows}
-						columns={columns}
-						paginationModel={{ pageSize: 10, page: 0 }}
-						pageSizeOptions={[10]}
-						getRowId={(row) => row.id}
-						disableRowSelectionOnClick
+				<Box>
+					<Button
+						variant="contained"
+						onClick={() =>
+							(window.location.href = "/users/new")
+						}
 						sx={{
-							border: "none",
-							fontSize: "0.9rem",
-							"& .MuiDataGrid-columnHeaders": {
-								backgroundColor: "#eef2fb",
-								fontWeight: "bold",
-							},
-							"& .MuiDataGrid-row:hover": {
-								backgroundColor: "#f9f9f9",
-							},
-							"& .MuiDataGrid-cell:focus": {
-								outline: "none",
+							backgroundColor: "#003f8a",
+							fontWeight: 600,
+							py: 1,
+							px: 3,
+							textTransform: "none",
+							borderRadius: 5,
+							"&:hover": { backgroundColor: "#002e6b" },
+						}}
+					>
+						<Box className="inline-flex items-center gap-2">
+							<Box className="material-symbols-outlined">
+								add
+							</Box>
+							New User
+						</Box>
+					</Button>
+				</Box>
+			</Box>
+
+			<Grid container spacing={2} mb={4}>
+				<Grid size={8}>
+					<TextField
+						placeholder="Search ..."
+						value={search}
+						onChange={(e) => setSearch(e.target.value)}
+						fullWidth
+						size="small"
+						variant="outlined"
+						slotProps={{
+							input: {
+								startAdornment: (
+									<InputAdornment position="start">
+										<Box className="material-symbols-outlined">
+											search
+										</Box>
+									</InputAdornment>
+								),
 							},
 						}}
 					/>
-				</Paper>
-			</Box>
+				</Grid>
+				<Grid size={2}>
+					<TextField
+						select
+						id="filter"
+						label="Filter by Role"
+						placeholder="Select Role"
+						value={roleFilter}
+						onChange={(e) => setRoleFilter(e.target.value)}
+						fullWidth
+						size="small"
+					>
+						<MenuItem value="">All</MenuItem>
+						<MenuItem value="admin">Admin</MenuItem>
+						<MenuItem value="manager">Manager</MenuItem>
+						<MenuItem value="employee">Employee</MenuItem>
+						<MenuItem value="volunteer">Volunteer</MenuItem>
+					</TextField>
+				</Grid>
+				<Grid size={2}>
+					<TextField
+						select
+						id="region"
+						label="Filter by Region"
+						placeholder="Select Region"
+						value={regionFilter}
+						onChange={(e) => setRegionFilter(e.target.value)}
+						fullWidth
+						size="small"
+					>
+						<MenuItem value="">All</MenuItem>
+						<MenuItem value="Northeast">Northeast</MenuItem>
+						<MenuItem value="Midwest">Midwest</MenuItem>
+						<MenuItem value="South">South</MenuItem>
+						<MenuItem value="West">West</MenuItem>
+					</TextField>
+				</Grid>
+			</Grid>
+
+			<Paper elevation={1} sx={{ height: 530, borderRadius: 2 }}>
+				<DataGrid
+					rows={filteredRows}
+					columns={columns}
+					paginationModel={{ pageSize: 10, page: 0 }}
+					pageSizeOptions={[10]}
+					getRowId={(row) => row.id}
+					disableRowSelectionOnClick
+					sx={{
+						border: "none",
+						fontSize: "0.9rem",
+						"& .MuiDataGrid-columnHeaders": {
+							backgroundColor: "#eef2fb",
+							fontWeight: "bold",
+						},
+						"& .MuiDataGrid-row:hover": {
+							backgroundColor: "#f9f9f9",
+						},
+						"& .MuiDataGrid-cell:focus": {
+							outline: "none",
+						},
+					}}
+				/>
+			</Paper>
+			{/* </Box> */}
 			<Dialog
 				open={open}
 				onClose={() => setOpen(false)}
@@ -325,142 +311,142 @@ const Users = () => {
 				PaperProps={{
 					sx: { borderRadius: 3, overflow: "hidden" }, // Rounded & clean
 				}}
-				>
+			>
 				{selectedUser && (
 					<>
-					<DialogTitle sx={{ p: 3, bgcolor: "#f9fafc" }}>
-						<Box display="flex" alignItems="center" gap={2}>
-						{selectedUser.avatar_url ? (
-							<Box
-							component="img"
-							src={selectedUser.avatar_url}
-							alt={selectedUser.name}
-							sx={{
-								width: 56,
-								height: 56,
-								borderRadius: "50%",
-								objectFit: "cover",
-								boxShadow: 1,
-							}}
-							/>
-						) : (
-							<Box
-							sx={{
-								width: 56,
-								height: 56,
-								borderRadius: "50%",
-								bgcolor: "#e3f2fd",
-								display: "flex",
-								alignItems: "center",
-								justifyContent: "center",
-								fontSize: "1.5rem",
-								fontWeight: "bold",
-								color: "#1976d2",
-								boxShadow: 1,
-							}}
-							>
-							{selectedUser.name.charAt(0).toUpperCase()}
+						<DialogTitle sx={{ p: 3, bgcolor: "#f9fafc" }}>
+							<Box display="flex" alignItems="center" gap={2}>
+								{selectedUser.avatar_url ? (
+									<Box
+										component="img"
+										src={selectedUser.avatar_url}
+										alt={selectedUser.name}
+										sx={{
+											width: 56,
+											height: 56,
+											borderRadius: "50%",
+											objectFit: "cover",
+											boxShadow: 1,
+										}}
+									/>
+								) : (
+									<Box
+										sx={{
+											width: 56,
+											height: 56,
+											borderRadius: "50%",
+											bgcolor: "#e3f2fd",
+											display: "flex",
+											alignItems: "center",
+											justifyContent: "center",
+											fontSize: "1.5rem",
+											fontWeight: "bold",
+											color: "#1976d2",
+											boxShadow: 1,
+										}}
+									>
+										{selectedUser.name.charAt(0).toUpperCase()}
+									</Box>
+								)}
+
+								<Box>
+									<Typography variant="h6" fontWeight="bold">
+										{selectedUser.name}
+									</Typography>
+									<Typography variant="body2" color="text.secondary">
+										{selectedUser.email}
+									</Typography>
+								</Box>
 							</Box>
-						)}
+						</DialogTitle>
 
-						<Box>
-							<Typography variant="h6" fontWeight="bold">
-							{selectedUser.name}
-							</Typography>
-							<Typography variant="body2" color="text.secondary">
-							{selectedUser.email}
-							</Typography>
-						</Box>
-						</Box>
-					</DialogTitle>
+						<Divider />
 
-					<Divider />
+						<DialogContent sx={{ p: 3 }}>
+							<Grid container spacing={2}>
+								<Grid size={6}>
+									<Typography variant="subtitle2" color="text.secondary">
+										Role
+									</Typography>
+									<RoleBadge role={selectedUser.role} />
+								</Grid>
+								<Grid size={6}>
+									<Typography variant="subtitle2" color="text.secondary">
+										Phone
+									</Typography>
+									<Typography fontWeight={500}>
+										{selectedUser.phone_number || "-"}
+									</Typography>
+								</Grid>
 
-					<DialogContent sx={{ p: 3 }}>
-						<Grid container spacing={2}>
-						<Grid size={6}>
-							<Typography variant="subtitle2" color="text.secondary">
-							Role
-							</Typography>
-							<RoleBadge role={selectedUser.role} />
-						</Grid>
-						<Grid size={6}>
-							<Typography variant="subtitle2" color="text.secondary">
-							Phone
-							</Typography>
-							<Typography fontWeight={500}>
-							{selectedUser.phone_number || "-"}
-							</Typography>
-						</Grid>
+								<Grid size={6}>
+									<Typography variant="subtitle2" color="text.secondary">
+										Region
+									</Typography>
+									<Typography fontWeight={500}>
+										{selectedUser.region_name || "-"}
+									</Typography>
+								</Grid>
+								<Grid size={6}>
+									<Typography variant="subtitle2" color="text.secondary">
+										Manager
+									</Typography>
+									<Typography fontWeight={500}>
+										{selectedUser.manager_name || "-"}
+									</Typography>
+								</Grid>
 
-						<Grid size={6}>
-							<Typography variant="subtitle2" color="text.secondary">
-							Region
-							</Typography>
-							<Typography fontWeight={500}>
-							{selectedUser.region_name || "-"}
-							</Typography>
-						</Grid>
-						<Grid size={6}>
-							<Typography variant="subtitle2" color="text.secondary">
-							Manager
-							</Typography>
-							<Typography fontWeight={500}>
-							{selectedUser.manager_name || "-"}
-							</Typography>
-						</Grid>
+								<Grid size={6}>
+									<Typography variant="subtitle2" color="text.secondary">
+										City
+									</Typography>
+									<Typography fontWeight={500}>
+										{selectedUser.city || "-"}
+									</Typography>
+								</Grid>
+								<Grid size={6}>
+									<Typography variant="subtitle2" color="text.secondary">
+										Area
+									</Typography>
+									<Typography fontWeight={500}>
+										{selectedUser.area || "-"}
+									</Typography>
+								</Grid>
 
-						<Grid size={6}>
-							<Typography variant="subtitle2" color="text.secondary">
-							City
-							</Typography>
-							<Typography fontWeight={500}>
-							{selectedUser.city || "-"}
-							</Typography>
-						</Grid>
-						<Grid size={6}>
-							<Typography variant="subtitle2" color="text.secondary">
-							Area
-							</Typography>
-							<Typography fontWeight={500}>
-							{selectedUser.area || "-"}
-							</Typography>
-						</Grid>
+								<Grid size={12}>
+									<Typography variant="subtitle2" color="text.secondary">
+										Created At
+									</Typography>
+									<Typography fontWeight={500}>
+										{selectedUser.created_at
+											? format(new Date(selectedUser.created_at), "dd-MMM-yyyy")
+											: "-"}
+									</Typography>
+								</Grid>
+							</Grid>
+						</DialogContent>
 
-						<Grid size={12}>
-							<Typography variant="subtitle2" color="text.secondary">
-							Created At
-							</Typography>
-							<Typography fontWeight={500}>
-							{selectedUser.created_at
-								? format(new Date(selectedUser.created_at), "dd-MMM-yyyy")
-								: "-"}
-							</Typography>
-						</Grid>
-						</Grid>
-					</DialogContent>
+						<Divider />
 
-					<Divider />
-
-					<DialogActions sx={{ p: 2 }}>
-						<Button
-						onClick={() => setOpen(false)}
-						variant="contained"
-						sx={{
-							backgroundColor: "#003f8a",
-							"&:hover": { backgroundColor: "#002e6b" },
-							borderRadius: 3,
-							px: 3,
-							textTransform: "none",
-							fontWeight: 600,
-						}}
-						>
-						Close
-						</Button>
-					</DialogActions>
+						<DialogActions sx={{ p: 2 }}>
+							<Button
+								onClick={() => setOpen(false)}
+								variant="contained"
+								sx={{
+									backgroundColor: "#003f8a",
+									"&:hover": { backgroundColor: "#002e6b" },
+									borderRadius: 3,
+									px: 3,
+									textTransform: "none",
+									fontWeight: 600,
+								}}
+							>
+								Close
+							</Button>
+						</DialogActions>
 					</>
 				)}
-				</Dialog>
+			</Dialog>
 		</Box>
 	);
 };

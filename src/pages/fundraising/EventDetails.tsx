@@ -142,7 +142,7 @@ const EventDetails = () => {
 				<Grid container spacing={4}>
 					{/* General Information Card */}
 					<Grid size={{ xs: 12, md: 6 }}>
-						<Card elevation={4} sx={{ minHeight: 230 }}>
+						<Card elevation={4} sx={{ minHeight:{xs: 200, sm: 200, md: 375, lg: 230, xl: 230} }}>
 							<CardContent>
 								<Typography variant="h6" gutterBottom>
 									General Information
