@@ -1,13 +1,14 @@
 import React, { useEffect, useState } from "react";
-import {
-	Box,
-	Typography,
-	Paper,
-	IconButton,
-	InputAdornment,
-	Button,
-	TextField,
-} from "@mui/material";
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
+import Paper from "@mui/material/Paper";
+import IconButton from "@mui/material/IconButton";
+import InputAdornment from "@mui/material/InputAdornment";
+import Button from "@mui/material/Button";
+import { Link as RouterLink } from "react-router-dom";
+import AddIcon from "@mui/icons-material/Add";
+import SearchIcon from '@mui/icons-material/Search';
+import TextField from "@mui/material/TextField";
 import Sidebar from "../../layout/Sidebar";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
 import PeopleIcon from "@mui/icons-material/People";
@@ -164,9 +165,7 @@ const VolunteersMeeting = () => {
 									input: {
 										startAdornment: (
 											<InputAdornment position="start">
-												<Box className="material-symbols-outlined">
-													search
-												</Box>
+												<SearchIcon/>
 											</InputAdornment>
 										),
 									},
@@ -174,10 +173,9 @@ const VolunteersMeeting = () => {
 							/>
 						</Box>
 						<Button
+							component={RouterLink}
+							to="/admin/add-user"
 							variant="contained"
-							onClick={() =>
-								(window.location.href = "/admin/add-user")
-							}
 							sx={{
 								backgroundColor: "#003f8a",
 								fontWeight: 600,
@@ -185,18 +183,14 @@ const VolunteersMeeting = () => {
 								paddingX: 3,
 								textTransform: "none",
 								borderRadius: 5,
-								"&:hover": {
-									backgroundColor: "#002e6b",
-								},
+								"&:hover": { backgroundColor: "#002e6b" },
 							}}
-						>
+							>
 							<Box className="inline-flex items-center justify-center gap-2">
-								<Box className="material-symbols-outlined">
-									add
-								</Box>
+								<AddIcon />
 								<Box>New Volunteer</Box>
 							</Box>
-						</Button>
+							</Button>
 					</Box>
 				</Box>
 				<Paper elevation={1} sx={{ height: 530, borderRadius: 2 }}>

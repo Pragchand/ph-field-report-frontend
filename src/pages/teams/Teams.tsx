@@ -1,17 +1,16 @@
 import React, { useEffect, useState } from "react";
-import {
-	Box,
-	Typography,
-	Paper,
-	IconButton,
-	InputAdornment,
-	Button,
-	TextField,
-} from "@mui/material";
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
+import Paper from "@mui/material/Paper";
+import IconButton from "@mui/material/IconButton";
+import InputAdornment from "@mui/material/InputAdornment";
+import Button from "@mui/material/Button";
+import TextField from "@mui/material/TextField";
 import Sidebar from "../../layout/Sidebar";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
-import PeopleIcon from "@mui/icons-material/People";
-
+import SearchIcon from '@mui/icons-material/Search';
+import EditIcon from '@mui/icons-material/Edit';
+import { Link as RouterLink } from 'react-router-dom';
 interface User {
 	id: number;
 	name: string;
@@ -84,11 +83,10 @@ const Teams = () => {
 					<IconButton
 						size="small"
 						color="primary"
-						onClick={() =>
-							(window.location.href = `/admin/users/${params.row.id}`)
-						}
+						component={RouterLink}
+						to={`/admin/users/${params.row.id}`}
 					>
-						<span className="material-symbols-outlined">edit</span>
+						<EditIcon />
 					</IconButton>
 				</Box>
 			),
@@ -125,7 +123,6 @@ const Teams = () => {
 						gap={1}
 						mb={{ xs: 2, sm: 0 }}
 					>
-						<PeopleIcon color="primary" />
 						<Typography
 							variant="h5"
 							fontWeight="bold"
@@ -153,9 +150,7 @@ const Teams = () => {
 									input: {
 										startAdornment: (
 											<InputAdornment position="start">
-												<Box className="material-symbols-outlined">
-													search
-												</Box>
+												<SearchIcon />
 											</InputAdornment>
 										),
 									},

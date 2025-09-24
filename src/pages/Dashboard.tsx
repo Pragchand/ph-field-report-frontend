@@ -6,19 +6,18 @@ import {
   Paper,
 } from "@mui/material";
 import { AUTH_TOKEN_KEY } from "../constants/storageKeys";
-import {
-  LineChart,
-  Line,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  Legend,
-  ResponsiveContainer,
-  PieChart,
-  Pie,
-  Cell,
-} from "recharts";
+import { LineChart } from "recharts";
+import { Line } from "recharts";
+import { XAxis } from "recharts";
+import { YAxis } from "recharts";
+import { CartesianGrid } from "recharts";
+import { Tooltip } from "recharts";
+import { Legend } from "recharts";
+import { ResponsiveContainer } from "recharts";
+import { PieChart } from "recharts";
+import { Pie } from "recharts";
+import { Cell } from "recharts";
+
 
 type DonationStats = {
   total_donations: number;

@@ -1,22 +1,21 @@
 import React, { useEffect, useState } from "react";
-import {
-  Box,
-  Typography,
-  Paper,
-  InputAdornment,
-  Button,
-  TextField,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  IconButton,
-  Snackbar,
-  Alert,
-} from "@mui/material";
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
+import Paper from "@mui/material/Paper";
+import InputAdornment from "@mui/material/InputAdornment";
+import Button from "@mui/material/Button";
+import TextField from "@mui/material/TextField";
+import Dialog from "@mui/material/Dialog";
+import DialogTitle from "@mui/material/DialogTitle";
+import DialogContent from "@mui/material/DialogContent";
+import DialogActions from "@mui/material/DialogActions";
+import IconButton from "@mui/material/IconButton";
+import Snackbar from "@mui/material/Snackbar";
+import Alert from "@mui/material/Alert";
+import AddIcon from '@mui/icons-material/Add';
+import SearchIcon from '@mui/icons-material/Search';
 import Sidebar from "../../layout/Sidebar";
 import { DataGrid, type GridColDef, type GridRenderCellParams } from "@mui/x-data-grid";
-import WorkIcon from "@mui/icons-material/Work";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
 
@@ -26,6 +25,23 @@ interface Profession {
   status: string;
 }
 
+const StatusBadge = ({ active }: { active: boolean }) => {
+  const label = active ? "Active" : "Inactive";
+  const styles = active
+    ? "bg-green-50 text-green-700 hover:bg-green-200"
+    : "bg-red-50 text-red-700 hover:bg-red-200";
+
+  return (
+    <Typography
+      fontWeight={600}
+      fontSize={"0.75rem"}
+      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 capitalize transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 border-transparent ${styles}`}
+    >
+      {label}
+    </Typography>
+  );
+};
+
 const Professions = () => {
   const [search, setSearch] = useState("");
   const [rows, setRows] = useState<Profession[]>([]);
@@ -34,11 +50,13 @@ const Professions = () => {
   const [editModal, setEditModal] = useState(false);
   const [newProfession, setNewProfession] = useState("");
   const [selectedProfession, setSelectedProfession] = useState<Profession | null>(null);
-  const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: "success" | "error" }>({
-    open: false,
-    message: "",
-    severity: "success",
-  });
+  const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: "success" | "error" }>(
+    {
+      open: false,
+      message: "",
+      severity: "success",
+    }
+  );
 
   useEffect(() => {
     fetchProfessions();
@@ -141,7 +159,14 @@ const Professions = () => {
       renderCell: (params) => params.api.getAllRowIds().indexOf(params.id) + 1,
     },
     { field: "name", headerName: "Profession Name", flex: 1.5 },
-    { field: "status", headerName: "Status", flex: 1 },
+    {
+      field: "status",
+      headerName: "Status",
+      flex: 1,
+      renderCell: (params: GridRenderCellParams) => (
+        <StatusBadge active={params.value?.toLowerCase() === "active"} />
+      ),
+    },
     {
       field: "actions",
       headerName: "Actions",
@@ -178,7 +203,6 @@ const Professions = () => {
       >
         <Box display="flex" justifyContent="space-between" alignItems="center" flexWrap="wrap" rowGap={2} mb={3} mt={4}>
           <Box display="flex" alignItems="center" gap={1}>
-            <WorkIcon color="primary" />
             <Typography variant="h5" fontWeight="bold" color="black">
               Professions List
             </Typography>
@@ -197,7 +221,7 @@ const Professions = () => {
                   input: {
                     startAdornment: (
                       <InputAdornment position="start">
-                        <Box className="material-symbols-outlined">search</Box>
+                        <SearchIcon/>
                       </InputAdornment>
                     ),
                   },
@@ -207,11 +231,21 @@ const Professions = () => {
 
             <Button
               variant="contained"
-              color="primary"
               onClick={() => setOpenModal(true)}
-              sx={{ textTransform: "none", height: 40, borderRadius: 2 }}
+              sx={{
+                backgroundColor: "#003f8a",
+                fontWeight: 600,
+                py: 1,
+                px: 3,
+                textTransform: "none",
+                borderRadius: 5,
+                "&:hover": { backgroundColor: "#002e6b" },
+              }}
             >
-              + Add Profession
+              <Box className="inline-flex items-center justify-center gap-2">
+                <AddIcon />
+                <Box>Add Profession</Box>
+              </Box>
             </Button>
           </Box>
         </Box>
