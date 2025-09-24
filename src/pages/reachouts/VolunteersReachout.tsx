@@ -1,15 +1,17 @@
 import React, { useEffect, useState } from "react";
-import {
-	Box,
-	Typography,
-	Paper,
-	IconButton,
-	InputAdornment,
-	Button,
-	TextField,
-	Grid,
-	MenuItem,
-} from "@mui/material";
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
+import Paper from "@mui/material/Paper";
+import IconButton from "@mui/material/IconButton";
+import InputAdornment from "@mui/material/InputAdornment";
+import Button from "@mui/material/Button";
+import TextField from "@mui/material/TextField";
+import Grid from "@mui/material/Grid";
+import MenuItem from "@mui/material/MenuItem";
+import { Link as RouterLink } from "react-router-dom";
+import SearchIcon from "@mui/icons-material/Search";
+import AddIcon from "@mui/icons-material/Add";
+import EditIcon from "@mui/icons-material/Edit";
 import Sidebar from "../../layout/Sidebar";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
 import { AUTH_TOKEN_KEY } from "../../constants/storageKeys";
@@ -90,13 +92,12 @@ const VolunteersReachout = () => {
 			renderCell: (params) => (
 				<Box>
 					<IconButton
-						size="small"
-						color="primary"
-						onClick={() =>
-							(window.location.href = `/reachouts/volunteers/${params.row.id}`)
-						}
+					component={RouterLink}
+					to={`/reachouts/volunteers/${params.row.id}`}
+					size="small"
+					color="primary"
 					>
-						<span className="material-symbols-outlined">edit</span>
+					<EditIcon />
 					</IconButton>
 				</Box>
 			),
@@ -141,29 +142,23 @@ const VolunteersReachout = () => {
 
 					<Box>
 						<Button
-							variant="contained"
-							onClick={() =>
-								(window.location.href =
-									"/users/new")
-							}
-							sx={{
-								backgroundColor: "#003f8a",
-								fontWeight: 600,
-								paddingY: 1,
-								paddingX: 3,
-								textTransform: "none",
-								borderRadius: 5,
-								"&:hover": {
-									backgroundColor: "#002e6b",
-								},
-							}}
+						component={RouterLink}
+						to="/users/new"
+						variant="contained"
+						sx={{
+							backgroundColor: "#003f8a",
+							fontWeight: 600,
+							py: 1,
+							px: 3,
+							textTransform: "none",
+							borderRadius: 5,
+							"&:hover": { backgroundColor: "#002e6b" },
+						}}
 						>
-							<Box className="inline-flex items-center justify-center gap-2">
-								<Box className="material-symbols-outlined">
-									add
-								</Box>
-								<Box>New Volunteer</Box>
-							</Box>
+						<Box className="inline-flex items-center justify-center gap-2">
+							<AddIcon />
+							<Box>New Volunteer</Box>
+						</Box>
 						</Button>
 					</Box>
 				</Box>
@@ -179,9 +174,7 @@ const VolunteersReachout = () => {
 								input: {
 									startAdornment: (
 										<InputAdornment position="start">
-											<Box className="material-symbols-outlined">
-												search
-											</Box>
+											<SearchIcon />
 										</InputAdornment>
 									),
 								},

@@ -1,22 +1,23 @@
 import React, { useEffect, useState } from "react";
-import {
-	Box,
-	Typography,
-	Paper,
-	IconButton,
-	InputAdornment,
-	Button,
-	TextField,
-	Dialog,
-	DialogTitle,
-	DialogContent,
-	DialogActions,
-	Menu,
-	MenuItem,
-	Grid,
-} from "@mui/material";
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
+import Paper from "@mui/material/Paper";
+import IconButton from "@mui/material/IconButton";
+import InputAdornment from "@mui/material/InputAdornment";
+import Button from "@mui/material/Button";
+import TextField from "@mui/material/TextField";
+import Dialog from "@mui/material/Dialog";
+import DialogTitle from "@mui/material/DialogTitle";
+import DialogContent from "@mui/material/DialogContent";
+import DialogActions from "@mui/material/DialogActions";
+import Menu from "@mui/material/Menu";
+import MenuItem from "@mui/material/MenuItem";
+import Grid from "@mui/material/Grid";
+import VisibilityIcon from "@mui/icons-material/Visibility";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
 import SearchIcon from "@mui/icons-material/Search";
+import AddIcon from '@mui/icons-material/Add';
+import { Link as RouterLink } from "react-router-dom";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 import toast from "react-hot-toast";
 import { format } from "date-fns";
@@ -292,9 +293,7 @@ const Leaves = () => {
 							// 	(window.location.href = `/leaves/${params.row.id}`)
 							// }
 						>
-							<span className="material-symbols-outlined">
-								visibility
-							</span>
+							<VisibilityIcon/>
 						</IconButton>
 					) : (
 						<>
@@ -379,10 +378,9 @@ const Leaves = () => {
 				{(userRole === "employee" || userRole === "volunteer") && (
 					<Grid size={{ sm: "auto", xs: 12 }}>
 						<Button
+							component={RouterLink}
+							to="/leaves/new"
 							variant="contained"
-							onClick={() =>
-								(window.location.href = "/leaves/new")
-							}
 							sx={{
 								backgroundColor: "#003f8a",
 								fontWeight: 600,
@@ -391,17 +389,15 @@ const Leaves = () => {
 								textTransform: "none",
 								borderRadius: 5,
 								"&:hover": {
-									backgroundColor: "#002e6b",
+								backgroundColor: "#002e6b",
 								},
 							}}
 						>
 							<Box className="inline-flex items-center justify-center gap-2">
-								<Box className="material-symbols-outlined">
-									add
-								</Box>
+								<AddIcon />
 								<Box>New Leave</Box>
 							</Box>
-						</Button>
+							</Button>
 					</Grid>
 				)}
 			</Grid>

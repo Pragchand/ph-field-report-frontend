@@ -1,21 +1,21 @@
 import React, { useState, useEffect } from "react"
-import {
-    Box,
-    Typography,
-    Button,
-    TextField,
-    InputAdornment,
-    CardContent,
-    Card,
-    Chip,
-    Dialog,
-    DialogTitle,
-    DialogContent,
-    DialogActions,
-    FormControlLabel,
-    Checkbox,
-    Grid,
-} from "@mui/material";
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
+import Button from "@mui/material/Button";
+import TextField from "@mui/material/TextField";
+import InputAdornment from "@mui/material/InputAdornment";
+import CardContent from "@mui/material/CardContent";
+import Card from "@mui/material/Card";
+import Chip from "@mui/material/Chip";
+import Dialog from "@mui/material/Dialog";
+import DialogTitle from "@mui/material/DialogTitle";
+import DialogContent from "@mui/material/DialogContent";
+import DialogActions from "@mui/material/DialogActions";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import Checkbox from "@mui/material/Checkbox";
+import Grid from "@mui/material/Grid";
+import SearchIcon from "@mui/icons-material/Search";
+import AddIcon from "@mui/icons-material/Add";
 import MosqueIcon from "@mui/icons-material/Mosque";
 import { jwtDecode } from "jwt-decode";
 import { AUTH_TOKEN_KEY } from "../../constants/storageKeys";
@@ -261,9 +261,7 @@ const Masajids = () => {
                             input: {
                                 startAdornment: (
                                     <InputAdornment position="start">
-                                        <Box className="material-symbols-outlined">
-                                            search
-                                        </Box>
+                                        <SearchIcon />
                                     </InputAdornment>
                                 ),
                             },
@@ -287,9 +285,7 @@ const Masajids = () => {
                             }}
                         >
                             <Box className="inline-flex items-center justify-center gap-2">
-                                <Box className="material-symbols-outlined">
-                                    add
-                                </Box>
+                                <AddIcon />
                                 <Box>New</Box>
                             </Box>
                         </Button>

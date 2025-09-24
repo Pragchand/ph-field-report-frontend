@@ -1,30 +1,29 @@
 import React, { useEffect, useState } from "react";
-import {
-	Box,
-	Typography,
-	Paper,
-	IconButton,
-	InputAdornment,
-	Button,
-	TextField,
-	Table,
-	TableBody,
-	TableCell,
-	TableContainer,
-	TableHead,
-	TableRow,
-	TablePagination,
-	Dialog,
-	DialogTitle,
-	DialogContent,
-	DialogActions,
-	Divider,
-	Grid,
-} from "@mui/material";
-import PeopleIcon from "@mui/icons-material/People";
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
+import Paper from "@mui/material/Paper";
+import IconButton from "@mui/material/IconButton";
+import InputAdornment from "@mui/material/InputAdornment";
+import Button from "@mui/material/Button";
+import TextField from "@mui/material/TextField";
+import Table from "@mui/material/Table";
+import TableBody from "@mui/material/TableBody";
+import TableCell from "@mui/material/TableCell";
+import TableContainer from "@mui/material/TableContainer";
+import TableHead from "@mui/material/TableHead";
+import TableRow from "@mui/material/TableRow";
+import TablePagination from "@mui/material/TablePagination";
+import Dialog from "@mui/material/Dialog";
+import DialogTitle from "@mui/material/DialogTitle";
+import DialogContent from "@mui/material/DialogContent";
+import DialogActions from "@mui/material/DialogActions";
+import Divider from "@mui/material/Divider";
+import Grid from "@mui/material/Grid";
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import toast from "react-hot-toast";
-
+import AddIcon from '@mui/icons-material/Add';
+import { Link as RouterLink } from "react-router-dom";
+import SearchIcon from '@mui/icons-material/Search';
 interface User {
 	id: number;
 	name: string;
@@ -200,7 +199,6 @@ const Users = () => {
 						gap={1}
 						mb={{ xs: 2, sm: 0 }}
 					>
-						<PeopleIcon color="primary" />
 						<Typography
 							variant="h5"
 							fontWeight="bold"
@@ -228,9 +226,7 @@ const Users = () => {
 									input: {
 										startAdornment: (
 											<InputAdornment position="start">
-												<Box className="material-symbols-outlined">
-													search
-												</Box>
+												<SearchIcon/>
 											</InputAdornment>
 										),
 									},
@@ -239,10 +235,9 @@ const Users = () => {
 						</Box>
 						<Box>
 							<Button
+								component={RouterLink}
+								to="/users/new"
 								variant="contained"
-								onClick={() =>
-									(window.location.href = "/users/new")
-								}
 								sx={{
 									backgroundColor: "#003f8a",
 									fontWeight: 600,
@@ -254,9 +249,7 @@ const Users = () => {
 								}}
 							>
 								<Box className="inline-flex items-center gap-2">
-									<Box className="material-symbols-outlined">
-										add
-									</Box>
+									<AddIcon/>
 									New User
 								</Box>
 							</Button>

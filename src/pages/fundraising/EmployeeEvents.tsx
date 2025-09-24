@@ -1,14 +1,15 @@
 import React, { useEffect, useState, useCallback } from "react";
-import {
-	Box,
-	Typography,
-	Paper,
-	IconButton,
-	InputAdornment,
-	TextField,
-	Menu,
-	MenuItem,
-} from "@mui/material";
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
+import Paper from "@mui/material/Paper";
+import IconButton from "@mui/material/IconButton";
+import InputAdornment from "@mui/material/InputAdornment";
+import TextField from "@mui/material/TextField";
+import Menu from "@mui/material/Menu";
+import MenuItem from "@mui/material/MenuItem";
+import { Link as RouterLink } from "react-router-dom";
+import MoreVertIcon from "@mui/icons-material/MoreVert";
+import SearchIcon from '@mui/icons-material/Search';
 import Sidebar from "../../layout/Sidebar";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
 import { AUTH_TOKEN_KEY } from "../../constants/storageKeys";
@@ -172,22 +173,17 @@ const EmployeeEvents: React.FC = () => {
 				return (
 					<>
 						<IconButton size="small" onClick={handleMenuOpen}>
-							<Box className="material-symbols-outlined">
-								more_vert
-							</Box>
+							<MoreVertIcon />
 						</IconButton>
 						<Menu
 							anchorEl={anchorEl}
 							open={Boolean(anchorEl)}
 							onClose={handleMenuClose}
 						>
-							<MenuItem
-								onClick={() => {
-									window.location.href = `/my-events/${params.row.id}`;
-								}}
-							>
-								View Details
+							<MenuItem component={RouterLink} to={`/my-events/${params.row.id}`}>
+							View Details
 							</MenuItem>
+
 							<MenuItem onClick={handleOpenFeedback}>
 								Add Feedback
 							</MenuItem>
@@ -246,9 +242,7 @@ const EmployeeEvents: React.FC = () => {
 								input: {
 									startAdornment: (
 										<InputAdornment position="start">
-											<span className="material-symbols-outlined">
-												search
-											</span>
+											<SearchIcon/>
 										</InputAdornment>
 									),
 								},

@@ -1,21 +1,22 @@
 import React, { useEffect, useState } from "react";
-import {
-	Box,
-	Typography,
-	Paper,
-	IconButton,
-	InputAdornment,
-	Button,
-	TextField,
-	Table,
-	TableBody,
-	TableCell,
-	TableContainer,
-	TableHead,
-	TableRow,
-	Menu,
-	MenuItem,
-} from "@mui/material";
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
+import Paper from "@mui/material/Paper";
+import IconButton from "@mui/material/IconButton";
+import InputAdornment from "@mui/material/InputAdornment";
+import Button from "@mui/material/Button";
+import TextField from "@mui/material/TextField";
+import Table from "@mui/material/Table";
+import TableBody from "@mui/material/TableBody";
+import TableCell from "@mui/material/TableCell";
+import TableContainer from "@mui/material/TableContainer";
+import TableHead from "@mui/material/TableHead";
+import TableRow from "@mui/material/TableRow";
+import Menu from "@mui/material/Menu";
+import MenuItem from "@mui/material/MenuItem";
+import SearchIcon from '@mui/icons-material/Search';
+import AddIcon from '@mui/icons-material/Add';
+import { Link as RouterLink } from "react-router-dom";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 import { AUTH_TOKEN_KEY, AUTH_USER_KEY } from "../../constants/storageKeys";
 import axios from "axios";
@@ -54,8 +55,7 @@ const EventsList = ({
 				const role = localStorage.getItem(AUTH_USER_KEY);
 				if (!token || !role) {
 					localStorage.clear();
-					window.location.href = "/";
-					return;
+					return <RouterLink to="/" />;
 				}
 
 				setUserRole(role.toLowerCase());
@@ -148,9 +148,7 @@ const EventsList = ({
 									input: {
 										startAdornment: (
 											<InputAdornment position="start">
-												<Box className="material-symbols-outlined">
-													search
-												</Box>
+												<SearchIcon/>
 											</InputAdornment>
 										),
 									},
@@ -161,9 +159,6 @@ const EventsList = ({
 						{userRole === "manager" && (
 							<Button
 								variant="contained"
-								// onClick={() =>
-								// 	(window.location.href = `/fundraising/events/new`)
-								// }
 								onClick={() => setNewEventOpen(true)}
 								sx={{
 									backgroundColor: "#003f8a",
@@ -178,9 +173,7 @@ const EventsList = ({
 								}}
 							>
 								<Box className="inline-flex items-center justify-center gap-2">
-									<Box className="material-symbols-outlined">
-										add
-									</Box>
+									<AddIcon/>
 									<Box>New</Box>
 								</Box>
 							</Button>

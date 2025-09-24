@@ -1,33 +1,48 @@
 import React, { useEffect, useState } from "react";
-import {
-  Box,
-  Typography,
-  Paper,
-  IconButton,
-  InputAdornment,
-  Button,
-  TextField,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-} from "@mui/material";
-import VolunteerActivismIcon from "@mui/icons-material/VolunteerActivism";
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
+import Paper from "@mui/material/Paper";
+import IconButton from "@mui/material/IconButton";
+import InputAdornment from "@mui/material/InputAdornment";
+import Button from "@mui/material/Button";
+import TextField from "@mui/material/TextField";
+import Table from "@mui/material/Table";
+import TableBody from "@mui/material/TableBody";
+import TableCell from "@mui/material/TableCell";
+import TableContainer from "@mui/material/TableContainer";
+import TableHead from "@mui/material/TableHead";
+import TableRow from "@mui/material/TableRow";
 import EditIcon from "@mui/icons-material/Edit";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import { useNavigate } from "react-router-dom";
 import { AUTH_USER_KEY } from "../../constants/storageKeys";
 import ModalView from "./DonorViewModal";
+import AddIcon from '@mui/icons-material/Add';
+import { Link as RouterLink } from "react-router-dom";
+import SearchIcon from '@mui/icons-material/Search';
 
-// Types
+const StatusBadge = ({ active }: { active: boolean }) => {
+  const label = active ? "Active" : "Inactive";
+  const styles = active
+    ? "bg-green-50 text-green-700 hover:bg-green-200"
+    : "bg-red-50 text-red-700 hover:bg-red-200";
+
+  return (
+    <Typography
+      fontWeight={600}
+      fontSize={"0.75rem"}
+      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 capitalize transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 border-transparent ${styles}`}
+    >
+      {label}
+    </Typography>
+  );
+};
+
 export interface Donor {
   id: number;
   name: string;
   email: string;
   phone?: string;
-  address?: string;
   city?: string;
   state_id?: number | null;
   region_id?: number | null;
@@ -37,29 +52,22 @@ export interface Donor {
   profession_id?: number | null;
 }
 
-export interface Region {
-  id: number;
-  region_name: string;
-  states: { state_id: number; state_name: string }[];
-}
-
 export interface Profession {
   id: number;
   name: string;
 }
 
-// Donors Page
 const Donors = () => {
   const [search, setSearch] = useState("");
   const [rows, setRows] = useState<Donor[]>([]);
   const [filteredRows, setFilteredRows] = useState<Donor[]>([]);
+  const [professions, setProfessions] = useState<Profession[]>([]);
   const [userRole, setUserRole] = useState<string>("");
   const [selectedDonor, setSelectedDonor] = useState<Donor | null>(null);
   const [openViewModal, setOpenViewModal] = useState(false);
 
   const navigate = useNavigate();
 
-  // Fetch donors
   useEffect(() => {
     const fetchDonors = async () => {
       try {
@@ -75,10 +83,22 @@ const Donors = () => {
         console.error(err);
       }
     };
+
+    const fetchProfessions = async () => {
+      try {
+        const res = await fetch(`${import.meta.env.VITE_API_URL}/api/professions`);
+        if (!res.ok) throw new Error("Failed to fetch professions");
+        const data: Profession[] = await res.json();
+        setProfessions(data);
+      } catch (err) {
+        console.error(err);
+      }
+    };
+
     fetchDonors();
+    fetchProfessions();
   }, []);
 
-  // Search
   const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value.toLowerCase();
     setSearch(value);
@@ -90,7 +110,12 @@ const Donors = () => {
     setFilteredRows(filtered);
   };
 
-  // View donor
+  const getProfessionName = (id?: number | null) => {
+    if (!id) return "N/A";
+    const profession = professions.find((p) => p.id === id);
+    return profession ? profession.name : "N/A";
+  };
+
   const handleView = async (donorId: number) => {
     try {
       const res = await fetch(
@@ -121,7 +146,6 @@ const Donors = () => {
         mt={4}
       >
         <Box display="flex" alignItems="center" gap={1}>
-          <VolunteerActivismIcon color="primary" />
           <Typography variant="h5" fontWeight="bold">
             Donors
           </Typography>
@@ -139,7 +163,7 @@ const Donors = () => {
               InputProps={{
                 startAdornment: (
                   <InputAdornment position="start">
-                    <Box className="material-symbols-outlined">search</Box>
+                    <SearchIcon/>
                   </InputAdornment>
                 ),
               }}
@@ -148,8 +172,9 @@ const Donors = () => {
 
           {userRole === "manager" && (
             <Button
+              component={RouterLink}
+              to="/users/new"
               variant="contained"
-              onClick={() => navigate("/donors/new")}
               sx={{
                 backgroundColor: "#003f8a",
                 fontWeight: 600,
@@ -161,7 +186,7 @@ const Donors = () => {
               }}
             >
               <Box className="inline-flex items-center justify-center gap-2">
-                <Box className="material-symbols-outlined">add</Box>
+                <AddIcon/>
                 <Box>New Donor</Box>
               </Box>
             </Button>
@@ -181,8 +206,8 @@ const Donors = () => {
                 <TableCell>#</TableCell>
                 <TableCell>Name</TableCell>
                 <TableCell>Email</TableCell>
+                <TableCell>Profession</TableCell>
                 <TableCell>Phone</TableCell>
-                <TableCell>Address</TableCell>
                 <TableCell>City</TableCell>
                 <TableCell>Status</TableCell>
                 <TableCell align="center">Actions</TableCell>
@@ -198,11 +223,11 @@ const Donors = () => {
                     <TableCell>{index + 1}</TableCell>
                     <TableCell>{row.name}</TableCell>
                     <TableCell>{row.email}</TableCell>
+                    <TableCell>{getProfessionName(row.profession_id)}</TableCell>
                     <TableCell>{row.phone || "N/A"}</TableCell>
-                    <TableCell>{row.address || "N/A"}</TableCell>
                     <TableCell>{row.city || "N/A"}</TableCell>
                     <TableCell>
-                      {row.is_active ? "Active" : "Inactive"}
+                      <StatusBadge active={!!row.is_active} />
                     </TableCell>
                     <TableCell align="center">
                       <IconButton

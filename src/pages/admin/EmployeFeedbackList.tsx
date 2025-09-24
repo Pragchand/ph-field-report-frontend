@@ -25,7 +25,26 @@ export interface Feedback {
   amount: number;
   notes: string;
   status: "active" | "inactive";
+  assignment_name?: string;
+  event_name?: string;     
 }
+
+const StatusBadge = ({ active }: { active: boolean }) => {
+  const label = active ? "Active" : "Inactive";
+  const styles = active
+    ? "bg-green-50 text-green-700 hover:bg-green-200"
+    : "bg-red-50 text-red-700 hover:bg-red-200";
+
+  return (
+    <Typography
+      fontWeight={600}
+      fontSize={"0.75rem"}
+      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 capitalize transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 border-transparent ${styles}`}
+    >
+      {label}
+    </Typography>
+  );
+};
 
 const EmployeeFeedbackList = () => {
   const [feedbacks, setFeedbacks] = useState<Feedback[]>([]);
@@ -33,7 +52,6 @@ const EmployeeFeedbackList = () => {
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
 
-  // Fetch feedbacks
   useEffect(() => {
     const fetchFeedbacks = async () => {
       try {
@@ -64,7 +82,6 @@ const EmployeeFeedbackList = () => {
     fetchFeedbacks();
   }, []);
 
-  // Search filter
   const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value.toLowerCase();
     setSearch(value);
@@ -72,13 +89,14 @@ const EmployeeFeedbackList = () => {
     const filtered = feedbacks.filter(
       (f) =>
         f.notes.toLowerCase().includes(value) ||
-        f.status.toLowerCase().includes(value)
+        f.status.toLowerCase().includes(value) ||
+        (f.assignment_name?.toLowerCase().includes(value) ?? false) ||
+        (f.event_name?.toLowerCase().includes(value) ?? false)
     );
 
     setFilteredFeedbacks(filtered);
   };
 
-  // Toggle status
   const toggleStatus = async (id: number) => {
     const fb = feedbacks.find((f) => f.id === id);
     if (!fb) return;
@@ -103,7 +121,6 @@ const EmployeeFeedbackList = () => {
 
       if (!res.ok) throw new Error("Failed to update status");
 
-      // Update state
       setFeedbacks((prev) =>
         prev.map((f) => (f.id === id ? { ...f, status: newStatus } : f))
       );
@@ -132,10 +149,9 @@ const EmployeeFeedbackList = () => {
         Employee Feedbacks
       </Typography>
 
-      {/* Search */}
       <Box mb={2}>
         <TextField
-          placeholder="Search by notes or status..."
+          placeholder="Search by notes, status, assignment or event..."
           value={search}
           onChange={handleSearch}
           fullWidth
@@ -157,6 +173,8 @@ const EmployeeFeedbackList = () => {
             <TableHead>
               <TableRow sx={{ backgroundColor: "#eef2fb" }}>
                 <TableCell>S.No</TableCell>
+                {/* <TableCell>Assignment</TableCell> */}
+                <TableCell>Event</TableCell>
                 <TableCell>Notes</TableCell>
                 <TableCell>Amount ($)</TableCell>
                 <TableCell>Status</TableCell>
@@ -167,24 +185,21 @@ const EmployeeFeedbackList = () => {
                 filteredFeedbacks.map((fb, index) => (
                   <TableRow key={fb.id} sx={{ "&:hover": { backgroundColor: "#f9f9f9" } }}>
                     <TableCell>{index + 1}</TableCell>
+                    <TableCell>{fb.assignment_name}</TableCell>
+                    {/* <TableCell>{fb.event_name}</TableCell> */}
                     <TableCell>{fb.notes}</TableCell>
                     <TableCell>{fb.amount.toFixed(2)}</TableCell>
                     <TableCell
-                      sx={{
-                        cursor: "pointer",
-                        color: fb.status === "active" ? "green" : "red",
-                        fontWeight: "bold",
-                        userSelect: "none",
-                      }}
+                      sx={{ cursor: "pointer", userSelect: "none" }}
                       onClick={() => toggleStatus(fb.id)}
                     >
-                      {fb.status}
+                      <StatusBadge active={fb.status === "active"} />
                     </TableCell>
                   </TableRow>
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={4} align="center">
+                  <TableCell colSpan={6} align="center">
                     No feedbacks found
                   </TableCell>
                 </TableRow>
