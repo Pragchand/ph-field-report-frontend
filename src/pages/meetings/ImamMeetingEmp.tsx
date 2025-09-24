@@ -1,15 +1,14 @@
 import React, { useEffect, useState } from "react";
-import {
-	Box,
-	Typography,
-	Paper,
-	InputAdornment,
-	TextField,
-	Grid,
-} from "@mui/material";
+import { Box } from "@mui/material";
+import { Typography } from "@mui/material";
+import { Paper } from "@mui/material";
+import { InputAdornment } from "@mui/material";
+import { TextField } from "@mui/material";
+import { Grid } from "@mui/material";
 import Sidebar from "../../layout/Sidebar";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
 import { AUTH_TOKEN_KEY } from "../../constants/storageKeys";
+import SearchIcon from "@mui/icons-material/Search";
 
 interface ImamMeetingEmp {
 	id: number;
@@ -139,9 +138,7 @@ const ImamMeetingEmp = () => {
 								input: {
 									startAdornment: (
 										<InputAdornment position="start">
-											<Box className="material-symbols-outlined">
-												search
-											</Box>
+											<SearchIcon />
 										</InputAdornment>
 									),
 								},

@@ -1,18 +1,19 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import {
-	Box,
-	Typography,
-	Paper,
-	InputAdornment,
-	Button,
-	TextField,
-	Grid,
-	Chip,
-	IconButton,
-	Menu,
-	MenuItem,
-} from "@mui/material";
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
+import Paper from "@mui/material/Paper";
+import InputAdornment from "@mui/material/InputAdornment";
+import Button from "@mui/material/Button";
+import TextField from "@mui/material/TextField";
+import Grid from "@mui/material/Grid";
+import Chip from "@mui/material/Chip";
+import IconButton from "@mui/material/IconButton";
+import Menu from "@mui/material/Menu";
+import MenuItem from "@mui/material/MenuItem";
+import MoreVertIcon from "@mui/icons-material/MoreVert";
+import AddIcon from "@mui/icons-material/Add";
+import SearchIcon from "@mui/icons-material/Search";
 import Sidebar from "../../layout/Sidebar";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
 import { AUTH_TOKEN_KEY } from "../../constants/storageKeys";
@@ -139,9 +140,7 @@ const Partners = () => {
 						aria-label="more"
 						onClick={(e) => handleMenuClick(e, params.row.id)}
 					>
-						<Box className="material-symbols-outlined">
-							more_vert
-						</Box>
+						<MoreVertIcon />
 					</IconButton>
 					<Menu
 						anchorEl={anchorEl}
@@ -241,9 +240,7 @@ const Partners = () => {
 							}}
 						>
 							<Box className="inline-flex items-center justify-center gap-2">
-								<Box className="material-symbols-outlined">
-									add
-								</Box>
+								<AddIcon />
 								<Box>New Partner</Box>
 							</Box>
 						</Button>
@@ -261,9 +258,7 @@ const Partners = () => {
 								input: {
 									startAdornment: (
 										<InputAdornment position="start">
-											<Box className="material-symbols-outlined">
-												search
-											</Box>
+											<SearchIcon />
 										</InputAdornment>
 									),
 								},

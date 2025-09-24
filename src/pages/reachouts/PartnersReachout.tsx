@@ -1,21 +1,22 @@
 import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import {
-	Box,
-	Typography,
-	Paper,
-	InputAdornment,
-	Button,
-	TextField,
-	Grid,
-	Chip,
-	IconButton,
-	Menu,
-	MenuItem,
-} from "@mui/material";
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
+import Paper from "@mui/material/Paper";
+import InputAdornment from "@mui/material/InputAdornment";
+import Button from "@mui/material/Button";
+import TextField from "@mui/material/TextField";
+import Grid from "@mui/material/Grid";
+import Chip from "@mui/material/Chip";
+import IconButton from "@mui/material/IconButton";
+import Menu from "@mui/material/Menu";
+import MenuItem from "@mui/material/MenuItem";
+import MoreVertIcon from "@mui/icons-material/MoreVert";
+import AddIcon from "@mui/icons-material/Add";
+import SearchIcon from "@mui/icons-material/Search";
 import Sidebar from "../../layout/Sidebar";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
 import { AUTH_TOKEN_KEY } from "../../constants/storageKeys";
+import { Link as RouterLink } from "react-router-dom";
 
 interface Partner {
 	id: number;
@@ -30,7 +31,6 @@ interface Partner {
 }
 
 const PartnersReachout = () => {
-	const navigate = useNavigate();
 	const [search, setSearch] = useState("");
 	const [rows, setRows] = useState<Partner[]>([]);
 	const [filteredRows, setFilteredRows] = useState<Partner[]>([]);
@@ -136,9 +136,7 @@ const PartnersReachout = () => {
 						aria-label="more"
 						onClick={(e) => handleMenuClick(e, params.row.id)}
 					>
-						<Box className="material-symbols-outlined">
-							more_vert
-						</Box>
+						<MoreVertIcon />
 					</IconButton>
 					<Menu
 						anchorEl={anchorEl}
@@ -149,12 +147,9 @@ const PartnersReachout = () => {
 						onClose={handleMenuClose}
 					>
 						<MenuItem
-							onClick={() => {
-								navigate(
-									`/partners/reachout/${params.row.id}`
-								);
-								handleMenuClose();
-							}}
+							component={RouterLink}
+							to={`/partners/reachout/${params.row.id}`}
+							onClick={handleMenuClose}
 						>
 							New Reach Out
 						</MenuItem>
@@ -203,9 +198,8 @@ const PartnersReachout = () => {
 					<Box>
 						<Button
 							variant="contained"
-							onClick={() =>
-								navigate("/fundraising/partners/new")
-							}
+							component={RouterLink}
+							to="/fundraising/partners/new"
 							sx={{
 								backgroundColor: "#003f8a",
 								fontWeight: 600,
@@ -219,9 +213,7 @@ const PartnersReachout = () => {
 							}}
 						>
 							<Box className="inline-flex items-center justify-center gap-2">
-								<Box className="material-symbols-outlined">
-									add
-								</Box>
+								<AddIcon />
 								<Box>New Partner</Box>
 							</Box>
 						</Button>
@@ -239,9 +231,7 @@ const PartnersReachout = () => {
 								input: {
 									startAdornment: (
 										<InputAdornment position="start">
-											<Box className="material-symbols-outlined">
-												search
-											</Box>
+											<SearchIcon />
 										</InputAdornment>
 									),
 								},

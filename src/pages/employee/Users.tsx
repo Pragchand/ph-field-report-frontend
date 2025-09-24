@@ -1,16 +1,18 @@
 import React, { useEffect, useState } from "react";
-import {
-	Box,
-	Typography,
-	Paper,
-	IconButton,
-	InputAdornment,
-	Button,
-	TextField,
-} from "@mui/material";
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
+import Paper from "@mui/material/Paper";
+import InputAdornment from "@mui/material/InputAdornment";
+import Button from "@mui/material/Button";
+import TextField from "@mui/material/TextField";
 import Sidebar from "../../layout/Sidebar";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
 import PeopleIcon from "@mui/icons-material/People";
+import { Link as RouterLink } from "react-router-dom";
+import IconButton from "@mui/material/IconButton";
+import EditIcon from "@mui/icons-material/Edit";
+import AddIcon from "@mui/icons-material/Add";
+import SearchIcon from "@mui/icons-material/Search";
 
 interface User {
 	id: number;
@@ -88,11 +90,10 @@ const Users = () => {
 					<IconButton
 						size="small"
 						color="primary"
-						onClick={() =>
-							(window.location.href = `/admin/users/${params.row.id}`)
-						}
+						component={RouterLink}
+						to={`/admin/users/${params.row.id}`}
 					>
-						<span className="material-symbols-outlined">edit</span>
+						<EditIcon />
 					</IconButton>
 				</Box>
 			),
@@ -157,9 +158,7 @@ const Users = () => {
 									input: {
 										startAdornment: (
 											<InputAdornment position="start">
-												<Box className="material-symbols-outlined">
-													search
-												</Box>
+												<SearchIcon />
 											</InputAdornment>
 										),
 									},
@@ -170,16 +169,16 @@ const Users = () => {
 						<Button
 							variant="contained"
 							color="primary"
-							onClick={() =>
-								(window.location.href = "/admin/add-user")
-							}
+							component={RouterLink}
+  							to="/admin/add-user"
 							sx={{
 								textTransform: "none",
 								height: 40,
 								borderRadius: 2,
 							}}
 						>
-							+ Add User
+							 <AddIcon sx={{ mr: 1 }} />
+							 Add User
 						</Button>
 					</Box>
 				</Box>

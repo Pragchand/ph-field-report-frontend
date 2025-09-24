@@ -1,27 +1,27 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import {
-	Box,
-	Typography,
-	Paper,
-	IconButton,
-	InputAdornment,
-	Button,
-	TextField,
-	Grid,
-	MenuItem,
-	Chip,
-	Menu,
-	Dialog,
-	DialogTitle,
-	DialogContent,
-	DialogActions,
-} from "@mui/material";
+import { Box } from "@mui/material";
+import { Typography } from "@mui/material";
+import { Paper } from "@mui/material";
+import { IconButton } from "@mui/material";
+import { InputAdornment } from "@mui/material";
+import { TextField } from "@mui/material";
+import { Grid } from "@mui/material";
+import { MenuItem } from "@mui/material";
+import { Chip } from "@mui/material";
+import { Menu } from "@mui/material";
+import { Dialog } from "@mui/material";
+import { DialogTitle } from "@mui/material";
+import { DialogContent } from "@mui/material";
+import { DialogActions } from "@mui/material";
 import Sidebar from "../../layout/Sidebar";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
 import { AUTH_TOKEN_KEY } from "../../constants/storageKeys";
 import toast from "react-hot-toast";
-
+import AddIcon from "@mui/icons-material/Add";
+import Button from "@mui/material/Button";
+import MoreVertIcon from "@mui/icons-material/MoreVert";
+import SearchIcon from "@mui/icons-material/Search";
 interface Imam {
 	id: number;
 	imam_name: string;
@@ -225,7 +225,7 @@ const Imams = () => {
 						aria-label="more"
 						onClick={(e) => handleMenuClick(e, params.row.id)}
 					>
-						<span className="material-symbols-outlined">more_vert</span>
+						<MoreVertIcon />
 					</IconButton>
 					<Menu
 						anchorEl={anchorEl}
@@ -304,7 +304,7 @@ const Imams = () => {
 						}}
 					>
 						<Box className="inline-flex items-center justify-center gap-2">
-							<Box className="material-symbols-outlined">add</Box>
+							<AddIcon />
 							<Box>New Imam</Box>
 						</Box>
 					</Button>
@@ -322,9 +322,7 @@ const Imams = () => {
 								input: {
 									startAdornment: (
 										<InputAdornment position="start">
-											<Box className="material-symbols-outlined">
-												search
-											</Box>
+											<SearchIcon />
 										</InputAdornment>
 									),
 								},

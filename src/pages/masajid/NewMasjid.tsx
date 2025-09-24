@@ -1,15 +1,17 @@
 import React, { useEffect, useState } from "react";
-import {
-	Box,
-	Typography,
-	Paper,
-	IconButton,
-	InputAdornment,
-	Button,
-	TextField,
-} from "@mui/material";
+import { Box } from "@mui/material";
+import { Typography } from "@mui/material";
+import { Paper } from "@mui/material";
+import { IconButton } from "@mui/material";
+import { InputAdornment } from "@mui/material";
+import { Button } from "@mui/material";
+import { TextField } from "@mui/material";
+import EditIcon from "@mui/icons-material/Edit";
+import AddIcon from "@mui/icons-material/Add";
+import { Link } from "react-router-dom";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
 import PeopleIcon from "@mui/icons-material/People";
+import SearchIcon from "@mui/icons-material/Search";
 
 interface User {
 	id: number;
@@ -87,11 +89,10 @@ const NewMasjid = () => {
 					<IconButton
 						size="small"
 						color="primary"
-						onClick={() =>
-							(window.location.href = `/admin/users/${params.row.id}`)
-						}
+						component={Link}
+						to={`/admin/users/${params.row.id}`}
 					>
-						<span className="material-symbols-outlined">edit</span>
+						<EditIcon fontSize="small" />
 					</IconButton>
 				</Box>
 			),
@@ -144,9 +145,7 @@ const NewMasjid = () => {
 									input: {
 										startAdornment: (
 											<InputAdornment position="start">
-												<Box className="material-symbols-outlined">
-													search
-												</Box>
+												<SearchIcon />
 											</InputAdornment>
 										),
 									},
@@ -157,16 +156,16 @@ const NewMasjid = () => {
 						<Button
 							variant="contained"
 							color="primary"
-							onClick={() =>
-								(window.location.href = "/admin/add-user")
-							}
+							component={Link}
+							to="/admin/add-user"
 							sx={{
 								textTransform: "none",
 								height: 40,
 								borderRadius: 2,
 							}}
+							startIcon={<AddIcon />}
 						>
-							+ Add User
+							Add User
 						</Button>
 					</Box>
 				</Box>

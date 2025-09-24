@@ -1,22 +1,21 @@
 import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import {
-	Box,
-	Typography,
-	Paper,
-	IconButton,
-	InputAdornment,
-	TextField,
-	Grid,
-	MenuItem,
-	Chip,
-	Menu,
-	DialogContent,
-	DialogActions,
-	Button,
-	Dialog,
-	DialogTitle
-} from "@mui/material";
+import { useNavigate } from "react-router-dom";import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
+import Paper from "@mui/material/Paper";
+import IconButton from "@mui/material/IconButton";
+import InputAdornment from "@mui/material/InputAdornment";
+import TextField from "@mui/material/TextField";
+import Grid from "@mui/material/Grid";
+import MenuItem from "@mui/material/MenuItem";
+import Chip from "@mui/material/Chip";
+import Menu from "@mui/material/Menu";
+import DialogContent from "@mui/material/DialogContent";
+import DialogActions from "@mui/material/DialogActions";
+import Button from "@mui/material/Button";
+import Dialog from "@mui/material/Dialog";
+import DialogTitle from "@mui/material/DialogTitle";
+import MoreVertIcon from "@mui/icons-material/MoreVert";
+import SearchIcon from "@mui/icons-material/Search";
 import Sidebar from "../../layout/Sidebar";
 import { DataGrid, type GridColDef, type GridRenderCellParams } from "@mui/x-data-grid";
 import { AUTH_TOKEN_KEY } from "../../constants/storageKeys";
@@ -255,7 +254,7 @@ const ImamsMeeting = () => {
 								aria-label="more"
 								onClick={(e) => handleMenuClick(e, params.row.id)}
 							>
-								<span className="material-symbols-outlined">more_vert</span>
+								<MoreVertIcon />
 							</IconButton>
 							<Menu
 								anchorEl={anchorEl}
@@ -318,9 +317,7 @@ const ImamsMeeting = () => {
 								input: {
 									startAdornment: (
 										<InputAdornment position="start">
-											<Box className="material-symbols-outlined">
-												search
-											</Box>
+											<SearchIcon />
 										</InputAdornment>
 									),
 								},
