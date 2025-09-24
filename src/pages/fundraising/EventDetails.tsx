@@ -1,24 +1,25 @@
 import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
-import Box from "@mui/material/Box";
-import Typography from "@mui/material/Typography";
-import Grid from "@mui/material/Grid";
-import CircularProgress from "@mui/material/CircularProgress";
-import Card from "@mui/material/Card";
-import CardContent from "@mui/material/CardContent";
-import Table from "@mui/material/Table";
-import TableBody from "@mui/material/TableBody";
-import TableCell from "@mui/material/TableCell";
-import TableContainer from "@mui/material/TableContainer";
-import TableHead from "@mui/material/TableHead";
-import TableRow from "@mui/material/TableRow";
-import Paper from "@mui/material/Paper";
-import Button from "@mui/material/Button";
-import Dialog from "@mui/material/Dialog";
-import DialogTitle from "@mui/material/DialogTitle";
-import DialogContent from "@mui/material/DialogContent";
-import DialogActions from "@mui/material/DialogActions";
-import Chip from "@mui/material/Chip";
+import {
+	Box,
+	Typography,
+	Grid,
+	CircularProgress,
+	Card,
+	CardContent,
+	Table,
+	TableBody,
+	TableCell,
+	TableContainer,
+	TableHead,
+	TableRow,
+	Paper,
+	Button,
+	Dialog,
+	DialogTitle,
+	DialogContent,
+	DialogActions,
+} from "@mui/material";
 import toast from "react-hot-toast";
 import axios from "axios";
 import { AUTH_TOKEN_KEY } from "../../constants/storageKeys";
@@ -63,15 +64,23 @@ const EventDetails = () => {
 	const [feedbackLoading, setFeedbackLoading] = useState(false);
 	const [visibleUser, setVisibleUser] = useState<AssignedUser | null>(null);
 	const [openFeedbackModal, setOpenFeedbackModal] = useState(false);
+	const [openFilesModal, setOpenFilesModal] = useState(false);
+	const [selectedFiles, setSelectedFiles] = useState<any[]>([]);
 
 	const fetchFeedbacks = async (assignmentId: number) => {
 		try {
 			setFeedbackLoading(true);
 			const token = localStorage.getItem(AUTH_TOKEN_KEY);
-			if (!token) return;
+			if (!token) {
+				localStorage.clear();
+				window.location.href = "/";
+				return;
+			}
 
 			const response = await axios.get(
-				`${import.meta.env.VITE_API_URL}/api/employee-feedbacks/assignment/${assignmentId}`,
+				`${
+					import.meta.env.VITE_API_URL
+				}/api/employee-feedbacks/assignment/${assignmentId}`,
 				{
 					headers: { Authorization: `Bearer ${token}` },
 				}
@@ -81,12 +90,11 @@ const EventDetails = () => {
 			setOpenFeedbackModal(true);
 		} catch (err) {
 			console.error(err);
-			toast.error("Failed to fetch feedbacks");
+			toast.error("No feedbacks added.");
 		} finally {
 			setFeedbackLoading(false);
 		}
 	};
-
 
 	useEffect(() => {
 		const fetchEventDetails = async () => {
@@ -156,7 +164,7 @@ const EventDetails = () => {
 				<Typography
 					variant="h4"
 					gutterBottom
-					sx={{ mb: 4, fontWeight: 600, mt: 4, }}
+					sx={{ mb: 4, fontWeight: 600, mt: 4 }}
 				>
 					Event Details
 				</Typography>
@@ -164,7 +172,18 @@ const EventDetails = () => {
 				<Grid container spacing={4}>
 					{/* General Information Card */}
 					<Grid size={{ xs: 12, md: 6 }}>
-						<Card elevation={4} sx={{ minHeight: { xs: 200, sm: 200, md: 375, lg: 230, xl: 230 } }}>
+						<Card
+							elevation={4}
+							sx={{
+								minHeight: {
+									xs: 200,
+									sm: 200,
+									md: 375,
+									lg: 230,
+									xl: 230,
+								},
+							}}
+						>
 							<CardContent>
 								<Typography variant="h6" gutterBottom>
 									General Information
@@ -190,29 +209,35 @@ const EventDetails = () => {
 											{event.notes || "N/A"}
 										</Typography>
 									</Grid>
-									{userRole === "admin" &&
+									{userRole === "admin" && (
 										<Grid size={6}>
 											<Typography fontWeight="bold">
 												Region:
 											</Typography>
-										</Grid>}
-									{userRole === "admin" &&
+										</Grid>
+									)}
+									{userRole === "admin" && (
 										<Grid size={6}>
 											<Typography>
 												{event.region.region_name}
 											</Typography>
-										</Grid>}
-									{userRole !== "manager" && <Grid size={6}>
-										<Typography fontWeight="bold">
-											Manager:
-										</Typography>
-									</Grid>}
-									{userRole !== "manager" && <Grid size={6}>
-										<Typography>
-											{event.assignments[0]?.manager
-												.name || "N/A"}
-										</Typography>
-									</Grid>}
+										</Grid>
+									)}
+									{userRole !== "manager" && (
+										<Grid size={6}>
+											<Typography fontWeight="bold">
+												Manager:
+											</Typography>
+										</Grid>
+									)}
+									{userRole !== "manager" && (
+										<Grid size={6}>
+											<Typography>
+												{event.assignments[0]?.manager
+													.name || "N/A"}
+											</Typography>
+										</Grid>
+									)}
 									{event.event_details.venue && (
 										<>
 											<Grid size={6}>
@@ -251,7 +276,7 @@ const EventDetails = () => {
 
 					{/* Financial Summary Card */}
 					<Grid size={{ xs: 12, md: 6 }}>
-						<Card elevation={4} sx={{ minHeight: 230, }}>
+						<Card elevation={4} sx={{ minHeight: 230 }}>
 							<CardContent>
 								<Typography variant="h6" gutterBottom>
 									Financial Summary
@@ -294,9 +319,7 @@ const EventDetails = () => {
 									</Grid>
 									<Grid size={6}>
 										<Typography>
-											$
-											{event.actual_amount_raised ||
-												"0"}
+											${event.actual_amount_raised || "0"}
 										</Typography>
 									</Grid>
 								</Grid>
@@ -333,7 +356,8 @@ const EventDetails = () => {
 												>
 													Assigned To
 												</TableCell>{" "}
-												{(userRole === "manager" || userRole === "admin") && (
+												{(userRole === "manager" ||
+													userRole === "admin") && (
 													<TableCell
 														align="center"
 														sx={{
@@ -387,7 +411,8 @@ const EventDetails = () => {
 																)}
 															</TableCell>
 															<TableCell align="center">
-																{userRole === "manager" && (
+																{userRole ===
+																	"manager" && (
 																	<Button
 																		variant="outlined"
 																		size="small"
@@ -405,20 +430,33 @@ const EventDetails = () => {
 																			: "Assign"}
 																	</Button>
 																)}
-																{(userRole === "manager" || userRole === "admin") && (
+																{(userRole ===
+																	"manager" ||
+																	userRole ===
+																		"admin") && (
 																	<Button
 																		variant="contained"
 																		size="small"
 																		color="primary"
 																		onClick={() => {
-																			if (assignment) {
-																				setVisibleUser(assignment.assigned_user);
-																				fetchFeedbacks(assignment.assigned_user.id);
+																			if (
+																				assignment
+																			) {
+																				setVisibleUser(
+																					assignment.assigned_user
+																				);
+																				fetchFeedbacks(
+																					assignment.assignment_id
+																				);
 																			} else {
-																				toast.error("No user assigned to this month.");
+																				toast.error(
+																					"No user assigned to this month."
+																				);
 																			}
 																		}}
-																		sx={{ ml: 2 }}
+																		sx={{
+																			ml: 2,
+																		}}
 																	>
 																		Feedbacks
 																	</Button>
@@ -456,15 +494,18 @@ const EventDetails = () => {
 			<Dialog
 				open={openFeedbackModal}
 				onClose={() => setOpenFeedbackModal(false)}
-				maxWidth="md"
+				maxWidth="lg"
 				fullWidth
 			>
-				<DialogTitle>
-					Feedbacks for {visibleUser?.name}
-				</DialogTitle>
+				<DialogTitle>Feedbacks for {visibleUser?.name}</DialogTitle>
 				<DialogContent dividers>
 					{feedbackLoading ? (
-						<Box display="flex" justifyContent="center" alignItems="center" minHeight={150}>
+						<Box
+							display="flex"
+							justifyContent="center"
+							alignItems="center"
+							minHeight={150}
+						>
 							<CircularProgress />
 						</Box>
 					) : feedbacks.length > 0 ? (
@@ -472,11 +513,13 @@ const EventDetails = () => {
 							<Table>
 								<TableHead>
 									<TableRow sx={{ bgcolor: "#f0f0f0" }}>
-										<TableCell>Date</TableCell>
+										<TableCell>Event Started</TableCell>
+										<TableCell>Event Ended</TableCell>
 										<TableCell>Notes</TableCell>
-										<TableCell>Status</TableCell>
-										<TableCell>Amount</TableCell>
-										<TableCell>Files</TableCell>
+										{/* <TableCell>Status</TableCell> */}
+										<TableCell>Attendance</TableCell>
+										<TableCell>Amount Raised</TableCell>
+										<TableCell>Attachments</TableCell>
 									</TableRow>
 								</TableHead>
 								<TableBody>
@@ -484,38 +527,43 @@ const EventDetails = () => {
 										<TableRow key={index}>
 											<TableCell>
 												{fb.start_date
-													? format(new Date(fb.start_date), "dd-MMM-yyyy")
-													: "N/A"}
+													? format(
+															new Date(
+																fb.start_date
+															),
+															"dd-MMM-yyyy hh:mm a"
+													  )
+													: "-"}
 											</TableCell>
-											<TableCell>{fb.notes || "No notes"}</TableCell>
 											<TableCell>
-												<Chip
-													label={
-														fb.status
-															? fb.status.charAt(0).toUpperCase() + fb.status.slice(1).toLowerCase()
-															: "N/A"
-													}
-													size="small"
-													color={fb.status === "active" ? "success" : "default"}
-													variant="outlined"
-												/>
+												{fb.end_date
+													? format(
+															new Date(
+																fb.end_date
+															),
+															"dd-MMM-yyyy hh:mm a"
+													  )
+													: "-"}
+											</TableCell>
+											<TableCell>
+												{fb.notes || "No notes added."}
+											</TableCell>
+											<TableCell>
+												{fb.attendees_estimate || 0}
 											</TableCell>
 											<TableCell>{fb.amount}</TableCell>
 											<TableCell>
-												{fb.files && fb.files.length > 0 ? (
-													fb.files.map((file: any) => (
-														<Button
-															key={file.id}
-															href={file.file_url}
-															target="_blank"
-															size="small"
-														>
-															{file.file_name || "View File"}
-														</Button>
-													))
-												) : (
-													"No files"
-												)}
+												<Button
+													size="small"
+													onClick={() => {
+														setSelectedFiles(
+															fb.files || []
+														);
+														setOpenFilesModal(true);
+													}}
+												>
+													{fb.files?.length || 0}
+												</Button>
 											</TableCell>
 										</TableRow>
 									))}
@@ -523,11 +571,76 @@ const EventDetails = () => {
 							</Table>
 						</TableContainer>
 					) : (
-						<Typography>No feedback found for this user.</Typography>
+						<Typography>
+							No feedback found for this user.
+						</Typography>
 					)}
 				</DialogContent>
 				<DialogActions>
-					<Button onClick={() => setOpenFeedbackModal(false)}>Close</Button>
+					<Button onClick={() => setOpenFeedbackModal(false)}>
+						Close
+					</Button>
+				</DialogActions>
+			</Dialog>
+			<Dialog
+				open={openFilesModal}
+				onClose={() => setOpenFilesModal(false)}
+				maxWidth="md"
+				fullWidth
+			>
+				<DialogTitle>Attached Files</DialogTitle>
+				<DialogContent dividers>
+					{selectedFiles.length > 0 ? (
+						<TableContainer component={Paper}>
+							<Table>
+								<TableHead>
+									<TableRow sx={{ bgcolor: "#f0f0f0" }}>
+										<TableCell>#</TableCell>
+										<TableCell>File</TableCell>
+										<TableCell>Type</TableCell>
+									</TableRow>
+								</TableHead>
+								<TableBody>
+									{selectedFiles.map((file, idx) => (
+										<TableRow key={file.id || idx}>
+											<TableCell>{idx + 1}</TableCell>
+											<TableCell>
+												<Button
+													href={`${
+														import.meta.env
+															.VITE_API_URL
+													}${file.file_url}`}
+													target="_blank"
+													size="small"
+												>
+													{file.file_name
+														? file.file_name.replace(
+																/\.[^/.]+$/,
+																""
+														  )
+														: "-"}
+												</Button>
+											</TableCell>
+											<TableCell>
+												{file.file_extension
+													? file.file_extension
+															.replace(".", "")
+															.toUpperCase()
+													: "-"}
+											</TableCell>
+										</TableRow>
+									))}
+								</TableBody>
+							</Table>
+						</TableContainer>
+					) : (
+						<Typography>No files available.</Typography>
+					)}
+				</DialogContent>
+				<DialogActions>
+					<Button onClick={() => setOpenFilesModal(false)}>
+						Close
+					</Button>
 				</DialogActions>
 			</Dialog>
 		</Box>

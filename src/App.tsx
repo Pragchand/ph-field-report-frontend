@@ -90,6 +90,11 @@ import ZakahSadaqah from "./pages/masajid/ZakahSadaqah"
 import ZakatulFitr from "./pages/masajid/ZakatulFitr";
 import Reachouts from "./pages/planning/Reachouts";
 import Professions  from "./pages/admin/Professions";
+import EmpDinners from "./pages/fundraising/employee/EmpDinners";
+import EmpEmergency from "./pages/fundraising/employee/EmpEmergency";
+import EmpSistersFundraising from "./pages/fundraising/employee/EmpSistersFundraising";
+import EmpSpecialProjects from "./pages/fundraising/employee/EmpSpecialProjects";
+import EmpSmallGatherings from "./pages/fundraising/employee/EmpSmallGatherings";
 
 export default function App() {
 	return (
@@ -188,7 +193,7 @@ export default function App() {
 							</ProtectedRoute>
 						}
 					/>
-					<Route
+					{/* <Route
 						path="/my-events"
 						element={
 							<ProtectedRoute
@@ -197,7 +202,49 @@ export default function App() {
 								<EmployeeEvents />
 							</ProtectedRoute>
 						}
+					/> */}
+					{/* Employee Fundraising Events Section Start */}
+					<Route
+						path="/employee/fundraising/events/fundraising-dinner"
+						element={
+							<ProtectedRoute>
+								<EmpDinners />
+							</ProtectedRoute>
+						}
 					/>
+					<Route
+						path="/employee/fundraising/events/emergency-fundraising"
+						element={
+							<ProtectedRoute>
+								<EmpEmergency />
+							</ProtectedRoute>
+						}
+					/>
+					<Route
+						path="/employee/fundraising/events/sisters-fundraising"
+						element={
+							<ProtectedRoute>
+								<EmpSistersFundraising />
+							</ProtectedRoute>
+						}
+					/>
+					<Route
+						path="/employee/fundraising/special-projects"
+						element={
+							<ProtectedRoute>
+								<EmpSpecialProjects />
+							</ProtectedRoute>
+						}
+					/>
+					<Route
+						path="/employee/fundraising/events/small-gathering"
+						element={
+							<ProtectedRoute>
+								<EmpSmallGatherings />
+							</ProtectedRoute>
+						}
+					/>
+					{/* Employee Fundraising Events Section End */}
 					<Route
 						path="/fundraising/events/fundraising-dinner"
 						element={

@@ -1,31 +1,34 @@
 import React, { useState } from "react";
-import Dialog from "@mui/material/Dialog";
-import DialogTitle from "@mui/material/DialogTitle";
-import DialogContent from "@mui/material/DialogContent";
-import DialogActions from "@mui/material/DialogActions";
-import TextField from "@mui/material/TextField";
-import Button from "@mui/material/Button";
-import Box from "@mui/material/Box";
-import Stack from "@mui/material/Stack";
-import InputLabel from "@mui/material/InputLabel";
-import Typography from "@mui/material/Typography";
+import {
+	Dialog,
+	DialogTitle,
+	DialogContent,
+	DialogActions,
+	TextField,
+	Button,
+	Box,
+	Stack,
+	InputLabel,
+	Typography,
+} from "@mui/material";
 import axios from "axios";
 import toast from "react-hot-toast";
 import { AUTH_TOKEN_KEY } from "../constants/storageKeys";
 
 interface FeedbackDialogProps {
-	employee_assignment_id: number;
+	assignmentId: number;
 	open: boolean;
 	onClose: () => void;
 	onSubmitted?: () => void;
 }
 
 export default function FeedbackDialog({
-	employee_assignment_id,
+	assignmentId,
 	open,
 	onClose,
 	onSubmitted,
 }: FeedbackDialogProps) {
+	console.log("Props:", { assignmentId, open });
 	const [startDate, setStartDate] = useState<string>("");
 	const [endDate, setEndDate] = useState<string>("");
 	const [attendeesEstimate, setAttendeesEstimate] = useState<number | "">("");
@@ -75,7 +78,7 @@ export default function FeedbackDialog({
 			});
 			const url = `${
 				import.meta.env.VITE_API_URL
-			}/api/employee-feedbacks/${employee_assignment_id}`;
+			}/api/employee-feedbacks/${assignmentId}`;
 			await axios.post(url, formData, {
 				headers: {
 					Authorization: `Bearer ${token}`,
@@ -110,8 +113,8 @@ export default function FeedbackDialog({
 							onChange={(e) => setStartDate(e.target.value)}
 							slotProps={{
 								inputLabel: {
-									shrink: true
-								}
+									shrink: true,
+								},
 							}}
 							fullWidth
 						/>
@@ -122,8 +125,8 @@ export default function FeedbackDialog({
 							onChange={(e) => setEndDate(e.target.value)}
 							slotProps={{
 								inputLabel: {
-									shrink: true
-								}
+									shrink: true,
+								},
 							}}
 							fullWidth
 						/>
