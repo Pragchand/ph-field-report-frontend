@@ -1,18 +1,16 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import {
-	Box,
-	List,
-	ListItemText,
-	Typography,
-	Divider,
-	useTheme,
-	Button,
-	ListItemButton,
-	Drawer,
-	IconButton,
-	useMediaQuery,
-} from "@mui/material";
+import { useTheme } from "@mui/material";
+import Box from "@mui/material/Box";
+import List from "@mui/material/List";
+import ListItemText from "@mui/material/ListItemText";
+import Typography from "@mui/material/Typography";
+import Divider from "@mui/material/Divider";
+import Button from "@mui/material/Button";
+import ListItemButton from "@mui/material/ListItemButton";
+import Drawer from "@mui/material/Drawer";
+import IconButton from "@mui/material/IconButton";
+import useMediaQuery from "@mui/material/useMediaQuery";
 import MenuIcon from "@mui/icons-material/Menu";
 import { AUTH_TOKEN_KEY, AUTH_USER_KEY } from "../constants/storageKeys";
 import { useSidebar } from "../context/SidebarContext";

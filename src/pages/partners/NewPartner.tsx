@@ -1,14 +1,12 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import {
-	Box,
-	TextField,
-	Grid,
-	Paper,
-	Button,
-	Typography,
-	MenuItem,
-} from "@mui/material";
+import Box from "@mui/material/Box";
+import TextField from "@mui/material/TextField";
+import Grid from "@mui/material/Grid";
+import Paper from "@mui/material/Paper";
+import Button from "@mui/material/Button";
+import Typography from "@mui/material/Typography";
+import MenuItem from "@mui/material/MenuItem";
 import Sidebar from "../../layout/Sidebar";
 import toast from "react-hot-toast";
 import axios from "axios";

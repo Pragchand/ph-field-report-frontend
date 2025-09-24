@@ -1,23 +1,24 @@
 import { useEffect, useState, useMemo } from "react";
-import {
-	Box,
-	Typography,
-	Paper,
-	IconButton,
-	InputAdornment,
-	Button,
-	TextField,
-	Grid,
-	MenuItem,
-	Dialog,
-	DialogTitle,
-	DialogContent,
-	DialogActions,
-	Divider
-} from "@mui/material";
+import { Link as RouterLink } from 'react-router-dom';
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
+import Paper from "@mui/material/Paper";
+import IconButton from "@mui/material/IconButton";
+import InputAdornment from "@mui/material/InputAdornment";
+import Button from "@mui/material/Button";
+import TextField from "@mui/material/TextField";
+import Grid from "@mui/material/Grid";
+import MenuItem from "@mui/material/MenuItem";
+import Dialog from "@mui/material/Dialog";
+import DialogTitle from "@mui/material/DialogTitle";
+import DialogContent from "@mui/material/DialogContent";
+import DialogActions from "@mui/material/DialogActions";
+import Divider from "@mui/material/Divider";
+import AddIcon from '@mui/icons-material/Add';
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
 import { AUTH_TOKEN_KEY } from "../../constants/storageKeys";
 import VisibilityIcon from '@mui/icons-material/Visibility';
+import SearchIcon from "@mui/icons-material/Search";
 import { format } from "date-fns";
 
 interface User {
@@ -173,7 +174,7 @@ const Users = () => {
 	];
 
 	return (
-		<Box maxWidth={"100%"}>
+		<Box>
 			<Box
 				display="flex"
 				justifyContent="space-between"
@@ -195,9 +196,8 @@ const Users = () => {
 				<Box>
 					<Button
 						variant="contained"
-						onClick={() =>
-							(window.location.href = "/users/new")
-						}
+						component={RouterLink}
+  						to="/users/new"
 						sx={{
 							backgroundColor: "#003f8a",
 							fontWeight: 600,
@@ -205,13 +205,13 @@ const Users = () => {
 							px: 3,
 							textTransform: "none",
 							borderRadius: 5,
-							"&:hover": { backgroundColor: "#002e6b" },
+							color: "#fff",
+							"&:hover": { backgroundColor: "#002e6b",
+      						color: "#fff", },
 						}}
 					>
 						<Box className="inline-flex items-center gap-2">
-							<Box className="material-symbols-outlined">
-								add
-							</Box>
+							<AddIcon />
 							New User
 						</Box>
 					</Button>
@@ -231,9 +231,7 @@ const Users = () => {
 							input: {
 								startAdornment: (
 									<InputAdornment position="start">
-										<Box className="material-symbols-outlined">
-											search
-										</Box>
+										<SearchIcon />
 									</InputAdornment>
 								),
 							},
@@ -278,7 +276,7 @@ const Users = () => {
 				</Grid>
 			</Grid>
 
-			<Paper elevation={1} sx={{ height: 530, borderRadius: 2 }}>
+			<Paper elevation={1} sx={{ height: 530, borderRadius: 2, overflowX: "hidden"  }}>
 				<DataGrid
 					rows={filteredRows}
 					columns={columns}
@@ -287,8 +285,10 @@ const Users = () => {
 					getRowId={(row) => row.id}
 					disableRowSelectionOnClick
 					sx={{
+						width: "100%",
 						border: "none",
 						fontSize: "0.9rem",
+						overflowX: "hidden !important",
 						"& .MuiDataGrid-columnHeaders": {
 							backgroundColor: "#eef2fb",
 							fontWeight: "bold",
@@ -302,14 +302,13 @@ const Users = () => {
 					}}
 				/>
 			</Paper>
-			{/* </Box> */}
 			<Dialog
 				open={open}
 				onClose={() => setOpen(false)}
 				maxWidth="sm"
 				fullWidth
 				PaperProps={{
-					sx: { borderRadius: 3, overflow: "hidden" }, // Rounded & clean
+					sx: { borderRadius: 3, overflow: "hidden" },
 				}}
 			>
 				{selectedUser && (

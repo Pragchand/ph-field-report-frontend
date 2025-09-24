@@ -1,13 +1,14 @@
 import React, { useEffect, useState } from "react";
-import {
-	Box,
-	Typography,
-	Paper,
-	IconButton,
-	InputAdornment,
-	Button,
-	TextField,
-} from "@mui/material";
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
+import Paper from "@mui/material/Paper";
+import IconButton from "@mui/material/IconButton";
+import InputAdornment from "@mui/material/InputAdornment";
+import Button from "@mui/material/Button";
+import TextField from "@mui/material/TextField";
+import SearchIcon from "@mui/icons-material/Search";
+import AddIcon from "@mui/icons-material/Add";
+import { Link as RouterLink } from "react-router-dom";
 import Sidebar from "../../layout/Sidebar";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
 import MenuBookIcon from "@mui/icons-material/MenuBook";
@@ -142,9 +143,7 @@ const Sermon = () => {
 									input: {
 										startAdornment: (
 											<InputAdornment position="start">
-												<Box className="material-symbols-outlined">
-													search
-												</Box>
+												<SearchIcon />
 											</InputAdornment>
 										),
 									},
@@ -153,9 +152,8 @@ const Sermon = () => {
 						</Box>
 						<Button
 							variant="contained"
-							onClick={() =>
-								(window.location.href = "/sermons/new")
-							}
+							component={RouterLink}
+							to="/sermons/new"
 							sx={{
 								backgroundColor: "#003f8a",
 								fontWeight: 600,
@@ -169,9 +167,7 @@ const Sermon = () => {
 							}}
 						>
 							<Box className="inline-flex items-center justify-center gap-2">
-								<Box className="material-symbols-outlined">
-									add
-								</Box>
+								<AddIcon />
 								<Box>New Sermons</Box>
 							</Box>
 						</Button>

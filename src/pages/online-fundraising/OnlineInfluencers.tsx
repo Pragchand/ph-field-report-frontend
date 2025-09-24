@@ -1,17 +1,18 @@
 import React, { useEffect, useState } from "react";
-import {
-	Box,
-	Typography,
-	Paper,
-	IconButton,
-	InputAdornment,
-	Button,
-	TextField,
-} from "@mui/material";
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
+import Paper from "@mui/material/Paper";
+import IconButton from "@mui/material/IconButton";
+import InputAdornment from "@mui/material/InputAdornment";
+import TextField from "@mui/material/TextField";
 import Sidebar from "../../layout/Sidebar";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
 import PeopleIcon from "@mui/icons-material/People";
 import EditIcon from "@mui/icons-material/Edit";
+import { Link as RouterLink } from "react-router-dom";
+import Button from "@mui/material/Button";
+import AddIcon from "@mui/icons-material/Add";
+import SearchIcon from "@mui/icons-material/Search";
 
 interface Influencer {
 	id: number;
@@ -143,9 +144,7 @@ const OnlineInfluencers = () => {
 									input: {
 										startAdornment: (
 											<InputAdornment position="start">
-												<Box className="material-symbols-outlined">
-													search
-												</Box>
+												<SearchIcon />
 											</InputAdornment>
 										),
 									},
@@ -153,11 +152,10 @@ const OnlineInfluencers = () => {
 							/>
 						</Box>
 						<Button
+							component={RouterLink}
+							to="/fundraising/online/influencers/new"
 							variant="contained"
-							onClick={() =>
-								(window.location.href =
-									"/fundraising/online/influencers/new")
-							}
+							startIcon={<AddIcon />}
 							sx={{
 								backgroundColor: "#003f8a",
 								fontWeight: 600,
@@ -171,9 +169,7 @@ const OnlineInfluencers = () => {
 							}}
 						>
 							<Box className="inline-flex items-center justify-center gap-2">
-								<Box className="material-symbols-outlined">
-									add
-								</Box>
+								<AddIcon />
 								<Box>New Influencer</Box>
 							</Box>
 						</Button>

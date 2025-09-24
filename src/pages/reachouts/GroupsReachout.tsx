@@ -1,15 +1,17 @@
 import React, { useEffect, useState } from "react";
-import {
-	Box,
-	Typography,
-	Paper,
-	IconButton,
-	InputAdornment,
-	Button,
-	TextField,
-	Grid,
-	MenuItem,
-} from "@mui/material";
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
+import Paper from "@mui/material/Paper";
+import IconButton from "@mui/material/IconButton";
+import InputAdornment from "@mui/material/InputAdornment";
+import Button from "@mui/material/Button";
+import TextField from "@mui/material/TextField";
+import Grid from "@mui/material/Grid";
+import MenuItem from "@mui/material/MenuItem";
+import EditIcon from "@mui/icons-material/Edit";
+import AddIcon from "@mui/icons-material/Add";
+import SearchIcon from "@mui/icons-material/Search";
+import { Link as RouterLink } from "react-router-dom";
 import Sidebar from "../../layout/Sidebar";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
 import { AUTH_TOKEN_KEY } from "../../constants/storageKeys";
@@ -92,11 +94,10 @@ const GroupsReachout = () => {
 					<IconButton
 						size="small"
 						color="primary"
-						onClick={() =>
-							(window.location.href = `/reachouts/groups/${params.row.id}`)
-						}
+						component={RouterLink} 
+						to={`/reachouts/groups/${params.row.id}`} 
 					>
-						<span className="material-symbols-outlined">edit</span>
+						<EditIcon />
 					</IconButton>
 				</Box>
 			),
@@ -142,9 +143,8 @@ const GroupsReachout = () => {
 					<Box>
 						<Button
 							variant="contained"
-							onClick={() =>
-								(window.location.href = "/reachouts/groups/new")
-							}
+							component={RouterLink}
+							to="/reachouts/groups/new"
 							sx={{
 								backgroundColor: "#003f8a",
 								fontWeight: 600,
@@ -153,17 +153,15 @@ const GroupsReachout = () => {
 								textTransform: "none",
 								borderRadius: 5,
 								"&:hover": {
-									backgroundColor: "#002e6b",
+								backgroundColor: "#002e6b",
 								},
 							}}
-						>
+							>
 							<Box className="inline-flex items-center justify-center gap-2">
-								<Box className="material-symbols-outlined">
-									add
-								</Box>
+								<AddIcon />
 								<Box>New Group</Box>
 							</Box>
-						</Button>
+							</Button>
 					</Box>
 				</Box>
 				<Grid container spacing={2} mb={4}>
@@ -178,9 +176,7 @@ const GroupsReachout = () => {
 								input: {
 									startAdornment: (
 										<InputAdornment position="start">
-											<Box className="material-symbols-outlined">
-												search
-											</Box>
+											<SearchIcon />
 										</InputAdornment>
 									),
 								},

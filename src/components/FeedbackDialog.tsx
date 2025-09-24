@@ -1,16 +1,14 @@
 import React, { useState } from "react";
-import {
-	Dialog,
-	DialogTitle,
-	DialogContent,
-	DialogActions,
-	TextField,
-	Button,
-	Box,
-	Stack,
-	InputLabel,
-	Typography,
-} from "@mui/material";
+import Dialog from "@mui/material/Dialog";
+import DialogTitle from "@mui/material/DialogTitle";
+import DialogContent from "@mui/material/DialogContent";
+import DialogActions from "@mui/material/DialogActions";
+import TextField from "@mui/material/TextField";
+import Button from "@mui/material/Button";
+import Box from "@mui/material/Box";
+import Stack from "@mui/material/Stack";
+import InputLabel from "@mui/material/InputLabel";
+import Typography from "@mui/material/Typography";
 import axios from "axios";
 import toast from "react-hot-toast";
 import { AUTH_TOKEN_KEY } from "../constants/storageKeys";

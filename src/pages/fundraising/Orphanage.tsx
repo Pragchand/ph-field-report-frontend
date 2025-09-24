@@ -3,13 +3,17 @@
 // 	Box,
 // 	Typography,
 // 	Paper,
-// 	IconButton,
 // 	InputAdornment,
 // 	Button,
 // 	TextField,
 // } from "@mui/material";
 // import Sidebar from "../../layout/Sidebar";
 // import { DataGrid, type GridColDef } from "@mui/x-data-grid";
+// import { Link as RouterLink } from "react-router-dom";
+// import IconButton from "@mui/material/IconButton";
+// import EditIcon from "@mui/icons-material/Edit";
+// import AddIcon from "@mui/icons-material/Add";
+//import SearchIcon from "@mui/icons-material/Search";
 
 import EventsList from "./EventsList";
 
@@ -86,11 +90,10 @@ import EventsList from "./EventsList";
 // 					<IconButton
 // 						size="small"
 // 						color="primary"
-// 						onClick={() =>
-// 							(window.location.href = `/fundraising/orphanage/${params.row.id}`)
-// 						}
+// 						 component={RouterLink}
+//    					to={`/fundraising/orphanage/${params.row.id}`}
 // 					>
-// 						<span className="material-symbols-outlined">edit</span>
+// 						<EditIcon fontSize="small" />
 // 					</IconButton>
 // 				</Box>
 // 			),
@@ -127,7 +130,6 @@ import EventsList from "./EventsList";
 // 						gap={1}
 // 						mb={{ xs: 2, sm: 0 }}
 // 					>
-// 						<Box className="material-symbols-outlined">diversity_4</Box>
 // 						<Typography
 // 							variant="h5"
 // 							fontWeight="bold"
@@ -155,9 +157,7 @@ import EventsList from "./EventsList";
 // 									input: {
 // 										startAdornment: (
 // 											<InputAdornment position="start">
-// 												<Box className="material-symbols-outlined">
-// 													search
-// 												</Box>
+// 												<SearchIcon />
 // 											</InputAdornment>
 // 										),
 // 									},
@@ -167,10 +167,8 @@ import EventsList from "./EventsList";
 
 // 						<Button
 // 							variant="contained"
-// 							onClick={() =>
-// 								(window.location.href =
-// 									"/fundraising/orphanage/new")
-// 							}
+// 							component={RouterLink}
+//  						to="/fundraising/orphanage/new"
 // 							sx={{
 // 								backgroundColor: "#003f8a",
 // 								fontWeight: 600,
@@ -184,9 +182,7 @@ import EventsList from "./EventsList";
 // 							}}
 // 						>
 // 							<Box className="inline-flex items-center justify-center gap-2">
-// 								<Box className="material-symbols-outlined">
-// 									add
-// 								</Box>
+// 								<AddIcon fontSize="small" />
 // 								<Box>New Orphanage</Box>
 // 							</Box>
 // 						</Button>
