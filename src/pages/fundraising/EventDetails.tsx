@@ -66,6 +66,17 @@ const EventDetails = () => {
 	const [openFeedbackModal, setOpenFeedbackModal] = useState(false);
 	const [openFilesModal, setOpenFilesModal] = useState(false);
 	const [selectedFiles, setSelectedFiles] = useState<any[]>([]);
+	const [modalOpen, setModalOpen] = useState(false);
+
+	const handleOpenModal = (monthName: string) => {
+		setSelectedMonth(monthName);
+		setModalOpen(true);
+	};
+
+	const handleCloseModal = () => {
+		setModalOpen(false);
+		setSelectedMonth(null);
+	};
 
 	const fetchFeedbacks = async (assignmentId: number) => {
 		try {
@@ -416,11 +427,7 @@ const EventDetails = () => {
 																	<Button
 																		variant="outlined"
 																		size="small"
-																		onClick={() =>
-																			setSelectedMonth(
-																				schedule.month_name
-																			)
-																		}
+																		onClick={() => handleOpenModal(schedule.month_name)}
 																		disabled={
 																			!!assignment
 																		}
@@ -470,21 +477,12 @@ const EventDetails = () => {
 									</Table>
 								</TableContainer>
 								{userRole === "manager" && selectedMonth && (
-									<Box
-										sx={{
-											mt: 4,
-											borderTop: "1px solid #e0e0e0",
-											pt: 3,
-										}}
-									>
-										<Typography variant="h6" gutterBottom>
-											Assign Employee for {selectedMonth}
-										</Typography>
-										<AssignEmployeeForm
-											eventId={Number(eventId)}
-											monthName={selectedMonth}
-										/>
-									</Box>
+									<AssignEmployeeForm
+									open={modalOpen}
+									onClose={handleCloseModal}
+									eventId={Number(eventId)}
+									monthName={selectedMonth}
+									/>
 								)}
 							</CardContent>
 						</Card>

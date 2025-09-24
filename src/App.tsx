@@ -82,7 +82,7 @@ import NewLeave from "./pages/leaves/NewLeave";
 // import NewEvent from "./pages/fundraising/NewEvent";
 import EditUser from "./pages/admin/EditUser";
 import EventDetails from "./pages/fundraising/EventDetails";
-import EmployeeEvents from "./pages/fundraising/EmployeeEvents";
+// import EmployeeEvents from "./pages/fundraising/EmployeeEvents";
 // import JummahPrayer from "./pages/leaves/Leaves";
 import Masajids from "./pages/masajid/Masajid";
 import JummahPrayer from "./pages/masajid/JummahPrayer";
