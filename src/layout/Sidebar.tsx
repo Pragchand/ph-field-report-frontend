@@ -160,7 +160,33 @@ const Sidebar: React.FC = () => {
 					path: "/fundraising/events/small-gathering",
 				},
 			],
-			roles: ["admin", "manager", "employee", "volunteer"],
+			roles: ["admin", "manager"],
+		},
+		{
+			title: "Fundraising",
+			items: [
+				{
+					text: "Fundraising Dinner",
+					path: "/employee/fundraising/events/fundraising-dinner",
+				},
+				{
+					text: "Emergency Fundraising",
+					path: "/employee/fundraising/events/emergency-fundraising",
+				},
+				{
+					text: "Sisters Fundraising",
+					path: "/employee/fundraising/events/sisters-fundraising",
+				},
+				{
+					text: "Special Projects",
+					path: "/employee/fundraising/special-projects",
+				},
+				{
+					text: "Small Gatherings",
+					path: "/employee/fundraising/events/small-gathering",
+				},
+			],
+			roles: ["employee", "volunteer"],
 		},
 		{
 			title: "Masajid",

@@ -1,15 +1,15 @@
 import React, { useEffect, useState, useCallback } from "react";
-import Box from "@mui/material/Box";
-import Typography from "@mui/material/Typography";
-import Paper from "@mui/material/Paper";
-import IconButton from "@mui/material/IconButton";
-import InputAdornment from "@mui/material/InputAdornment";
-import TextField from "@mui/material/TextField";
-import Menu from "@mui/material/Menu";
-import MenuItem from "@mui/material/MenuItem";
-import { Link as RouterLink } from "react-router-dom";
+import {
+	Box,
+	Typography,
+	Paper,
+	IconButton,
+	InputAdornment,
+	TextField,
+	Menu,
+	MenuItem,
+} from "@mui/material";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
-import SearchIcon from '@mui/icons-material/Search';
 import Sidebar from "../../layout/Sidebar";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
 import { AUTH_TOKEN_KEY } from "../../constants/storageKeys";
@@ -26,6 +26,11 @@ interface EmployeeEventRow {
 	total_expected_amount: number;
 	actual_amount: number;
 	status: string;
+}
+
+interface EmployeeEventsProps {
+	event_type_name: string;
+	event_type_slug: string;
 }
 
 const RoleBadge = ({ role }: { role?: string }) => {
@@ -62,7 +67,10 @@ const RoleBadge = ({ role }: { role?: string }) => {
 	);
 };
 
-const EmployeeEvents: React.FC = () => {
+const EmployeeEvents: React.FC<EmployeeEventsProps> = ({
+	event_type_name,
+	event_type_slug,
+}) => {
 	const [search, setSearch] = useState("");
 	const [rows, setRows] = useState<EmployeeEventRow[]>([]);
 	const [filteredRows, setFilteredRows] = useState<EmployeeEventRow[]>([]);
@@ -82,7 +90,9 @@ const EmployeeEvents: React.FC = () => {
 			}
 
 			const response = await axios.get(
-				`${import.meta.env.VITE_API_URL}/api/employee-assignments`,
+				`${
+					import.meta.env.VITE_API_URL
+				}/api/employee-assignments?event_type_slug=${event_type_slug}`,
 				{
 					headers: { Authorization: `Bearer ${token}` },
 				}
@@ -144,7 +154,7 @@ const EmployeeEvents: React.FC = () => {
 			headerName: "Total Expected Amount",
 			flex: 1,
 		},
-		{ field: "actual_amount", headerName: "Actual Raised Amount", flex: 1 },
+		{ field: "actual_amount", headerName: "Amount Raised", flex: 1 },
 		{
 			field: "status",
 			headerName: "Status",
@@ -180,10 +190,13 @@ const EmployeeEvents: React.FC = () => {
 							open={Boolean(anchorEl)}
 							onClose={handleMenuClose}
 						>
-							<MenuItem component={RouterLink} to={`/my-events/${params.row.id}`}>
-							View Details
+							<MenuItem
+								onClick={() => {
+									window.location.href = `/my-events/${params.row.id}`;
+								}}
+							>
+								View Details
 							</MenuItem>
-
 							<MenuItem onClick={handleOpenFeedback}>
 								Add Feedback
 							</MenuItem>
@@ -225,9 +238,9 @@ const EmployeeEvents: React.FC = () => {
 						<Typography
 							variant="h5"
 							fontWeight="bold"
-							color="black"
+							// color="black"
 						>
-							My Assigned Events
+							My {event_type_name} Events
 						</Typography>
 					</Box>
 					<Box width={{ xs: "100%", sm: "280px", md: "320px" }}>
@@ -242,7 +255,9 @@ const EmployeeEvents: React.FC = () => {
 								input: {
 									startAdornment: (
 										<InputAdornment position="start">
-											<SearchIcon/>
+											<span className="material-symbols-outlined">
+												search
+											</span>
 										</InputAdornment>
 									),
 								},
@@ -277,7 +292,7 @@ const EmployeeEvents: React.FC = () => {
 			</Box>
 
 			<FeedbackDialog
-				employee_assignment_id={selectedAssignmentId ?? 0}
+				assignmentId={selectedAssignmentId ?? 0}
 				open={feedbackOpen}
 				onClose={() => {
 					setFeedbackOpen(false);

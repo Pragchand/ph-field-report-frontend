@@ -1,16 +1,18 @@
 import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import Box from "@mui/material/Box";
-import Typography from "@mui/material/Typography";
-import Divider from "@mui/material/Divider";
-import CircularProgress from "@mui/material/CircularProgress";
-import Button from "@mui/material/Button";
-import Card from "@mui/material/Card";
-import CardContent from "@mui/material/CardContent";
-import List from "@mui/material/List";
-import ListItem from "@mui/material/ListItem";
-import ListItemText from "@mui/material/ListItemText";
-import Link from "@mui/material/Link";
+import {
+	Box,
+	Typography,
+	Divider,
+	CircularProgress,
+	Button,
+	Card,
+	CardContent,
+	List,
+	ListItem,
+	ListItemText,
+	Link,
+} from "@mui/material";
 import axios from "axios";
 import Sidebar from "../../layout/Sidebar";
 import toast from "react-hot-toast";
@@ -21,7 +23,6 @@ interface FeedbackFile {
 	id: number;
 	file_url: string;
 }
-
 
 interface FeedbackItem {
 	id: number;
@@ -44,7 +45,7 @@ interface EventDetail {
 	total_expected_amount: number;
 	actual_amount: number;
 	status: string;
-	// feedback_count / remaining may exist, but we don't rely on them here
+	// feedback_count/remaining may exist, but we don't rely on them here
 }
 
 export default function EmployeeEventDetails() {
@@ -258,9 +259,8 @@ export default function EmployeeEventDetails() {
 					</List>
 				)}
 
-				{/* Feedback dialog */}
 				<FeedbackDialog
-					employee_assignment_id={Number(assignmentId)}
+					assignmentId={Number(assignmentId)}
 					open={dialogOpen}
 					onClose={() => setDialogOpen(false)}
 					onSubmitted={() => {
