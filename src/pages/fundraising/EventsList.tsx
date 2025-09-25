@@ -282,7 +282,7 @@ const EventsList = ({
 				</Paper>
 			</Box>
 			<FeedbackDialog
-				employee_assignment_id={selectedAssignmentId ?? 0}
+				assignmentId={selectedAssignmentId ?? 0}
 				open={feedbackOpen}
 				onClose={() => {
 					setFeedbackOpen(false);
