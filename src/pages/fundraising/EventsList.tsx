@@ -7,7 +7,7 @@ import InputAdornment from "@mui/material/InputAdornment";
 import Button from "@mui/material/Button";
 import TextField from "@mui/material/TextField";
 import Table from "@mui/material/Table";
-import TableBody from "@mui/material/TableBody";
+import TableBody from "@mui/material/TableBody";	
 import TableCell from "@mui/material/TableCell";
 import TableContainer from "@mui/material/TableContainer";
 import TableHead from "@mui/material/TableHead";
@@ -16,7 +16,6 @@ import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
 import SearchIcon from '@mui/icons-material/Search';
 import AddIcon from '@mui/icons-material/Add';
-import { Link as RouterLink } from "react-router-dom";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 import { AUTH_TOKEN_KEY, AUTH_USER_KEY } from "../../constants/storageKeys";
 import axios from "axios";
@@ -55,8 +54,10 @@ const EventsList = ({
 				const role = localStorage.getItem(AUTH_USER_KEY);
 				if (!token || !role) {
 					localStorage.clear();
-					return <RouterLink to="/" />;
+					window.location.href = "/";
+					return;
 				}
+
 
 				setUserRole(role.toLowerCase());
 
@@ -120,7 +121,6 @@ const EventsList = ({
 						// pr={4}
 						mb={{ xs: 2, sm: 0 }}
 					>
-						{/* <EmojiEventsIcon color="primary" /> */}
 						<Typography
 							variant="h5"
 							fontWeight="bold"
@@ -180,7 +180,13 @@ const EventsList = ({
 						)}
 					</Box>
 				</Box>
-				<NewEvent open={newEventOpen} onClose={() => setNewEventOpen(false)} />
+
+				<NewEvent 
+					open={newEventOpen} 
+					onClose={() => setNewEventOpen(false)} 
+					defaultEventTypeName={event_type_name}
+					defaultEventTypeSlug={event_type_slug}
+				/>
 				<Paper elevation={1} sx={{ borderRadius: 2, width: "100%", mt: 3, overflow: "auto" }}>
 					<TableContainer>
 						<Table>

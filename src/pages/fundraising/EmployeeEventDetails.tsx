@@ -1,18 +1,16 @@
 import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import {
-	Box,
-	Typography,
-	Divider,
-	CircularProgress,
-	Button,
-	Card,
-	CardContent,
-	List,
-	ListItem,
-	ListItemText,
-	Link,
-} from "@mui/material";
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
+import Divider from "@mui/material/Divider";
+import CircularProgress from "@mui/material/CircularProgress";
+import Button from "@mui/material/Button";
+import Card from "@mui/material/Card";
+import CardContent from "@mui/material/CardContent";
+import List from "@mui/material/List";
+import ListItem from "@mui/material/ListItem";
+import ListItemText from "@mui/material/ListItemText";
+import Link from "@mui/material/Link";
 import axios from "axios";
 import Sidebar from "../../layout/Sidebar";
 import toast from "react-hot-toast";
