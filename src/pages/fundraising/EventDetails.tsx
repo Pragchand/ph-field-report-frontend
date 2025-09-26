@@ -1,25 +1,23 @@
 import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
-import {
-	Box,
-	Typography,
-	Grid,
-	CircularProgress,
-	Card,
-	CardContent,
-	Table,
-	TableBody,
-	TableCell,
-	TableContainer,
-	TableHead,
-	TableRow,
-	Paper,
-	Button,
-	Dialog,
-	DialogTitle,
-	DialogContent,
-	DialogActions,
-} from "@mui/material";
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
+import Grid from "@mui/material/Grid";
+import CircularProgress from "@mui/material/CircularProgress";
+import Card from "@mui/material/Card";
+import CardContent from "@mui/material/CardContent";
+import Table from "@mui/material/Table";
+import TableBody from "@mui/material/TableBody";
+import TableCell from "@mui/material/TableCell";
+import TableContainer from "@mui/material/TableContainer";
+import TableHead from "@mui/material/TableHead";
+import TableRow from "@mui/material/TableRow";
+import Paper from "@mui/material/Paper";
+import Button from "@mui/material/Button";
+import Dialog from "@mui/material/Dialog";
+import DialogTitle from "@mui/material/DialogTitle";
+import DialogContent from "@mui/material/DialogContent";
+import DialogActions from "@mui/material/DialogActions";
 import toast from "react-hot-toast";
 import axios from "axios";
 import { AUTH_TOKEN_KEY } from "../../constants/storageKeys";
@@ -478,10 +476,10 @@ const EventDetails = () => {
 								</TableContainer>
 								{userRole === "manager" && selectedMonth && (
 									<AssignEmployeeForm
-									open={modalOpen}
-									onClose={handleCloseModal}
-									eventId={Number(eventId)}
-									monthName={selectedMonth}
+										open={modalOpen}
+										onClose={handleCloseModal}
+										eventId={Number(eventId)}
+										months={event.monthly_schedules}
 									/>
 								)}
 							</CardContent>

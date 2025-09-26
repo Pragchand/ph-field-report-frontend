@@ -1,14 +1,14 @@
 import React, { useEffect, useState, useCallback } from "react";
-import {
-	Box,
-	Typography,
-	Paper,
-	IconButton,
-	InputAdornment,
-	TextField,
-	Menu,
-	MenuItem,
-} from "@mui/material";
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
+import Paper from "@mui/material/Paper";
+import IconButton from "@mui/material/IconButton";
+import InputAdornment from "@mui/material/InputAdornment";
+import TextField from "@mui/material/TextField";
+import Menu from "@mui/material/Menu";
+import MenuItem from "@mui/material/MenuItem";
+import SearchIcon from "@mui/icons-material/Search";
+import { Link as RouterLink } from "react-router-dom";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 import Sidebar from "../../layout/Sidebar";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
@@ -191,11 +191,10 @@ const EmployeeEvents: React.FC<EmployeeEventsProps> = ({
 							onClose={handleMenuClose}
 						>
 							<MenuItem
-								onClick={() => {
-									window.location.href = `/my-events/${params.row.id}`;
-								}}
+							component={RouterLink}
+							to={`/my-events/${params.row.id}`}
 							>
-								View Details
+							View Details
 							</MenuItem>
 							<MenuItem onClick={handleOpenFeedback}>
 								Add Feedback
@@ -255,9 +254,7 @@ const EmployeeEvents: React.FC<EmployeeEventsProps> = ({
 								input: {
 									startAdornment: (
 										<InputAdornment position="start">
-											<span className="material-symbols-outlined">
-												search
-											</span>
+											<SearchIcon />
 										</InputAdornment>
 									),
 								},

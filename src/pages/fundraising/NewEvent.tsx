@@ -60,6 +60,8 @@ interface EventData {
 interface NewEventModalProps {
 	open: boolean;
 	onClose: () => void;
+	defaultEventTypeName?: string;
+	defaultEventTypeSlug?: string;
 }
 
 const months = [
@@ -77,7 +79,12 @@ const months = [
 	"Dec",
 ];
 
-const NewEventModal = ({ open, onClose }: NewEventModalProps) => {
+const NewEventModal = ({
+  open,
+  onClose,
+  defaultEventTypeName,
+  defaultEventTypeSlug,
+}: NewEventModalProps) => {
 	const navigate = useNavigate();
 	const [eventTypes, setEventTypes] = useState<EventType[]>([]);
 	const [selectedMonths, setSelectedMonths] = useState<string[]>([]);
@@ -92,6 +99,17 @@ const NewEventModal = ({ open, onClose }: NewEventModalProps) => {
 		monthly_schedule: [],
 		event_details: {},
 	});
+
+	useEffect(() => {
+	if (open) {
+		setFormData((prev) => ({
+		...prev,
+		event_type_name: defaultEventTypeName || "",
+		event_type_slug: defaultEventTypeSlug || "",
+		}));
+	}
+	}, [open, defaultEventTypeName, defaultEventTypeSlug]);
+
 
 	useEffect(() => {
 		const fetchDropdownData = async () => {
@@ -248,24 +266,31 @@ const NewEventModal = ({ open, onClose }: NewEventModalProps) => {
 						<Grid container spacing={2} sx={{ mt: 1 }}>
 							{/* Event Type */}
 							<Grid size={{ xs: 12, sm: 6 }}>
-								<TextField
-									select
-									fullWidth
-									label="Event Type"
-									name="event_type_name"
-									value={formData.event_type_name}
-									onChange={handleMainChange}
-									required
+							<TextField
+								select
+								fullWidth
+								label="Event Type"
+								name="event_type_name"
+								value={formData.event_type_slug || ""}
+								onChange={(e) => {
+									const selectedType = eventTypes.find(
+									(t) => t.event_type_slug === e.target.value
+									);
+									setFormData((prev) => ({
+									...prev,
+									event_type_slug: e.target.value,
+									event_type_name: selectedType?.event_type_name || "", // optional: keep name
+									}));
+								}}
+								required
 								>
-									{eventTypes.map((eventType) => (
-										<MenuItem
-											key={eventType.event_type_id}
-											value={eventType.event_type_name}
-										>
-											{eventType.event_type_name}
-										</MenuItem>
-									))}
-								</TextField>
+								{eventTypes.map((type) => (
+									<MenuItem key={type.event_type_id} value={type.event_type_slug}>
+									{type.event_type_name}
+									</MenuItem>
+								))}
+							</TextField>
+
 							</Grid>
 
 							{/* Region (readonly) */}
