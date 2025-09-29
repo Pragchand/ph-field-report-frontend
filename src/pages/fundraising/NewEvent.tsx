@@ -88,17 +88,19 @@ const NewEventModal = ({
 	const navigate = useNavigate();
 	const [eventTypes, setEventTypes] = useState<EventType[]>([]);
 	const [selectedMonths, setSelectedMonths] = useState<string[]>([]);
-	const [formData, setFormData] = useState<EventData>({
-		event_type_name: "",
-		region_id: null,
-		num_events_or_people: 0,
-		expected_amount_per_unit: 0,
-		total_expected_amount: 0,
-		notes: "",
-		manager_id: null,
-		monthly_schedule: [],
-		event_details: {},
+	const [formData, setFormData] = useState<EventData & { event_type_slug?: string }>({
+	event_type_name: "",
+	event_type_slug: "",
+	region_id: null,
+	num_events_or_people: 0,
+	expected_amount_per_unit: 0,
+	total_expected_amount: 0,
+	notes: "",
+	manager_id: null,
+	monthly_schedule: [],
+	event_details: {},
 	});
+
 
 	useEffect(() => {
 	if (open) {
@@ -270,7 +272,7 @@ const NewEventModal = ({
 								select
 								fullWidth
 								label="Event Type"
-								name="event_type_name"
+								name="event_type_slug"
 								value={formData.event_type_slug || ""}
 								onChange={(e) => {
 									const selectedType = eventTypes.find(
@@ -279,7 +281,7 @@ const NewEventModal = ({
 									setFormData((prev) => ({
 									...prev,
 									event_type_slug: e.target.value,
-									event_type_name: selectedType?.event_type_name || "", // optional: keep name
+									event_type_name: selectedType?.event_type_name || "",
 									}));
 								}}
 								required
@@ -289,7 +291,7 @@ const NewEventModal = ({
 									{type.event_type_name}
 									</MenuItem>
 								))}
-							</TextField>
+								</TextField>
 
 							</Grid>
 
