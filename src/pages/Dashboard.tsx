@@ -4,6 +4,11 @@ import {
   Box,
   Typography,
   Paper,
+  TextField,
+  FormControl,
+  InputLabel,
+  Select,
+  MenuItem,
 } from "@mui/material";
 import { AUTH_TOKEN_KEY } from "../constants/storageKeys";
 import { LineChart } from "recharts";
@@ -62,27 +67,34 @@ const Dashboard = () => {
   });
 
   const [donorStats, setDonorStats] = useState<DonorStats | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedRegion, setSelectedRegion] = useState("all");
+  const [regions, setRegions] = useState([]);
 
   useEffect(() => {
-    const token = localStorage.getItem(AUTH_TOKEN_KEY);
-    const headers = token ? { Authorization: `Bearer ${token}` } : undefined;
-
     const fetchStats = async () => {
       try {
+        const token = localStorage.getItem(AUTH_TOKEN_KEY);
+        const headers = token ? { Authorization: `Bearer ${token}` } : undefined;
+
+        // Add region_id parameter dynamically
+        const regionParam =
+          selectedRegion !== "all" ? `?region_id=${selectedRegion}` : "";
+
         const donationRes = await axios.get(
-          `${import.meta.env.VITE_API_URL}/api/donation_stats`,
+          `${import.meta.env.VITE_API_URL}/api/donation_stats${regionParam}`,
           { headers }
         );
         setDonationStats(donationRes.data);
 
         const eventRes = await axios.get(
-          `${import.meta.env.VITE_API_URL}/api/events/event_stats`,
+          `${import.meta.env.VITE_API_URL}/api/events/event_stats${regionParam}`,
           { headers }
         );
         setEventStats(eventRes.data);
 
         const donorRes = await axios.get(
-          `${import.meta.env.VITE_API_URL}/api/donors/donor_stats`,
+          `${import.meta.env.VITE_API_URL}/api/donors/donor_stats${regionParam}`,
           { headers }
         );
         setDonorStats(donorRes.data);
@@ -92,10 +104,67 @@ const Dashboard = () => {
     };
 
     fetchStats();
+  }, [selectedRegion]);
+
+
+  useEffect(() => {
+    const fetchRegions = async () => {
+      try {
+        const token = localStorage.getItem(AUTH_TOKEN_KEY);
+        const headers = token ? { Authorization: `Bearer ${token}` } : undefined;
+
+        const res = await axios.get(`${import.meta.env.VITE_API_URL}/api/regions/`, { headers });
+        setRegions(res.data)
+      } catch (err) {
+        console.error("Error fetching regions:", err);
+      }
+    };
+    fetchRegions();
   }, []);
+
+  const filteredLineData = lineData.filter((item) => {
+    const matchesSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesRegion =
+      selectedRegion === "all" || item.region === selectedRegion;
+    return matchesSearch && matchesRegion;
+  });
+
 
   return (
     <Box p={2}>
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: "flex-start",
+          mb: 2,
+        }}
+      >
+        <TextField
+          label="Search..."
+          variant="outlined"
+          size="small"
+          fullWidth
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+        // sx={{ width: 250 }}
+        />
+        <FormControl size="small" sx={{ minWidth: 200, ml: 2 }}>
+          <InputLabel>Filter by Region</InputLabel>
+          <Select
+            value={selectedRegion}
+            onChange={(e) => setSelectedRegion(e.target.value)}
+            label="Filter by Region"
+          >
+            <MenuItem value="all">All Regions</MenuItem>
+            {regions.map((region) => (
+              <MenuItem key={region.region_id} value={region.region_id}>
+                {region.region_name}
+              </MenuItem>
+            ))}
+
+          </Select>
+        </FormControl>
+      </Box>
       <Box
         sx={{
           display: "grid",
@@ -185,72 +254,72 @@ const Dashboard = () => {
         </Paper>
       </Box>
       <Box
-      sx={{
-        display: "grid",
-        gap: 3,
-        gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" },
-        mt: 4,
-      }}
-    >
-      <Paper
         sx={{
-          p: 3,
-          borderRadius: 2,
-          boxShadow: 2,
-          display: "flex",
-          flexDirection: "column",
-          height: { xs: "auto", md: "100%" },
+          display: "grid",
+          gap: 3,
+          gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" },
+          mt: 4,
         }}
       >
-        <Typography variant="h6" gutterBottom>
-          User Growth
-        </Typography>
-        <ResponsiveContainer width="100%" height={300}>
-          <LineChart data={lineData}>
-            <CartesianGrid strokeDasharray="3 3" />
-            <XAxis dataKey="name" />
-            <YAxis />
-            <Tooltip />
-            <Legend />
-            <Line type="monotone" dataKey="users" stroke="#1976d2" strokeWidth={3} />
-          </LineChart>
-        </ResponsiveContainer>
-      </Paper>
+        <Paper
+          sx={{
+            p: 3,
+            borderRadius: 2,
+            boxShadow: 2,
+            display: "flex",
+            flexDirection: "column",
+            height: { xs: "auto", md: "100%" },
+          }}
+        >
+          <Typography variant="h6" gutterBottom>
+            User Growth
+          </Typography>
+          <ResponsiveContainer width="100%" height={300}>
+            <LineChart data={lineData}>
+              <CartesianGrid strokeDasharray="3 3" />
+              <XAxis dataKey="name" />
+              <YAxis />
+              <Tooltip />
+              <Legend />
+              <Line type="monotone" dataKey="users" stroke="#1976d2" strokeWidth={3} />
+            </LineChart>
+          </ResponsiveContainer>
+        </Paper>
 
-      <Paper
-        sx={{
-          p: 3,
-          borderRadius: 2,
-          boxShadow: 2,
-          display: "flex",
-          flexDirection: "column",
-          height: { xs: "auto", md: "100%" },
-        }}
-      >
-        <Typography variant="h6" gutterBottom>
-          Task Status
-        </Typography>
-        <ResponsiveContainer width="100%" height={300}>
-          <PieChart>
-            <Pie
-              data={pieData}
-              dataKey="value"
-              nameKey="name"
-              cx="50%"
-              cy="50%"
-              outerRadius={100}
-              label
-            >
-              {pieData.map((_, index) => (
-                <Cell key={index} fill={COLORS[index % COLORS.length]} />
-              ))}
-            </Pie>
-            <Tooltip />
-            <Legend />
-          </PieChart>
-        </ResponsiveContainer>
-      </Paper>
-    </Box>
+        <Paper
+          sx={{
+            p: 3,
+            borderRadius: 2,
+            boxShadow: 2,
+            display: "flex",
+            flexDirection: "column",
+            height: { xs: "auto", md: "100%" },
+          }}
+        >
+          <Typography variant="h6" gutterBottom>
+            Task Status
+          </Typography>
+          <ResponsiveContainer width="100%" height={300}>
+            <PieChart>
+              <Pie
+                data={pieData}
+                dataKey="value"
+                nameKey="name"
+                cx="50%"
+                cy="50%"
+                outerRadius={100}
+                label
+              >
+                {pieData.map((_, index) => (
+                  <Cell key={index} fill={COLORS[index % COLORS.length]} />
+                ))}
+              </Pie>
+              <Tooltip />
+              <Legend />
+            </PieChart>
+          </ResponsiveContainer>
+        </Paper>
+      </Box>
     </Box>
   );
 };

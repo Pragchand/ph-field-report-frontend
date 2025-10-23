@@ -25,6 +25,10 @@ import { format } from "date-fns";
 import LocationOnIcon from "@mui/icons-material/LocationOn";
 import CallIcon from "@mui/icons-material/Call";
 import PeopleIcon from "@mui/icons-material/People";
+import ScheduleVisitModal from "../../components/modals/ScheduleVisit";
+import ContactImamModal from "../../components/modals/ContactImam";
+import ViewProgramModal from "../../components/modals/ViewProgram";
+import EditMasajidModal from "../../components/modals/EditMasajid";
 
 const Masajids = () => {
     const [search, setSearch] = useState("");
@@ -33,6 +37,15 @@ const Masajids = () => {
     const [programs, setPrograms] = useState<{ id: number; name: string }[]>([]);
     const [rows, setRows] = useState<any[]>([]);
     const [allRows, setAllRows] = useState<any[]>([]);
+    const [regions, setRegions] = useState<any[]>([]);
+    const [selectedRegion, setSelectedRegion] = useState("all");
+
+    const [openVisit, setOpenVisit] = useState(false);
+    const [openContact, setOpenContact] = useState(false);
+    const [openView, setOpenView] = useState(false);
+    const [openEdit, setOpenEdit] = useState(false);
+    const [selectedMasajid, setSelectedMasajid] = useState<any>(null);
+
 
     const [formData, setFormData] = useState({
         name: "",
@@ -115,18 +128,47 @@ const Masajids = () => {
     const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
         const value = e.target.value.toLowerCase();
         setSearch(value);
-        if (!value) {
-            setRows(allRows);
-            return;
+
+        let filtered = allRows;
+
+        if (value) {
+            filtered = filtered.filter(
+                (row) =>
+                    row.name.toLowerCase().includes(value) ||
+                    row.address.toLowerCase().includes(value) ||
+                    (row.active_programs &&
+                        row.active_programs.toLowerCase().includes(value))
+            );
         }
-        const filtered = allRows.filter(
-            (row) =>
-                row.name.toLowerCase().includes(value) ||
-                row.address.toLowerCase().includes(value) ||
-                (row.active_programs && row.active_programs.toLowerCase().includes(value))
-        );
+
+        if (selectedRegion !== "all") {
+            filtered = filtered.filter(
+                (row) => String(row.region_id) === String(selectedRegion)
+            );
+        }
+
         setRows(filtered);
     };
+
+    useEffect(() => {
+        let filtered = allRows;
+
+        if (selectedRegion !== "all") {
+            filtered = filtered.filter(
+                (row) => String(row.region_id) === String(selectedRegion)
+            );
+        }
+
+        if (search) {
+            filtered = filtered.filter(
+                (row) =>
+                    row.name.toLowerCase().includes(search.toLowerCase()) ||
+                    row.address.toLowerCase().includes(search.toLowerCase())
+            );
+        }
+
+        setRows(filtered);
+    }, [selectedRegion]);
 
     const handleOpen = () => setOpen(true);
     const handleClose = () => setOpen(false);
@@ -188,29 +230,47 @@ const Masajids = () => {
         }
     };
 
+    useEffect(() => {
+        const fetchRegions = async () => {
+            try {
+                const token = localStorage.getItem(AUTH_TOKEN_KEY);
+                const res = await axios.get(`${import.meta.env.VITE_API_URL}/api/regions/`, {
+                    headers: { Authorization: `Bearer ${token}` },
+                });
+                setRegions(res.data);
+            } catch (err) {
+                console.error("Error fetching regions:", err);
+                toast.error("Failed to load regions");
+            }
+        };
+
+        fetchRegions();
+    }, []);
+
+
     return (
         <Box>
-            <Typography 
-                variant="h5" 
-                fontWeight={600} 
-                sx={{ 
-                    mt: { xs: 2, sm: 4, md: 0, lg: 0, }, 
-                    position: "sticky", 
+            <Typography
+                variant="h5"
+                fontWeight={600}
+                sx={{
+                    mt: { xs: 2, sm: 4, md: 0, lg: 0, },
+                    position: "sticky",
                     top: 0,
-                    zIndex: 10, 
-                }}> 
+                    zIndex: 10,
+                }}>
                 Masajids Directory
             </Typography>
-            <Box 
-                    sx={{ 
+            <Box
+                sx={{
                     mt: 1,
-                    p: 2, 
+                    p: 2,
                     // mb: 2, 
-                    borderRadius: 2, 
-                    boxShadow: 6, 
+                    borderRadius: 2,
+                    boxShadow: 6,
                     bgcolor: "#edf7ff",
                     position: "sticky",
-                    top: 40, 
+                    top: 40,
                     zIndex: 9,
                 }}
             >
@@ -228,8 +288,8 @@ const Masajids = () => {
                 justifyContent="space-between"
                 gap={2}
                 flexWrap="wrap"
-                // mt={2}
-                // mb={2}
+            // mt={2}
+            // mb={2}
             >
                 <Typography variant="h6">Registered Masajids</Typography>
                 <Box
@@ -240,7 +300,7 @@ const Masajids = () => {
                     flexWrap="wrap"
                     mt={1}
                     mb={2}
-                    sx={{ 
+                    sx={{
                         width: { xs: "100%", sm: "auto" },
                         position: "sticky",
                         top: 150,
@@ -267,6 +327,22 @@ const Masajids = () => {
                             },
                         }}
                     />
+                    <TextField
+                        select
+                        size="small"
+                        label="Region"
+                        value={selectedRegion}
+                        onChange={(e) => setSelectedRegion(e.target.value)}
+                        sx={{ width: 180 }}
+                        SelectProps={{ native: true }}
+                    >
+                        <option value="all">All Regions</option>
+                        {regions.map((region) => (
+                            <option key={region.region_id} value={region.region_id}>
+                                {region.region_name}
+                            </option>
+                        ))}
+                    </TextField>
 
                     {userRole === "manager" && (
                         <Button
@@ -292,8 +368,8 @@ const Masajids = () => {
                     )}
                 </Box>
             </Box>
-            <Box display="grid" gap={2} 
-                sx={{ 
+            <Box display="grid" gap={2}
+                sx={{
                     width: "100%",
                     maxHeight: "calc(98vh - 250px)",
                     overflowY: "auto",
@@ -396,24 +472,30 @@ const Masajids = () => {
                             </Typography>
 
                             <Grid container spacing={2}>
-                                {["Schedule Visit", "Contact Imam", "View Program", "Edit Details"].map(
-                                    (action) => (
-                                        <Grid sx={{ mt: 2, }} key={action}>
-                                            <Button
-                                                variant="outlined"
-                                                fullWidth
-                                                sx={{
-                                                    borderColor: "#ccc",
-                                                    color: "black",
-                                                    textTransform: "none",
-                                                    fontWeight: 500,
-                                                }}
-                                            >
-                                                {action}
-                                            </Button>
-                                        </Grid>
-                                    )
-                                )}
+                                {["Schedule Visit", "Contact Imam", "View Program", "Edit Details"].map((action) => (
+                                    <Grid item xs={12} sm={6} md={3} key={action}>
+                                        <Button
+                                            variant="outlined"
+                                            fullWidth
+                                            sx={{
+                                                borderColor: "#ccc",
+                                                color: "black",
+                                                textTransform: "none",
+                                                fontWeight: 500,
+                                            }}
+                                            onClick={() => {
+                                                setSelectedMasajid(row);
+
+                                                if (action === "Schedule Visit") setOpenVisit(true);
+                                                else if (action === "Contact Imam") setOpenContact(true);
+                                                else if (action === "View Program") setOpenView(true);
+                                                else if (action === "Edit Details") setOpenEdit(true);
+                                            }}
+                                        >
+                                            {action}
+                                        </Button>
+                                    </Grid>
+                                ))}
                             </Grid>
                         </CardContent>
                     </Card>
@@ -571,6 +653,32 @@ const Masajids = () => {
                     </Button>
                 </DialogActions>
             </Dialog>
+            {selectedMasajid && (
+                <>
+                    <ScheduleVisitModal
+                        open={openVisit}
+                        onClose={() => setOpenVisit(false)}
+                        masajidName={selectedMasajid.name}
+                    />
+                    <ContactImamModal
+                        open={openContact}
+                        onClose={() => setOpenContact(false)}
+                        imamName={selectedMasajid.imam_sheikh}
+                        phone={selectedMasajid.phone_number}
+                    />
+                    <ViewProgramModal
+                        open={openView}
+                        onClose={() => setOpenView(false)}
+                        programs={selectedMasajid.programs || []}
+                    />
+                    <EditMasajidModal
+                        open={openEdit}
+                        onClose={() => setOpenEdit(false)}
+                        masajidData={selectedMasajid}
+                    />
+                </>
+            )}
+
         </Box>
     );
 };
